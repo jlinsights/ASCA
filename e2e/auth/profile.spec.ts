@@ -23,6 +23,8 @@ test('내 공간 → 프로필·사진 저장 → 공개 페이지, 소유권·�
   const created = await service.auth.admin.createUser({ email, password, email_confirm: true })
   expect(created.error).toBeNull()
   const account = created.data.user!.id
+  const oldSlug = `fixture-old-${id.slice(0,8)}`
+  const newSlug = `fixture-new-${id.slice(0,8)}`
   const publicContext = await browser.newContext()
   let uploadedPath: string | null = null
   try {
@@ -35,8 +37,9 @@ test('내 공간 → 프로필·사진 저장 → 공개 페이지, 소유권·�
             membership_type: '초대작가',
             claimed_by_user_id: account,
             bio: 'Before',
+            slug: oldSlug,
           },
-          { id: foreign, name: 'Other fixture', membership_type: '초대작가' },
+          { id: foreign, name: 'Other fixture', membership_type: '초대작가', slug: null },
         ])
       ).error
     ).toBeNull()
@@ -70,6 +73,7 @@ test('내 공간 → 프로필·사진 저장 → 공개 페이지, 소유권·�
     await page.getByLabel('이름 (한자)', { exact: true }).fill('試驗')
     await page.getByLabel('호', { exact: true }).fill('글꽃')
     await page.getByLabel('소개', { exact: true }).fill('A new public biography')
+    await page.getByLabel('나만의 페이지 주소', { exact: true }).fill(newSlug)
     await page.getByLabel('작가의 메시지', { exact: true }).fill('My creative message')
     await page.getByLabel('대표 작품', { exact: true }).selectOption(work)
     await page.getByRole('button', { name: '경력 추가', exact: true }).click()
@@ -137,6 +141,8 @@ test('내 공간 → 프로필·사진 저장 → 공개 페이지, 소유권·�
     expect(uploadedPath).toMatch(new RegExp(`^member-portraits/${id}/`))
     const visitor = await publicContext.newPage()
     await visitor.goto(`/artists/${id}`)
+    expect((await visitor.request.get(`/artists/${oldSlug}`)).status()).toBe(200)
+    expect((await visitor.request.get(`/artists/${newSlug}`)).status()).toBe(200)
     await expect(
       visitor.getByRole('heading', { name: 'Edited fixture', exact: true })
     ).toBeVisible()
