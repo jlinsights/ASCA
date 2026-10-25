@@ -89,7 +89,9 @@ export async function listArtists(params: {
   const db = archiveReader()
   let query = db
     .from('artists')
-    .select(`${artistFields},artworks(id,artwork_images(${imageFields}))`, { count: 'exact' })
+    .select(`${artistFields},artworks!artworks_artist_id_fkey(id,artwork_images(${imageFields}))`, {
+      count: 'exact',
+    })
     .eq('visibility', 'public')
     .order('name')
     .order('id')

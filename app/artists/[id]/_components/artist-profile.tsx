@@ -10,6 +10,10 @@ import { artistDisplayName } from '@/lib/api/artist-life'
 import { artistNativeName } from '@/lib/api/artist-name'
 import { parseArtistCareer } from './artist-career'
 import { ArtistHero, type ArtistHeroFact } from './artist-hero'
+import { artistPortrait } from '@/lib/profile/portrait'
+import { PortraitImage } from '@/components/artists/portrait-image'
+import { SOCIAL_PLATFORMS } from '@/lib/types/profile-editor'
+import { safeSocialLinks } from '@/lib/profile/social-links'
 import { workYearSpan, type ArtistWork } from './artist-works'
 import './artist-profile.css'
 
@@ -58,7 +62,7 @@ function lifeFact(artist: ArtistDbRow): string | null {
 }
 
 export function ArtistProfile({ artist, works }: ArtistProfileProps) {
-  const { language } = useLanguage() as { language: Language }
+  const { language, t } = useLanguage()
 
   const baseName = localized(language, {
     ko: artistNativeName({
@@ -79,6 +83,13 @@ export function ArtistProfile({ artist, works }: ArtistProfileProps) {
     zh: artist.bio_zh,
   })
   const career = parseArtistCareer(bio, { awards: artist.awards, exhibitions: artist.exhibitions })
+  if (artist.career_entries != null) {
+    career.entries = artist.career_entries
+    career.paragraphs = bio?.trim() ? bio.split(/\n\s*\n/).filter(Boolean) : []
+  }
+  const portrait = artistPortrait(artist)
+  const featured = works.find(work => work.id === artist.featured_artwork_id)
+  const socialLinks = safeSocialLinks(artist.social_links)
   const roles = artistRoles(artist)
   const pictured = works.filter(work => work.imageUrl)
 
@@ -88,11 +99,11 @@ export function ArtistProfile({ artist, works }: ArtistProfileProps) {
     { label: '경력', value: career.entries.length, unit: '건' },
   ]
 
-  const media = artist.profile_image ? (
+  const media = portrait ? (
     <figure className='ap-portrait'>
       <span className='ap-portrait__frame'>
-        <Image
-          src={artist.profile_image}
+        <PortraitImage
+          src={portrait}
           alt={artist.name}
           fill
           priority
@@ -146,6 +157,30 @@ export function ArtistProfile({ artist, works }: ArtistProfileProps) {
         media={media}
       />
 
+      {(artist.artist_message?.trim() || featured) && (
+        <section
+          className='ap-section grid gap-8 md:grid-cols-2'
+          aria-label={t('profileEditorMessage')}
+        >
+          {artist.artist_message?.trim() && (
+            <div className='space-y-4'>
+              <h2 className='ap-head__title'>{t('profileEditorMessage')}</h2>
+              <p className='whitespace-pre-line break-words text-lg leading-relaxed'>
+                {artist.artist_message}
+              </p>
+            </div>
+          )}
+          {featured && (
+            <div className='space-y-4'>
+              <h2 className='ap-head__title'>{t('profileEditorFeatured')}</h2>
+              <div className='max-w-md'>
+                <WorkCard work={featured} title={workTitle(featured, language)} />
+              </div>
+            </div>
+          )}
+        </section>
+      )}
+
       {works.length > 0 && (
         <section className='ap-section ap-works' aria-labelledby='ap-works-title'>
           <header className='ap-head'>
@@ -197,6 +232,29 @@ export function ArtistProfile({ artist, works }: ArtistProfileProps) {
               )}
             </div>
           </div>
+        </section>
+      )}
+
+      {SOCIAL_PLATFORMS.some(platform => socialLinks[platform]) && (
+        <section className='ap-section' aria-label={t('profileEditorSocial')}>
+          <h2 className='ap-head__title'>{t('profileEditorSocial')}</h2>
+          <ul className='flex flex-wrap gap-4 py-6 text-lg'>
+            {SOCIAL_PLATFORMS.map(
+              platform =>
+                socialLinks[platform] && (
+                  <li key={platform}>
+                    <a
+                      className='underline inline-flex min-h-12 items-center'
+                      href={socialLinks[platform]}
+                      target='_blank'
+                      rel='noopener noreferrer'
+                    >
+                      {t(`profileSocial${platform}`)}
+                    </a>
+                  </li>
+                )
+            )}
+          </ul>
         </section>
       )}
 

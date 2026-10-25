@@ -6,6 +6,7 @@ import { useSearchParams } from 'next/navigation'
 import { MemberHelp } from './member-help'
 import { ArtistClaimSection } from './artist-claim-section'
 import { MyContestEntries } from './my-contest-entries'
+import { ArtistSpace } from './artist-space'
 import { useAccount } from './session-provider'
 import { useLanguage } from '@/contexts/language-context'
 import { createAuthBrowserClient } from '@/lib/auth/supabase/browser'
@@ -51,12 +52,13 @@ export function AccountPanel() {
     )
   if (!user) return <Link href='/sign-in'>{t('authNativeSignIn')}</Link>
   return (
-    <section className='mx-auto max-w-xl space-y-6 px-6 py-12'>
+    <section className='container member-profile space-y-6 py-12 [--shell-max:56rem]'>
       <h1 className='font-serif text-3xl'>{t('authNativeAccount')}</h1>
       {search.get('password') === 'updated' && (
         <p role='status'>{t('authNativePasswordUpdated')}</p>
       )}
       <p>{user.email}</p>
+      <ArtistSpace />
       <form className='space-y-4' onSubmit={save}>
         <Label htmlFor='account-name'>{t('authNativeName')}</Label>
         <Input

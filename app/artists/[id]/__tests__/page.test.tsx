@@ -27,8 +27,11 @@ jest.mock('@/lib/supabase', () => ({
         select: () => chain,
         eq: (column: string, value: unknown) => {
           filters.push([column, value])
-          return filters.length === 2 ? worksQuery(table, filters) : chain
+          return chain
         },
+        then: (resolve: (value: unknown) => unknown, reject: (reason: unknown) => unknown) =>
+          worksQuery(table, filters).then(resolve, reject),
+        maybeSingle: () => worksQuery(table, filters),
       }
       return chain
     },
@@ -96,6 +99,31 @@ beforeEach(() => {
 async function renderPage(id = ARTIST) {
   render(await ArtistPage(params(id)))
 }
+
+it('includes an anon-visible representative that is outside the first works page', async () => {
+  getArtist.mockResolvedValue({
+    ...artistRow,
+    name: 'Local fixture',
+    name_zh: null,
+    featured_artwork_id: 'outside-page',
+  })
+  worksQuery
+    .mockResolvedValueOnce({
+      data: [{ id: 'first-page', title: 'First fixture', images: {} }],
+      error: null,
+    })
+    .mockResolvedValueOnce({
+      data: { id: 'outside-page', title: 'Representative fixture', images: {} },
+      error: null,
+    })
+  await renderPage(ARTIST)
+  expect(worksQuery).toHaveBeenNthCalledWith(2, 'artworks', [
+    ['id', 'outside-page'],
+    ['artist_id', ARTIST],
+    ['status', 'published'],
+  ])
+  expect(screen.getByRole('heading', { name: 'profileEditorFeatured' })).toBeInTheDocument()
+})
 
 describe('작가 상세', () => {
   it.each([

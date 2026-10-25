@@ -128,7 +128,7 @@ export async function getAllArtworks() {
     .select(
       `
       *,
-      artists (
+      artists!artworks_artist_id_fkey (
         id,
         name,
         profile_image
@@ -152,7 +152,7 @@ export async function getArtworkById(id: string) {
     .select(
       `
       *,
-      artists (
+      artists!artworks_artist_id_fkey (
         id,
         name,
         profile_image
@@ -233,7 +233,7 @@ export async function searchArtworks(query: string) {
     .select(
       `
       *,
-      artists (
+      artists!artworks_artist_id_fkey (
         id,
         name,
         profile_image
@@ -333,7 +333,7 @@ export async function getRecentArtworks(limit: number = 5) {
     .select(
       `
       *,
-      artists (
+      artists!artworks_artist_id_fkey (
         id,
         name,
         profile_image

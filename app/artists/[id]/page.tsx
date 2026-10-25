@@ -7,6 +7,7 @@ import { log } from '@/lib/utils/logger'
 import { artNameLabel, type ArtistDbRow } from '@/lib/api/artist-mapper'
 import { artistNativeName } from '@/lib/api/artist-name'
 import { ArtistProfile } from './_components/artist-profile'
+import { artistPortrait } from '@/lib/profile/portrait'
 import {
   orderWorks,
   toArtistWork,
@@ -21,10 +22,11 @@ import {
  */
 
 type PageProps = { params: Promise<{ id: string }> }
+export const dynamic = 'force-dynamic'
 
 const loadArtist = cache(async (key: string): Promise<ArtistDbRow | null> => getArtist(key))
 
-async function loadWorks(artistId: string): Promise<ArtistWork[]> {
+async function loadWorks(artistId: string, featuredId?: string | null): Promise<ArtistWork[]> {
   const supabase = getSupabaseClient()
   if (!supabase) return []
   const { data, error } = await supabase
@@ -37,7 +39,19 @@ async function loadWorks(artistId: string): Promise<ArtistWork[]> {
     log.error('artist works load failed', error)
     return []
   }
-  return orderWorks(((data ?? []) as ArtworkRow[]).map(toArtistWork))
+  const rows = (data ?? []) as ArtworkRow[]
+  // PostgREST caps rows. A chosen work outside that page must still appear as the representative.
+  if (featuredId && !rows.some(work => work.id === featuredId)) {
+    const featured = await supabase
+      .from('artworks')
+      .select('id,title,title_en,year_created,style,tags,images')
+      .eq('id', featuredId)
+      .eq('artist_id', artistId)
+      .eq('status', 'published')
+      .maybeSingle()
+    if (!featured.error && featured.data) rows.push(featured.data as ArtworkRow)
+  }
+  return orderWorks(rows.map(toArtistWork))
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
@@ -58,13 +72,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     title: `${artName ? `${artName} ` : ''}${name} | 동양서예협회`,
     description,
     alternates: artist.slug ? { canonical: `/artists/${artist.slug}` } : undefined,
-    openGraph: artist.profile_image ? { images: [artist.profile_image] } : undefined,
+    openGraph: artistPortrait(artist) ? { images: [artistPortrait(artist)!] } : undefined,
   }
 }
 
 export default async function ArtistPage({ params }: PageProps) {
   const artist = await loadArtist(decodeURIComponent((await params).id))
   if (!artist) notFound()
-  const works = await loadWorks(artist.id)
+  const works = await loadWorks(artist.id, artist.featured_artwork_id)
   return <ArtistProfile artist={artist} works={works} />
 }

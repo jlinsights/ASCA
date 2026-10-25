@@ -2,21 +2,28 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { randomUUID } from 'node:crypto'
+import { execFileSync } from 'node:child_process'
 import { setTimeout as delay } from 'node:timers/promises'
 import postgres from 'postgres'
 import { createClient } from '@supabase/supabase-js'
 import { createBrowserClient } from '@supabase/ssr'
 
-if (!process.env.AUTH_LOCAL_STATUS_FILE) throw Error('AUTH_LOCAL_STATUS_FILE is required')
-const config = JSON.parse(await readFile(process.env.AUTH_LOCAL_STATUS_FILE, 'utf8'))
-for (const [value, port] of [
-  [config.API_URL, '56321'],
-  [config.DB_URL, '56322'],
-]) {
-  const url = new URL(value)
-  assert.equal(url.hostname, '127.0.0.1', 'Dedicated local stack required')
-  assert.equal(url.port, port, 'Dedicated local stack port required')
-}
+const config = process.env.AUTH_LOCAL_STATUS_FILE
+  ? JSON.parse(await readFile(process.env.AUTH_LOCAL_STATUS_FILE, 'utf8'))
+  : JSON.parse(
+      execFileSync(
+        'supabase',
+        [
+          'status',
+          '-o',
+          'json',
+          ...(process.env.SUPABASE_WORKDIR ? ['--workdir', process.env.SUPABASE_WORKDIR] : []),
+        ],
+        { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }
+      )
+    )
+assert.match(config.API_URL, /^http:\/\/127\.0\.0\.1:\d+$/)
+assert.match(config.DB_URL, /^postgresql:\/\/postgres:postgres@127\.0\.0\.1:/)
 const app = new URL(process.env.PROFILE_LOCAL_APP_URL || 'http://localhost:3105')
 assert(['localhost', '127.0.0.1'].includes(app.hostname) && app.port === '3105')
 assert.equal(app.protocol, 'http:')
@@ -128,7 +135,6 @@ try {
     async () => {
       for (const key of [
         'membership_type',
-        'name',
         'visibility',
         'dues_status',
         'claimed_by_user_id',

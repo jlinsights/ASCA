@@ -104,11 +104,17 @@ ASCA is a sophisticated Korean Calligraphy Association website featuring:
   service role 은 RLS 를 건너뛰어 숨긴 작가가 새어 나간다 — 상세 API
   `/api/artists/[id]` 가 그랬다(#117). 공개 범위를 검증할 때는 목록뿐 아니라
   **상세 API 까지** 숨긴 작가 id 로 404 를 확인한다.
-- 운영 확인 당시 `claimed_by_user_id`가 채워진 작가는 없고 연결 화면도 없다. 이
-  브랜치의 `/profile/edit`은 본인 연결이 있는 경우 서버 API로 조회·저장한다.
-  연결 값은 `auth.users.id` UUID 문자열(text)이며 작가 UUID와 구분한다. 연결
-  화면은 후속 작업이다. 공식 이름·등급·회비·공개 상태·소유권을 본인이 변경하지
-  못한다. 계약은 `docs/03-analysis/artist-profile-self-service.md`를 본다.
+- 계정–작가 연결은 #139의 연결 요청·관리자 승인 흐름을 사용한다. 연결 값은
+  `auth.users.id` UUID 문자열(text)이며 작가 UUID와 구분한다. `/profile/edit`은
+  본인에게 연결된 작가만 서버 API로 조회·저장한다. 쓰기에도
+  `claimed_by_user_id = account.id`를 다시 조건으로 건다.
+- 2026-10-25 회원 프로필 확장에서는 사용자 요청에 따라 이름(한글·영문·한자)·호·
+  사진·소개·경력·SNS·작가 메시지·대표 작품을 편집한다. 등급·회비·공개
+  상태·소유권은 수정할 수 없다. 대표 작품은 본인의 공개 작품만 가능하다. 사진은
+  비공개 버킷에 저장하고, 공개 이미지 API는 anon RLS로 현재 공개 상태를
+  확인한다. Next 이미지 최적화 캐시에 이 API를 넣지 않는다. 마이그레이션을 먼저
+  적용한 뒤 배포한다. 계약은 `docs/03-analysis/artist-profile-self-service.md`를
+  본다.
 
 ## Primary Commands
 

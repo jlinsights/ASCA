@@ -1,6 +1,6 @@
 'use client'
 
-import Image from 'next/image'
+import { PortraitImage as Image } from '@/components/artists/portrait-image'
 import Link from 'next/link'
 import { Award, Calendar } from 'lucide-react'
 import { Button } from '@/components/ui/button'

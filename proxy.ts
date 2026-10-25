@@ -2,12 +2,18 @@ import { NextRequest, NextResponse } from 'next/server'
 import { checkOrigin } from '@/lib/security/origin-check'
 import { auditLogger } from '@/lib/security/audit-logger'
 import { refreshSupabaseSession } from '@/lib/auth/supabase/session'
+import { isProtectedPortraitUrl } from '@/lib/profile/portrait'
 
 const MUTATING_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE'])
 const PROTECTED =
   /^\/(?:profile|admin|members|exhibitions\/create|artworks\/upload)(?:\/|$)|^\/contests\/[^/]+\/apply(?:\/|$)/
 
 export async function proxy(request: NextRequest) {
+  if (request.nextUrl.pathname === '/_next/image') {
+    if (isProtectedPortraitUrl(request.nextUrl.searchParams.get('url') ?? ''))
+      return new NextResponse(null, { status: 400, headers: { 'Cache-Control': 'no-store' } })
+    return NextResponse.next()
+  }
   if (
     MUTATING_METHODS.has(request.method) &&
     !request.nextUrl.pathname.startsWith('/api/webhooks/')
@@ -49,6 +55,7 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
+    '/_next/image',
     '/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)',
     '/(api|trpc)(.*)',
   ],
