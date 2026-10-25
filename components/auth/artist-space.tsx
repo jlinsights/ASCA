@@ -252,7 +252,15 @@ export function ArtistSpace({
                 <p className='whitespace-pre-line break-words'>
                   {profile.artistMessage || t('dashboardMessageEmpty')}
                 </p>
-                <p className='break-all text-muted-foreground'>{profile.slug ? profile.publicUrl : <Link href={`${edit}#address`} className='underline'>{t('profileEditorSlugCreate')}</Link>}</p>
+                <p className='break-all text-muted-foreground'>
+                  {profile.slug ? (
+                    profile.publicUrl
+                  ) : (
+                    <Link href={`${edit}#address`} className='underline'>
+                      {t('profileEditorSlugCreate')}
+                    </Link>
+                  )}
+                </p>
                 {profile.visibility === 'public' && (
                   <Button asChild variant='outline'>
                     <Link href={profile.publicUrl} target='_blank' rel='noopener noreferrer'>

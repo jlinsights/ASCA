@@ -108,24 +108,69 @@ try {
       .update({ career_entries: [{ year: 'invalid', text: 'Fixture' }] })
       .eq('id', artist)
   )
-  const version = ok(await service.from('artists').select('updated_at').eq('id', artist).single()).updated_at
-  const editArgs = { p_artist: artist, p_account: userId, p_patch: { artist_message: 'Updated fixture message' }, p_expected_updated_at: version, p_check_version: true }
-  for (const client of [anon, member]) denied(await client.rpc('apply_member_artist_profile_edit', editArgs))
+  const version = ok(
+    await service.from('artists').select('updated_at').eq('id', artist).single()
+  ).updated_at
+  const editArgs = {
+    p_artist: artist,
+    p_account: userId,
+    p_patch: { artist_message: 'Updated fixture message' },
+    p_expected_updated_at: version,
+    p_check_version: true,
+  }
+  for (const client of [anon, member])
+    denied(await client.rpc('apply_member_artist_profile_edit', editArgs))
   const revision = ok(await service.rpc('apply_member_artist_profile_edit', editArgs))
-  const history = ok(await service.from('artist_profile_revisions').select('changes').eq('id', revision).single())
+  const history = ok(
+    await service.from('artist_profile_revisions').select('changes').eq('id', revision).single()
+  )
   assert.deepEqual(Object.keys(history.changes), ['artist_message'])
   denied(await service.rpc('apply_member_artist_profile_edit', editArgs))
-  denied(await service.rpc('apply_member_artist_profile_edit', { ...editArgs, p_account: randomUUID(), p_check_version: false }))
-  const oldSlug = `old-fixture-${artist.slice(0,8)}`, newSlug = `new-fixture-${artist.slice(0,8)}`
+  denied(
+    await service.rpc('apply_member_artist_profile_edit', {
+      ...editArgs,
+      p_account: randomUUID(),
+      p_check_version: false,
+    })
+  )
+  const oldSlug = `old-fixture-${artist.slice(0, 8)}`,
+    newSlug = `new-fixture-${artist.slice(0, 8)}`
   ok(await service.from('artists').update({ slug: oldSlug }).eq('id', artist))
-  ok(await service.rpc('apply_member_artist_profile_edit', { ...editArgs, p_patch: { slug: newSlug }, p_check_version: false }))
-  const address = ok(await service.from('artists').select('slug,slug_aliases').eq('id', artist).single())
-  assert(address.slug_aliases.includes(oldSlug)); assert.equal(address.slug, newSlug)
-  denied(await service.rpc('apply_member_artist_profile_edit', { ...editArgs, p_artist: hidden, p_patch: { slug: oldSlug }, p_check_version: false }))
-  const contested = `shared-fixture-${artist.slice(0,8)}`
-  const contenders = await Promise.all([artist, hidden].map(id => service.rpc('apply_member_artist_profile_edit', { ...editArgs, p_artist: id, p_patch: { slug: contested }, p_check_version: false })))
-  assert.equal(contenders.filter(result => !result.error).length, 1); checks++
-  assert.equal(contenders.filter(result => result.error?.code === '23505').length, 1); checks++
+  ok(
+    await service.rpc('apply_member_artist_profile_edit', {
+      ...editArgs,
+      p_patch: { slug: newSlug },
+      p_check_version: false,
+    })
+  )
+  const address = ok(
+    await service.from('artists').select('slug,slug_aliases').eq('id', artist).single()
+  )
+  assert(address.slug_aliases.includes(oldSlug))
+  assert.equal(address.slug, newSlug)
+  denied(
+    await service.rpc('apply_member_artist_profile_edit', {
+      ...editArgs,
+      p_artist: hidden,
+      p_patch: { slug: oldSlug },
+      p_check_version: false,
+    })
+  )
+  const contested = `shared-fixture-${artist.slice(0, 8)}`
+  const contenders = await Promise.all(
+    [artist, hidden].map(id =>
+      service.rpc('apply_member_artist_profile_edit', {
+        ...editArgs,
+        p_artist: id,
+        p_patch: { slug: contested },
+        p_check_version: false,
+      })
+    )
+  )
+  assert.equal(contenders.filter(result => !result.error).length, 1)
+  checks++
+  assert.equal(contenders.filter(result => result.error?.code === '23505').length, 1)
+  checks++
   for (const client of [anon, member]) {
     ok(await client.storage.from(bucket).download(path))
     denied(await client.storage.from(bucket).download(otherPath))

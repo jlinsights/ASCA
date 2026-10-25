@@ -23,8 +23,8 @@ test('내 공간 → 프로필·사진 저장 → 공개 페이지, 소유권·�
   const created = await service.auth.admin.createUser({ email, password, email_confirm: true })
   expect(created.error).toBeNull()
   const account = created.data.user!.id
-  const oldSlug = `fixture-old-${id.slice(0,8)}`
-  const newSlug = `fixture-new-${id.slice(0,8)}`
+  const oldSlug = `fixture-old-${id.slice(0, 8)}`
+  const newSlug = `fixture-new-${id.slice(0, 8)}`
   const publicContext = await browser.newContext()
   let uploadedPath: string | null = null
   try {
@@ -131,6 +131,48 @@ test('내 공간 → 프로필·사진 저장 → 공개 페이지, 소유권·�
     })
     await page.getByRole('button', { name: '프로필 저장', exact: true }).click()
     await expect(page.locator('#profile-errors')).toContainText('프로필을 저장했습니다.')
+    await page.goto('/profile')
+    await expect(
+      page.getByRole('heading', { name: 'Edited fixture', exact: true }).first()
+    ).toBeVisible()
+    await page.setViewportSize({ width: 1440, height: 1000 })
+    await page.screenshot({ path: test.info().outputPath('dashboard-desktop.png'), fullPage: true })
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.evaluate(() => {
+      document.documentElement.style.fontSize = '200%'
+    })
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(
+      true
+    )
+    await page.evaluate(axeSource)
+    const dashboardViolations = await page.evaluate(async () => {
+      const axe = (
+        window as unknown as {
+          axe: { run: (root: Element, opts: object) => Promise<{ violations: unknown[] }> }
+        }
+      ).axe
+      return (
+        await axe.run(document.querySelector('.member-dashboard')!, {
+          runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa'] },
+        })
+      ).violations
+    })
+    expect(dashboardViolations).toEqual([])
+    await page.screenshot({
+      path: test.info().outputPath('dashboard-mobile-200.png'),
+      fullPage: true,
+    })
+    await page.evaluate(() => {
+      document.documentElement.style.fontSize = ''
+    })
+    const editLink = page.getByRole('link', { name: '프로필 고치기', exact: true }).first()
+    for (let i = 0; i < 80; i++) {
+      await page.keyboard.press('Tab')
+      if (await editLink.evaluate(el => el === document.activeElement)) break
+    }
+    await expect(editLink).toBeFocused()
+    await page.keyboard.press('Enter')
+    await expect(page.getByLabel('이름', { exact: true })).toHaveValue('Edited fixture')
     const stored = await service
       .from('artists')
       .select('profile_image_path,updated_at')

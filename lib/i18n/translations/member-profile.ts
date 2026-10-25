@@ -1,7 +1,8 @@
 import type { TranslationData } from '../types'
 export const memberProfileTranslations: TranslationData = {
   ko: {
-    profileEditorSlugCreate: '나만의 주소 만들기', profileEditorSlugEmpty: '원하는 주소를 입력하면 미리 볼 수 있습니다.',
+    profileEditorSlugCreate: '나만의 주소 만들기',
+    profileEditorSlugEmpty: '원하는 주소를 입력하면 미리 볼 수 있습니다.',
     dashboardIntro: '내 작가 페이지를 가꾸고 작품과 소식을 관리하세요.',
     dashboardArtist: '연결 작가',
     dashboardSelectArtist: '관리할 작가 선택',
@@ -77,7 +78,8 @@ export const memberProfileTranslations: TranslationData = {
     profileEditorLeave: '아직 저장하지 않은 내용이 있습니다. 이 페이지를 나갈까요?',
     profileEditorConflict:
       '다른 곳에서 정보가 바뀌었거나 작가 연결이 해제되었습니다. 입력한 내용은 남겨 두었습니다. 현재 정보를 다시 확인해 주세요.',
-    profileEditorInvalid: '입력한 이름·연도·SNS 주소를 확인해 주세요. 경력에는 내용을 적어 주세요.',
+    profileEditorInvalid:
+      '입력한 이름·페이지 주소·연도·SNS 주소를 확인해 주세요. 경력에는 내용을 적어 주세요.',
     profileEditorSaveError:
       '저장하지 못했습니다. 입력한 내용은 남아 있습니다. 로그인 상태와 인터넷 연결을 확인한 뒤 다시 저장해 주세요.',
     profileEditorLogin: '로그인 다시 하기',
@@ -86,7 +88,8 @@ export const memberProfileTranslations: TranslationData = {
     profileEditorReload: '현재 정보 다시 불러오기',
   },
   en: {
-    profileEditorSlugCreate: 'Create my address', profileEditorSlugEmpty: 'Enter an address to preview it here.',
+    profileEditorSlugCreate: 'Create my address',
+    profileEditorSlugEmpty: 'Enter an address to preview it here.',
     dashboardIntro: 'Care for your artist page and manage your work and updates.',
     dashboardArtist: 'Linked artist',
     dashboardSelectArtist: 'Choose an artist to manage',
@@ -164,7 +167,7 @@ export const memberProfileTranslations: TranslationData = {
     profileEditorConflict:
       'The profile changed elsewhere or the artist link was removed. Your entries are preserved. Reload the current information to check.',
     profileEditorInvalid:
-      'Check the name, years and social links. Every career entry needs a description.',
+      'Check the name, page address, years and social links. Every career entry needs a description.',
     profileEditorSaveError:
       'Could not save. Your entries are preserved. Check your login and connection, then try again.',
     profileEditorLogin: 'Sign in again',
@@ -173,7 +176,8 @@ export const memberProfileTranslations: TranslationData = {
     profileEditorReload: 'Reload current information',
   },
   ja: {
-    profileEditorSlugCreate: '自分のアドレスを作る', profileEditorSlugEmpty: 'アドレスを入力するとここで確認できます。',
+    profileEditorSlugCreate: '自分のアドレスを作る',
+    profileEditorSlugEmpty: 'アドレスを入力するとここで確認できます。',
     dashboardIntro: '作家ページを育て、作品や近況を管理しましょう。',
     dashboardArtist: '連携作家',
     dashboardSelectArtist: '管理する作家を選択',
@@ -246,7 +250,8 @@ export const memberProfileTranslations: TranslationData = {
     profileEditorLeave: '保存していない変更があります。このページを離れますか？',
     profileEditorConflict:
       '別の場所で情報が更新されたか、作家の連結が解除されました。入力内容は残っています。現在の情報を再確認してください。',
-    profileEditorInvalid: '氏名・年・SNSのURLを確認してください。経歴には内容を入力してください。',
+    profileEditorInvalid:
+      '氏名・ページアドレス・年・SNSのURLを確認してください。経歴には内容を入力してください。',
     profileEditorSaveError:
       '保存できませんでした。入力内容は残っています。ログインと接続を確認して、もう一度保存してください。',
     profileEditorLogin: 'ログインし直す',
@@ -255,7 +260,8 @@ export const memberProfileTranslations: TranslationData = {
     profileEditorReload: '現在の情報を読み直す',
   },
   zh: {
-    profileEditorSlugCreate: '建立我的網址', profileEditorSlugEmpty: '輸入網址後可在此預覽。',
+    profileEditorSlugCreate: '建立我的網址',
+    profileEditorSlugEmpty: '輸入網址後可在此預覽。',
     dashboardIntro: '充實藝術家頁面，管理作品與近況。',
     dashboardArtist: '已連結藝術家',
     dashboardSelectArtist: '選擇要管理的藝術家',
@@ -323,7 +329,7 @@ export const memberProfileTranslations: TranslationData = {
     profileEditorLeave: '修改尚未儲存。確定離開此頁面嗎？',
     profileEditorConflict:
       '資料已在其他地方更新，或藝術家連結已解除。輸入內容仍保留，請重新查看目前資料。',
-    profileEditorInvalid: '請確認姓名、年份及社交網址，每筆經歷都需填寫內容。',
+    profileEditorInvalid: '請確認姓名、頁面網址、年份及社交網址，每筆經歷都需填寫內容。',
     profileEditorSaveError: '無法儲存，輸入內容仍保留。請確認登入及網路連線後重試。',
     profileEditorLogin: '重新登入',
     profileEditorRestore: '繼續填寫',

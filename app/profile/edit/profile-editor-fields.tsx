@@ -62,7 +62,7 @@ export function ProfileEditorFields({
   const fieldError = (field: string) =>
     invalidFields.includes(field) ? (
       <p id={`error-${field}`} role='alert'>
-        {t('profileEditorInvalid')}
+        {t(field === 'slug' ? 'profileEditorSlugHelp' : 'profileEditorInvalid')}
       </p>
     ) : null
   const textFields = [
@@ -114,7 +114,11 @@ export function ProfileEditorFields({
             onChange={e => change('slug', e.target.value)}
           />
           <p id='slug-help'>{t('profileEditorSlugHelp')}</p>
-          <p className='break-all'>{form.slug?.trim() ? `/artists/${form.slug.trim().toLowerCase()}` : t('profileEditorSlugEmpty')}</p>
+          <p className='break-all'>
+            {form.slug?.trim()
+              ? `/artists/${form.slug.trim().toLowerCase()}`
+              : t('profileEditorSlugEmpty')}
+          </p>
           {fieldError('slug')}
         </div>
       </section>
