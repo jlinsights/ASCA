@@ -114,7 +114,7 @@ export function ProfileEditorFields({
             onChange={e => change('slug', e.target.value)}
           />
           <p id='slug-help'>{t('profileEditorSlugHelp')}</p>
-          <p className='break-all'>/artists/{form.slug?.trim().toLowerCase() || profile.id}</p>
+          <p className='break-all'>{form.slug?.trim() ? `/artists/${form.slug.trim().toLowerCase()}` : t('profileEditorSlugEmpty')}</p>
           {fieldError('slug')}
         </div>
       </section>

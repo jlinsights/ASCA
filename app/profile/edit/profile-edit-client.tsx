@@ -322,7 +322,7 @@ export function ProfileEditClient() {
             </Button>
           )}
           <div className='space-y-2'>
-            <p className='break-all'>{profile.publicUrl}</p>
+            <p className='break-all'>{profile.slug ? profile.publicUrl : t('profileEditorSlugCreate')}</p>
             <Button
               type='button'
               variant='outline'
