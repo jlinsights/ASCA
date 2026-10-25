@@ -281,7 +281,16 @@ test('내 공간 → 프로필·사진 저장 → 공개 페이지, 소유권·�
       await route.continue()
     })
     await page.getByLabel('소개', { exact: true }).fill('My unsaved biography')
+    const staleResponse = page.waitForResponse(
+      response =>
+        response.request().method() === 'PATCH' &&
+        new URL(response.url()).pathname === `/api/profile/artists/${id}`
+    )
     await page.getByRole('button', { name: '프로필 저장', exact: true }).click()
+    const staleSave = await staleResponse
+    const staleResult = await staleSave.json()
+    expect(staleSave.status(), JSON.stringify(staleResult)).toBe(409)
+    expect(staleResult.code).toBe('PROFILE_CONFLICT')
     await expect(page.locator('#profile-errors')).toContainText('다른 곳에서 정보가 바뀌었거나')
     await expect(page.getByLabel('소개', { exact: true })).toHaveValue('My unsaved biography')
     await page.unroute(`**/api/profile/artists/${id}`)

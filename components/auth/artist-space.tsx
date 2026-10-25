@@ -159,16 +159,16 @@ export function ArtistSpace({
           <dl className='member-dashboard__stats'>
             <div>
               <dt>{t('dashboardProfileProgress')}</dt>
-              <dd>
+              <dd className='space-y-3'>
                 <strong>{done}</strong>
                 <span> / {items.length}</span>
+                <progress
+                  className='block w-full'
+                  max={items.length}
+                  value={done}
+                  aria-label={t('dashboardProfileProgress')}
+                />
               </dd>
-              <progress
-                className='w-full'
-                max={items.length}
-                value={done}
-                aria-label={t('dashboardProfileProgress')}
-              />
             </div>
             <div>
               <dt>{t('profileEditorVisibility')}</dt>
@@ -181,16 +181,18 @@ export function ArtistSpace({
                       : 'profileEditorHidden'
                 )}
               </dd>
-              <p>{t('profileEditorVisibilityHelp')}</p>
+              <dd>{t('profileEditorVisibilityHelp')}</dd>
             </div>
             <div>
               <dt>{t('profileEditorFeatured')}</dt>
               <dd className='text-xl font-medium'>
                 {featured?.title || t('dashboardChooseFeatured')}
               </dd>
-              <Link href={`${edit}#featured`} className='underline'>
-                {t('dashboardManageFeatured')}
-              </Link>
+              <dd>
+                <Link href={`${edit}#featured`} className='underline'>
+                  {t('dashboardManageFeatured')}
+                </Link>
+              </dd>
             </div>
           </dl>
           <div className='member-dashboard__columns'>
