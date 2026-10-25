@@ -1,0 +1,98 @@
+.member-profile {
+  font-size: 1.0625rem;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+.member-profile .asca-member-help > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.member-profile input,
+.member-profile textarea,
+.member-profile select {
+  font-size: 1em;
+  min-height: 3rem;
+}
+.member-profile label {
+  font-size: 1em;
+}
+.member-profile fieldset {
+  min-inline-size: 0;
+}
+.member-profile input,
+.member-profile textarea,
+.member-profile select {
+  max-width: 100%;
+  min-width: 0;
+}
+.member-profile input[type='file'] {
+  width: 100%;
+}
+.member-profile button,
+.member-profile .member-action {
+  min-height: 3rem;
+  height: auto;
+  white-space: normal;
+  padding-block: 0.65rem;
+  font-size: 1em;
+}
+.member-profile .member-save {
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1rem;
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  border: 1px solid hsl(var(--border));
+  background: hsl(var(--background));
+}
+.member-profile .member-section {
+  scroll-margin-top: 7rem;
+  border-top: 1px solid hsl(var(--border));
+  padding-top: 1.5rem;
+}
+.member-profile .member-section h2 {
+  font-family: var(--font-serif);
+  font-size: 1.5em;
+}
+.member-profile .member-fields {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+.member-profile .member-fields > div {
+  min-width: 0;
+}
+.member-profile .member-career {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px solid hsl(var(--border));
+}
+.member-profile input[type='range'] {
+  width: 100%;
+}
+.member-profile .member-portrait {
+  width: min(100%, 15rem);
+  aspect-ratio: 3/4;
+  position: relative;
+  overflow: hidden;
+  background: hsl(var(--muted));
+}
+.member-profile canvas.member-portrait {
+  height: auto;
+}
+@media (min-width: 48rem) {
+  .member-profile .member-section {
+    display: grid;
+    grid-template-columns: minmax(8rem, 1fr) minmax(0, 3fr);
+    gap: 1.5rem;
+  }
+  .member-profile .member-career {
+    grid-template-columns: minmax(5rem, 1fr) minmax(0, 3fr);
+  }
+}

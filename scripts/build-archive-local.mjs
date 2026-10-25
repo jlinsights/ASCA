@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process'
 const local = JSON.parse(
   execFileSync('supabase', ['status', '-o', 'json'], {
+    cwd: process.env.SUPABASE_WORKDIR || process.cwd(),
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'ignore'],
   })

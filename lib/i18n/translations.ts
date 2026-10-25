@@ -1,4 +1,5 @@
 import { profileEditorTranslations } from './translations/profile-editor'
+import { memberProfileTranslations } from './translations/member-profile'
 import { archiveTranslations } from './translations/archive'
 import { authTranslations } from './translations/auth'
 import { nativeAuthTranslations } from './translations/native-auth'
@@ -29,6 +30,7 @@ export const translations: TranslationData = {
     ...nativeAuthTranslations.ko,
     ...artistClaimTranslations.ko,
     ...profileEditorTranslations.ko,
+    ...memberProfileTranslations.ko,
     ...flipbookTranslations.ko,
     ...regulationsTranslations.ko,
 
@@ -157,6 +159,7 @@ export const translations: TranslationData = {
     ...nativeAuthTranslations.en,
     ...artistClaimTranslations.en,
     ...profileEditorTranslations.en,
+    ...memberProfileTranslations.en,
     ...flipbookTranslations.en,
     ...regulationsTranslations.en,
 
@@ -294,6 +297,7 @@ export const translations: TranslationData = {
     ...nativeAuthTranslations.ja,
     ...artistClaimTranslations.ja,
     ...profileEditorTranslations.ja,
+    ...memberProfileTranslations.ja,
     ...flipbookTranslations.ja,
     ...regulationsTranslations.ja,
 
@@ -422,6 +426,7 @@ export const translations: TranslationData = {
     ...nativeAuthTranslations.zh,
     ...artistClaimTranslations.zh,
     ...profileEditorTranslations.zh,
+    ...memberProfileTranslations.zh,
     ...flipbookTranslations.zh,
     ...regulationsTranslations.zh,
 

@@ -4,9 +4,15 @@ import Link from 'next/link'
 import { useLanguage } from '@/contexts/language-context'
 import { archivePublicUrl, isArchivePath } from '@/lib/archive-storage'
 import type { PublicArtworkImage } from '@/lib/types/archive'
+import { artistPortrait, isMemberPortrait } from '@/lib/profile/portrait'
 export function ArchiveImage({ path, alt }: { path?: string | null; alt: string }) {
   const { t } = useLanguage()
-  const url = path && isArchivePath(path) ? archivePublicUrl(path) : null
+  const artistId = path?.split('/')[1] ?? ''
+  const url = isMemberPortrait(artistId, path)
+    ? artistPortrait({ id: artistId, profile_image_path: path })
+    : path && isArchivePath(path)
+      ? archivePublicUrl(path)
+      : null
   return url ? (
     <img src={url} alt={alt} loading='lazy' className='w-full h-full object-contain' />
   ) : (

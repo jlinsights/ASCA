@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import Image from 'next/image'
+import { PortraitImage as Image } from '@/components/artists/portrait-image'
 import Link from 'next/link'
 import './page-hero.css'
 

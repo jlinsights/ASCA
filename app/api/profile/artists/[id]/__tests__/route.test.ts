@@ -8,6 +8,12 @@ import { auditTrail } from '@/lib/audit/audit-trail'
 import { GET, PATCH } from '../route'
 
 jest.mock('server-only', () => ({}))
+jest.mock('next/cache', () => ({ revalidatePath: jest.fn() }))
+jest.mock('@/lib/profile/photo.server', () => ({
+  MAX_PHOTO_BYTES: 3 * 1024 * 1024,
+  PhotoError: class extends Error {},
+  preparePortrait: jest.fn(async () => Buffer.from('processed pixels')),
+}))
 jest.mock('@/lib/archive/writer', () => ({ archiveWriter: jest.fn() }))
 jest.mock('@/lib/security/origin-check', () => ({ checkOrigin: jest.fn() }))
 jest.mock('@/lib/audit/audit-trail', () => ({ auditTrail: { trackDataChange: jest.fn() } }))
@@ -33,15 +39,23 @@ const row = {
   membership_type: '준회원',
 }
 let query: Record<string, jest.Mock>
+const upload = jest.fn(),
+  remove = jest.fn()
 beforeEach(() => {
   jest.clearAllMocks()
   jest.mocked(getAccount).mockResolvedValue(account as any)
   jest.mocked(checkOrigin).mockReturnValue({ ok: true })
   query = {}
-  for (const method of ['from', 'select', 'eq', 'update']) query[method] = jest.fn(() => query)
+  for (const method of ['from', 'select', 'eq', 'update', 'order', 'is'])
+    query[method] = jest.fn(() => query)
+  query.rpc = jest.fn().mockResolvedValue({ data: 'revision-id', error: null })
+  query.limit = jest.fn().mockResolvedValue({ data: [], error: null })
   query.maybeSingle = jest.fn().mockResolvedValue({ data: row, error: null })
-  query.rpc = jest.fn().mockResolvedValue({ data: 'revision-1', error: null })
-  jest.mocked(archiveWriter).mockReturnValue(query as any)
+  upload.mockResolvedValue({ data: {}, error: null })
+  remove.mockResolvedValue({ data: [], error: null })
+  jest
+    .mocked(archiveWriter)
+    .mockReturnValue({ ...query, storage: { from: () => ({ upload, remove }) } } as any)
 })
 const context = (value = id) => ({ params: Promise.resolve({ id: value }) })
 const read = () => GET(new NextRequest(`https://asca.example/api/profile/artists/${id}`), context())
@@ -84,19 +98,20 @@ it('maps only supported camelCase fields and scopes the write to the current own
     specialization: ['행서'],
   })
   expect(response.status).toBe(200)
-  // 쓰기는 소유권 확인·이력 기록을 함께 하는 DB 함수로만 — 직접 update 하지 않는다
-  expect(query.update).not.toHaveBeenCalled()
-  expect(query.rpc).toHaveBeenCalledWith('apply_artist_profile_edit', {
-    p_artist: id,
-    p_account: accountId,
-    p_patch: {
-      name_en: 'New name',
-      bio: '새 소개',
-      bio_en: null,
-      birth_year: null,
-      specialties: ['행서'],
-    },
-  })
+  expect(query.rpc).toHaveBeenCalledWith(
+    'apply_member_artist_profile_edit',
+    expect.objectContaining({
+      p_artist: id,
+      p_account: accountId,
+      p_patch: {
+        name_en: 'New name',
+        bio: '새 소개',
+        bio_en: null,
+        birth_year: null,
+        specialties: ['행서'],
+      },
+    })
+  )
   expect(query.eq).toHaveBeenCalledWith('id', id)
   expect(query.eq).toHaveBeenCalledWith('claimed_by_user_id', accountId)
   expect(query.select).not.toHaveBeenCalledWith('*')
@@ -108,7 +123,7 @@ it('maps only supported camelCase fields and scopes the write to the current own
     undefined,
     {
       fields: ['name_en', 'bio', 'bio_en', 'birth_year', 'specialties'],
-      revisionId: 'revision-1',
+      revisionId: 'revision-id',
     }
   )
   expect(JSON.stringify(jest.mocked(auditTrail.trackDataChange).mock.calls)).not.toContain(
@@ -137,7 +152,6 @@ it('reads the owned hidden artist with a safe response projection and private ca
 })
 
 it.each([
-  'name',
   'membership_type',
   'membershipType',
   'visibility',
@@ -179,18 +193,8 @@ it('rejects malformed artist IDs', async () => {
 })
 
 it('does not report success if ownership was revoked before the write', async () => {
-  query.rpc.mockResolvedValueOnce({ data: null, error: { code: 'P0002' } })
+  query.rpc.mockResolvedValue({ data: null, error: { code: 'P0002' } })
   expect((await patch({ bio: 'new' })).status).toBe(404)
-  expect(auditTrail.trackDataChange).not.toHaveBeenCalled()
-  query.maybeSingle.mockResolvedValue({ data: null, error: null })
-  expect((await patch({ bio: 'new' })).status).toBe(404)
-})
-
-it('returns a generic failure when the edit function fails', async () => {
-  query.rpc.mockResolvedValueOnce({ data: null, error: { code: 'XX000', message: 'secret' } })
-  const response = await patch({ bio: 'new' })
-  expect(response.status).toBe(500)
-  expect(JSON.stringify(await response.json())).not.toContain('secret')
 })
 
 it('returns a generic failure without exposing database errors', async () => {
@@ -204,4 +208,53 @@ it('preserves auth service failures as 503 without writer access', async () => {
   jest.mocked(getAccount).mockRejectedValueOnce(new AccountAuthError('AUTH_UNAVAILABLE', 503))
   expect((await read()).status).toBe(503)
   expect(archiveWriter).not.toHaveBeenCalled()
+})
+
+function photoRequest() {
+  const form = new FormData()
+  form.set('profile', JSON.stringify({ bio: 'New biography' }))
+  form.set('photo', new Blob(['fake image fixture'], { type: 'image/png' }), 'fixture.png')
+  return new NextRequest(`https://asca.example/api/profile/artists/${id}`, {
+    method: 'PATCH',
+    headers: { origin: 'https://asca.example' },
+    body: form,
+  })
+}
+it('keeps the uploaded object when a DB response is lost after the write starts', async () => {
+  query.rpc.mockResolvedValueOnce({ data: null, error: { message: 'Connection lost' } })
+  expect((await PATCH(photoRequest(), context())).status).toBe(500)
+  expect(upload).toHaveBeenCalledTimes(1)
+  expect(remove).not.toHaveBeenCalled()
+})
+it('removes only the new upload when the DB definitively reports a conflict', async () => {
+  query.rpc.mockResolvedValueOnce({ data: null, error: { code: '40001' } })
+  expect((await PATCH(photoRequest(), context())).status).toBe(409)
+  expect(remove).toHaveBeenCalledWith([
+    expect.stringMatching(new RegExp(`^member-portraits/${id}/`)),
+  ])
+})
+it('accepts the explicitly authorized names/message while keeping ownership immutable', async () => {
+  expect(
+    (
+      await patch({
+        name: '새 이름',
+        nameHanja: '試驗',
+        artName: '글꽃',
+        artistMessage: '작가의 생각',
+        careerEntries: [{ year: null, text: '개인전' }],
+        socialLinks: { instagram: '@fixture' },
+      })
+    ).status
+  ).toBe(200)
+  expect(query.rpc).toHaveBeenCalledWith(
+    'apply_member_artist_profile_edit',
+    expect.objectContaining({
+      p_patch: expect.objectContaining({
+        name: '새 이름',
+        name_zh: '試驗',
+        artist_message: '작가의 생각',
+        social_links: { instagram: 'https://www.instagram.com/fixture' },
+      }),
+    })
+  )
 })

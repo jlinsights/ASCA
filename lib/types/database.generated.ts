@@ -287,6 +287,7 @@ export type Database = {
           archive_bio_en: string | null
           art_name_hanja: string | null
           art_name_ko: string | null
+          artist_message: string | null
           artist_type: string | null
           awards: string[] | null
           bio: string | null
@@ -296,6 +297,7 @@ export type Database = {
           birth_year: number | null
           branch_name: string | null
           calligraphy_styles: string[]
+          career_entries: Json | null
           certification_grade: string | null
           certified_at: string | null
           claimed_by_user_id: string | null
@@ -303,6 +305,7 @@ export type Database = {
           death_year: number | null
           dues_status: string
           exhibitions: string[] | null
+          featured_artwork_id: string | null
           id: string
           membership_type: string | null
           name: string
@@ -314,6 +317,7 @@ export type Database = {
           profile_image_path: string | null
           slug: string | null
           slug_aliases: string[]
+          social_links: Json
           specialties: string[] | null
           teacher_artist_id: string | null
           teacher_name: string | null
@@ -327,6 +331,7 @@ export type Database = {
           archive_bio_en?: string | null
           art_name_hanja?: string | null
           art_name_ko?: string | null
+          artist_message?: string | null
           artist_type?: string | null
           awards?: string[] | null
           bio?: string | null
@@ -336,6 +341,7 @@ export type Database = {
           birth_year?: number | null
           branch_name?: string | null
           calligraphy_styles?: string[]
+          career_entries?: Json | null
           certification_grade?: string | null
           certified_at?: string | null
           claimed_by_user_id?: string | null
@@ -343,6 +349,7 @@ export type Database = {
           death_year?: number | null
           dues_status?: string
           exhibitions?: string[] | null
+          featured_artwork_id?: string | null
           id?: string
           membership_type?: string | null
           name: string
@@ -354,6 +361,7 @@ export type Database = {
           profile_image_path?: string | null
           slug?: string | null
           slug_aliases?: string[]
+          social_links?: Json
           specialties?: string[] | null
           teacher_artist_id?: string | null
           teacher_name?: string | null
@@ -367,6 +375,7 @@ export type Database = {
           archive_bio_en?: string | null
           art_name_hanja?: string | null
           art_name_ko?: string | null
+          artist_message?: string | null
           artist_type?: string | null
           awards?: string[] | null
           bio?: string | null
@@ -376,6 +385,7 @@ export type Database = {
           birth_year?: number | null
           branch_name?: string | null
           calligraphy_styles?: string[]
+          career_entries?: Json | null
           certification_grade?: string | null
           certified_at?: string | null
           claimed_by_user_id?: string | null
@@ -383,6 +393,7 @@ export type Database = {
           death_year?: number | null
           dues_status?: string
           exhibitions?: string[] | null
+          featured_artwork_id?: string | null
           id?: string
           membership_type?: string | null
           name?: string
@@ -394,6 +405,7 @@ export type Database = {
           profile_image_path?: string | null
           slug?: string | null
           slug_aliases?: string[]
+          social_links?: Json
           specialties?: string[] | null
           teacher_artist_id?: string | null
           teacher_name?: string | null
@@ -402,6 +414,20 @@ export type Database = {
           visibility?: string
         }
         Relationships: [
+          {
+            foreignKeyName: 'artists_featured_artwork_id_fkey'
+            columns: ['featured_artwork_id']
+            isOneToOne: false
+            referencedRelation: 'artworks'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'artists_featured_artwork_id_fkey'
+            columns: ['featured_artwork_id']
+            isOneToOne: false
+            referencedRelation: 'public_artworks'
+            referencedColumns: ['id']
+          },
           {
             foreignKeyName: 'artists_teacher_artist_id_fkey'
             columns: ['teacher_artist_id']
@@ -1381,6 +1407,16 @@ export type Database = {
         Args: { p_account: string; p_artist: string; p_patch: Json }
         Returns: string
       }
+      apply_member_artist_profile_edit: {
+        Args: {
+          p_account: string
+          p_artist: string
+          p_check_version: boolean
+          p_expected_updated_at: string
+          p_patch: Json
+        }
+        Returns: string
+      }
       approve_artist_claim: {
         Args: {
           p_admin: string
@@ -1426,6 +1462,7 @@ export type Database = {
         Args: { p_artist: string; p_values: Json }
         Returns: Json
       }
+      valid_artist_career: { Args: { value: Json }; Returns: boolean }
     }
     Enums: {
       artwork_category:

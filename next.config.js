@@ -183,6 +183,7 @@ const nextConfig = {
     imageSizes: [16, 48, 96, 256, 512, 1024],
     qualities: [75, 85, 90, 95, 100], // 커스텀 품질 설정 지원 (100은 라이트박스용)
     minimumCacheTTL: 86400, // 24시간 캐시 (고화질 이미지)
+    maximumRedirects: 0, // Permission-checked portraits must not enter the optimizer through redirects.
     dangerouslyAllowSVG: true,
     contentDispositionType: 'attachment',
     contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",

@@ -46,6 +46,10 @@ export const artists = pgTable('artists', {
   archiveBio: text('archive_bio'),
   archiveBioEn: text('archive_bio_en'),
   profileImagePath: text('profile_image_path'),
+  artistMessage: text('artist_message'),
+  featuredArtworkId: uuid('featured_artwork_id'),
+  careerEntries: jsonb('career_entries').$type<{ year: number | null; text: string }[]>(),
+  socialLinks: jsonb('social_links').$type<Record<string, string>>().notNull().default({}),
   visibility: text('visibility', { enum: ['public', 'members', 'hidden'] })
     .notNull()
     .default('public'),

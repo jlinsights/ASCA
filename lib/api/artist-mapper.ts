@@ -7,6 +7,9 @@
  * 컬럼 구성은 ASCA-2026 프로젝트(caxjyimsuvjnbmjoxfad)의 public.artists 기준.
  */
 
+import { artistPortrait } from '@/lib/profile/portrait'
+import type { CareerEntry, SocialLinks } from '@/lib/types/profile-editor'
+
 export interface ArtistDbRow {
   id: string
   name: string
@@ -24,6 +27,11 @@ export interface ArtistDbRow {
   awards: string[] | null
   exhibitions: string[] | null
   profile_image: string | null
+  profile_image_path?: string | null
+  career_entries?: CareerEntry[] | null
+  social_links?: SocialLinks | null
+  artist_message?: string | null
+  featured_artwork_id?: string | null
   membership_type: string | null
   artist_type: string | null
   title: string | null
@@ -74,7 +82,7 @@ export function toPublicArtist(row: ArtistDbRow): PublicArtist {
     nationality: row.nationality ?? null,
     specialties: row.specialties ?? [],
     awards: row.awards ?? [],
-    profileImage: row.profile_image ?? null,
+    profileImage: artistPortrait(row),
     membershipType: row.membership_type ?? null,
     artistType: row.artist_type ?? null,
     title: row.title ?? null,

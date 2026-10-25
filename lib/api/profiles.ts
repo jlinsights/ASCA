@@ -7,18 +7,27 @@ import type { ArtistProfileEditorData, ArtistProfileUpdates } from '@/lib/types/
 
 async function profileRequest(
   id: string,
-  updates?: ArtistProfileUpdates
+  updates?: ArtistProfileUpdates,
+  photo?: Blob
 ): Promise<{
   data: ArtistProfileEditorData | null
   error: { message: string; code?: string; status?: number } | null
 }> {
   try {
+    let multipart: FormData | undefined
+    if (photo && updates) {
+      multipart = new FormData()
+      multipart.set('profile', JSON.stringify(updates))
+      multipart.set('photo', photo, 'portrait.jpg')
+    }
     const response = await fetch(`/api/profile/artists/${encodeURIComponent(id)}`, {
       method: updates ? 'PATCH' : 'GET',
       credentials: 'same-origin',
       cache: 'no-store',
       ...(updates
-        ? { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(updates) }
+        ? multipart
+          ? { body: multipart }
+          : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(updates) }
         : {}),
     })
     const result = await response.json().catch(() => null)
@@ -43,8 +52,8 @@ export function fetchArtistProfile(id: string) {
 }
 
 /** Self-service writes always use the authenticated server whitelist. */
-export function updateArtistProfile(id: string, updates: ArtistProfileUpdates) {
-  return profileRequest(id, updates)
+export function updateArtistProfile(id: string, updates: ArtistProfileUpdates, photo?: Blob) {
+  return profileRequest(id, updates, photo)
 }
 
 /**
