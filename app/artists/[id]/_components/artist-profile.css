@@ -550,7 +550,7 @@
   border: 0;
 }
 .ap-btn--gold:hover {
-  transform: scale(1.04);
+  background: var(--gold-600);
 }
 .ap-btn--ghost {
   background: transparent;

@@ -458,13 +458,15 @@
 .brand-step--dark {
   color: var(--navy-900);
 }
+.brand-step--white {
+  color: #ffffff;
+}
 .brand-step__name {
   font-weight: 600;
 }
 .brand-step__hex {
   font-family: 'JetBrains Mono', ui-monospace, monospace;
   font-size: 0.75rem;
-  opacity: 0.85;
 }
 .brand-note {
   display: flex;
