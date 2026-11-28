@@ -574,7 +574,9 @@ Tailwind 기본값(`font-*`·`tracking-*`·`leading-*`)을 그대로 쓴다. 별
 
 - 기본 duration: `250ms` (`--duration-normal`)
 - 기본 ease: `cubic-bezier(0.16, 1, 0.3, 1)` — 붓을 들어올릴 때의 감쇠 곡선
-- 스케일 애니메이션: 1.0 → 1.02 이하로 제한 (`gallery-card.interactive`)
+- 스케일 애니메이션: 1.0 → 1.02 이하로 제한 (`gallery-card.interactive`). 예외는
+  테두리 안에서만 커지는 사진(`overflow: hidden` 틀 안의 이미지)으로, 1.04 까지
+  허용한다. 버튼·카드 자체는 커지지 않고 색으로 반응한다.
 - 리듬 강조: `ink-spread` 커스텀 애니메이션을 페이지 전환에 사용
 
 ### 7.2 접근성
@@ -759,7 +761,7 @@ Tailwind 기본값(`font-*`·`tracking-*`·`leading-*`)을 그대로 쓴다. 별
 - 프리미엄·수상 강조는 `bg-highlight`(gold-500) 를 쓴다
 - `brush` 폰트를 본문·네비게이션에 쓰지 않는다 (히어로 외 금지)
 - 섀도우를 순수 `#000` opacity로 만들지 않는다 (먹색 hsl 사용)
-- `scale(1.05)` 이상의 호버 스케일은 금지 (1.02 한계)
+- 호버 스케일은 1.02 까지 (틀 안 사진만 1.04, §7.1)
 - 색상을 HEX로 인라인 하드코딩하지 않는다 (`style={{color:'#af2626'}}` 금지)
 - `.dark:` 변형을 Semantic 토큰에 덮어쓰지 않는다 (토큰이 이미 처리)
 - 줄바꿈 태그(`br`) 반복 + 임의 `mt-*` 로 간격을 만들지 않는다 (spacing 토큰

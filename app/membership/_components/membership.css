@@ -48,6 +48,8 @@
   margin: 0 auto;
   padding: clamp(40px, 6vw, 88px) var(--mb-gutter) clamp(64px, 8vw, 120px);
   display: grid;
+  /* 넓은 비용표가 열을 늘리지 않게 — 표는 .asca-mb__table-scroll 안에서만 가로로 민다 */
+  grid-template-columns: minmax(0, 1fr);
   gap: clamp(64px, 9vw, 128px);
 }
 
@@ -723,6 +725,7 @@
 /* ---------- 회비 납부와 자격 관리 ---------- */
 .asca-mb__dues {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: clamp(32px, 5vw, 64px);
 }
 @media (min-width: 900px) {

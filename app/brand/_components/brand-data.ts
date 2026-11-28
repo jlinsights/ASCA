@@ -98,8 +98,8 @@ export const LOGO_RULE_KEYS = [
 export interface Swatch {
   name: string
   hex: string
-  /** 이 색 위에 올릴 글자색 — WCAG AA 를 넘는 쪽 */
-  on: 'light' | 'dark'
+  /** 이 색 위에 올릴 글자색 — WCAG AA 를 넘는 쪽. light=paper, dark=navy-900, white=흰색(paper 로는 모자랄 때) */
+  on: 'light' | 'dark' | 'white'
 }
 
 export interface CoreSwatch extends Swatch {
@@ -151,7 +151,7 @@ export const COLOR_LADDERS: readonly Ladder[] = [
     steps: [
       { name: '900', hex: '#1a1d2a', on: 'light' },
       { name: '700', hex: '#424a5e', on: 'light' },
-      { name: '500', hex: '#6b7385', on: 'light' },
+      { name: '500', hex: '#6b7385', on: 'white' },
       { name: '300', hex: '#b8bccb', on: 'dark' },
       { name: '200', hex: '#d7dae3', on: 'dark' },
       { name: '100', hex: '#edeff3', on: 'dark' },
