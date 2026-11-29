@@ -210,6 +210,7 @@ export function ChoiceField(props: ChoiceProps) {
         className='af-tiles'
         data-columns={props.columns ?? 2}
         data-compact={props.compact ? '' : undefined}
+        data-count={props.choices.length}
       >
         {props.choices.map(choice => {
           const checked = picked.has(choice.value)

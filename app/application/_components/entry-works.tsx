@@ -39,6 +39,11 @@ const isWorkField = (field: string) => field.startsWith('works.')
 export function EntryWorks(props: Props) {
   const { works, errors, label: f } = props
   const addButton = useRef<HTMLButtonElement>(null)
+  // 작품 카드의 고정 키 — 순번을 키로 쓰면 가운데 작품을 뺄 때 다음 카드의 DOM(라디오 묶음 등)을 물려받는다
+  const nextKey = useRef(works.length)
+  const keys = useRef<number[]>(works.map((_, i) => i))
+  if (keys.current.length !== works.length)
+    keys.current = works.map((_, i) => keys.current[i] ?? nextKey.current++)
 
   const focusTitle = (index: number) =>
     requestAnimationFrame(() => {
@@ -54,22 +59,35 @@ export function EntryWorks(props: Props) {
 
   const add = () => {
     if (works.length >= MAX_WORKS) return
+    keys.current = [...keys.current, nextKey.current++]
     props.onChange([...works, blankWork()])
     focusTitle(works.length)
   }
 
   const remove = (index: number) => {
+    keys.current = keys.current.filter((_, i) => i !== index)
     props.onChange(works.filter((_, i) => i !== index))
     props.clearErrors(isWorkField)
     focusTitle(Math.max(0, index - 1))
   }
 
   return (
-    <div className='af-works' id='af-works' tabIndex={-1}>
-      {props.listError === 'required' ? <p className='af-error'>{f('worksError')}</p> : null}
+    <div
+      className='af-works'
+      id='af-works'
+      tabIndex={-1}
+      role='group'
+      aria-labelledby='af-step-title'
+      aria-describedby={props.listError === 'required' ? 'af-works-error' : undefined}
+    >
+      {props.listError === 'required' ? (
+        <p id='af-works-error' className='af-error'>
+          {f('worksError')}
+        </p>
+      ) : null}
       <ol className='af-works__list'>
         {works.map((work, i) => (
-          <li key={i} className='af-work'>
+          <li key={keys.current[i] ?? i} className='af-work'>
             <div className='af-work__head'>
               <span className='af-work__no' aria-hidden='true'>
                 {String(i + 1).padStart(2, '0')}
