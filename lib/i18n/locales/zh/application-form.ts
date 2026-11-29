@@ -39,6 +39,8 @@ const applicationForm: Record<string, string> = {
   'af.failedRate':
     '短時間內送出了多次。請約一小時後再送出；若情況緊急，請透過下方聯絡方式告知我們。',
   'af.failedNetwork': '請確認網路連線後再送出。您填寫的內容仍保留著。',
+  'af.failedUncertain':
+    '您的申請可能已送達事務局。為避免重複受理，請在重新送出前透過下列聯絡方式確認是否已受理。若難以確認，也可以再次送出。',
   'af.contactPage': '聯絡頁面',
 }
 

@@ -97,19 +97,33 @@ export async function submitRecommended(
   if (!claimed) return { ok: false, code: 'STORE_FAILED' }
   const stored = { ...app, portfolioPath: claimed }
 
+  // 첨부를 옮긴 뒤에는 예외도 여기서 받는다 — 라우트의 503 으로 빠지면 첨부가 received/ 에 남아
+  // 신청인이 다시 보낼 때 '첨부 없음'이 된다
   const inserted = await db
     .from('artist_applications')
     .insert(applicationRow(app, applicationId, now, claimed))
     .select('id')
     .single()
-  if (inserted.error) {
+    .then(
+      result => result,
+      (cause: unknown) => ({ data: null, error: cause })
+    )
+  if (inserted.error || !inserted.data) {
     const back = await releaseAttachment(db, claimed, app.portfolioPath)
     return { ok: false, code: 'STORE_FAILED', cause: inserted.error, reupload: !back }
   }
 
+  const rowId = inserted.data.id
   // 접수 행을 지우고 첨부를 되돌린다. 행을 못 지우면 행이 가리키는 received/ 첨부를 그대로 둔다
   const rollback = async (cause: unknown): Promise<SubmitResult> => {
-    const removed = await db.from('artist_applications').delete().eq('id', inserted.data.id)
+    const removed = await db
+      .from('artist_applications')
+      .delete()
+      .eq('id', rowId)
+      .then(
+        result => result,
+        (error: unknown) => ({ error })
+      )
     if (removed.error)
       return { ok: false, code: 'MAIL_FAILED', cause: removed.error, applicationId }
     const back = await releaseAttachment(db, claimed, app.portfolioPath)

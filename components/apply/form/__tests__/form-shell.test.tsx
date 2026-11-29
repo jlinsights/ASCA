@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { LanguageProvider } from '@/contexts/language-context'
 import { FormShell } from '../form-shell'
 
-function renderShell(props: { waiting?: boolean; step?: number }) {
+function renderShell(props: { waiting?: boolean; step?: number; failed?: string }) {
   const onNext = jest.fn()
   const onSubmit = jest.fn()
   render(
@@ -11,7 +11,7 @@ function renderShell(props: { waiting?: boolean; step?: number }) {
         title='양식'
         steps={['하나', '둘']}
         step={props.step ?? 0}
-        status={{ state: 'idle' }}
+        status={props.failed ? { state: 'failed', code: props.failed } : { state: 'idle' }}
         waiting={props.waiting}
         onNext={onNext}
         onBack={jest.fn()}
@@ -44,5 +44,17 @@ describe('FormShell — 첨부 업로드 중', () => {
     const { onNext } = renderShell({ waiting: false })
     fireEvent.click(screen.getByRole('button', { name: /다음/ }))
     expect(onNext).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('FormShell — 보내기 실패 안내', () => {
+  it('메일 결과가 불확실하면 이미 전달됐을 수 있다고 알려 중복 접수를 막는다', () => {
+    renderShell({ failed: 'MAIL_UNCERTAIN' })
+    expect(screen.getByRole('alert')).toHaveTextContent('이미 전달됐을 수 있습니다')
+  })
+
+  it('다른 실패는 일반 안내다', () => {
+    renderShell({ failed: 'MAIL_FAILED' })
+    expect(screen.getByRole('alert')).not.toHaveTextContent('이미 전달됐을 수 있습니다')
   })
 })

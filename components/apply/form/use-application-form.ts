@@ -101,7 +101,12 @@ export function useApplicationForm<V extends Record<string, unknown>>(options: O
         setErrors(body.fields)
         const firstStep = steps.findIndex(fields => fields.some(field => body.fields?.[field]))
         if (firstStep >= 0) setStep(firstStep)
-        setStatus({ state: 'idle' })
+        // 첨부를 다시 올려야 하는 접수 실패(메일 결과 불확실 등)는 그 안내도 함께 보인다
+        setStatus(
+          body.code && body.code !== 'INVALID'
+            ? { state: 'failed', code: body.code }
+            : { state: 'idle' }
+        )
         return Object.keys(body.fields)[0] ?? null
       }
       setStatus({

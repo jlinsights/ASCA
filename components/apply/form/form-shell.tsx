@@ -177,7 +177,13 @@ function FailedPanel({ code }: { code: string }) {
   const af = useFormCopy()
   const href = useLocalizedHref()
   const key =
-    code === 'RATE_LIMITED' ? 'failedRate' : code === 'NETWORK' ? 'failedNetwork' : 'failedBody'
+    code === 'RATE_LIMITED'
+      ? 'failedRate'
+      : code === 'NETWORK'
+        ? 'failedNetwork'
+        : code === 'MAIL_UNCERTAIN'
+          ? 'failedUncertain'
+          : 'failedBody'
   return (
     <div className='af-failed' role='alert'>
       <p className='af-failed__title'>{af('failedTitle')}</p>

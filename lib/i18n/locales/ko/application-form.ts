@@ -43,6 +43,8 @@ const applicationForm: Record<string, string> = {
   'af.failedRate':
     '짧은 시간에 여러 번 보냈습니다. 한 시간쯤 뒤에 다시 보내 주세요. 급하면 아래 연락처로 알려 주세요.',
   'af.failedNetwork': '인터넷 연결을 확인한 뒤 다시 보내 주세요. 적은 내용은 그대로 남아 있습니다.',
+  'af.failedUncertain':
+    '신청이 사무국에 이미 전달됐을 수 있습니다. 중복 접수를 막으려면 다시 보내기 전에 아래 연락처로 접수 여부를 확인해 주세요. 확인하기 어려우면 다시 보내셔도 됩니다.',
   'af.contactPage': '문의 페이지',
 }
 

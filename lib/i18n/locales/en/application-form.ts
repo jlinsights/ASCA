@@ -46,6 +46,8 @@ const applicationForm: Record<string, string> = {
     'You sent several times in a short period. Please try again in about an hour, or contact us below if it is urgent.',
   'af.failedNetwork':
     'Please check your internet connection and send again. Your answers are still here.',
+  'af.failedUncertain':
+    'Your application may already have reached the secretariat. To avoid a duplicate, please check with us using the contacts below before sending it again. If you cannot reach us, you may send it again.',
   'af.contactPage': 'Contact page',
 }
 

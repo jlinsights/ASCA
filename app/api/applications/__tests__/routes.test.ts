@@ -41,6 +41,7 @@ let signedUrlThrows = false
 let listFails = false
 /** received/ → applications/ 되돌리기가 실패하는 경우 */
 let restoreFails = false
+let insertThrows = false
 function fakeDb() {
   return {
     from: (table: string) => {
@@ -51,7 +52,11 @@ function fakeDb() {
           return {
             select: () => ({
               single: async () =>
-                insertError ? { data: null, error: insertError } : { data: { id: 7 }, error: null },
+                insertThrows
+                  ? Promise.reject(new TypeError('fetch failed'))
+                  : insertError
+                    ? { data: null, error: insertError }
+                    : { data: { id: 7 }, error: null },
             }),
           }
         },
@@ -153,6 +158,7 @@ beforeEach(() => {
   signedUrlThrows = false
   listFails = false
   restoreFails = false
+  insertThrows = false
   brevoStatus = 201
   brevoLost = false
   mails = []
@@ -299,6 +305,13 @@ describe('POST /api/applications/recommended', () => {
       code: 'MAIL_UNCERTAIN',
       fields: { portfolioPath: 'file' },
     })
+  })
+
+  it('저장 중 예외가 나도 첨부를 올린 자리로 되돌린다', async () => {
+    insertThrows = true
+    expect((await sendRecommended()).status).toBe(502)
+    expect(stored).toEqual([PORTFOLIO_PATH])
+    expect(mails).toHaveLength(0)
   })
 
   it('저장이 실패해도 첨부를 되돌린다', async () => {
