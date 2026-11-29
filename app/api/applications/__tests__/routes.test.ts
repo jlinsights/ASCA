@@ -221,6 +221,15 @@ describe('POST /api/applications/recommended', () => {
     expect(inserted[1]!.attachment_path).toBe(second)
   })
 
+  it('Brevo 가 5xx 로 답하면 보냈을 수 있어 행과 받은 첨부를 남긴다', async () => {
+    brevoStatus = 503
+    const response = await sendRecommended()
+    expect(response.status).toBe(502)
+    expect((await response.json()).code).toBe('MAIL_UNCERTAIN')
+    expect(deleted).toEqual([])
+    expect(receivedFiles()).toHaveLength(1)
+  })
+
   it('저장이 실패해도 첨부를 되돌린다', async () => {
     insertError = { message: 'denied' }
     expect((await sendRecommended()).status).toBe(502)
@@ -302,8 +311,8 @@ describe('POST /api/applications/commissioning', () => {
     expect(receivedFiles()).toHaveLength(1)
   })
 
-  it('메일이 실패하면 502 이고 첨부를 되돌린다', async () => {
-    brevoStatus = 500
+  it('메일이 거절되면 502 이고 첨부를 되돌린다', async () => {
+    brevoStatus = 400
     expect((await sendCommissioning(withFile)).status).toBe(502)
     expect(stored).toEqual([PORTFOLIO_PATH])
   })
