@@ -219,6 +219,8 @@ const application: Record<string, string> = {
     'Submit works backed only, without mounting. Works you have framed or mounted as scrolls yourself are not accepted.',
   'ap.form.worksPickup':
     'Collect your works at the venue during take-down on the last day of the exhibition. Works are not shipped back, and the association is not responsible for works left uncollected.',
+  'ap.form.worksMountingInvited':
+    "For the invited artists' exhibition, works you have framed or mounted yourself are also accepted.",
   'ap.form.workHeading': 'Work {n}',
   'ap.form.workRemove': 'Remove work {n}',
   'ap.form.workDivision': 'Division for this work',

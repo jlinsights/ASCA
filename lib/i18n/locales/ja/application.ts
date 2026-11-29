@@ -207,6 +207,8 @@ const application: Record<string, string> = {
     '作品は裏打ちのみ（未表装）で出品してください。額装・掛軸など自分で表装した作品は受け付けません。',
   'ap.form.worksPickup':
     '作品は展示最終日の撤収時間に会場で引き取ってください。宅配での返送はなく、引き取られなかった作品の保管について協会は責任を負いません。',
+  'ap.form.worksMountingInvited':
+    '招待作家展部門は、ご自身で表装した作品（額装・掛軸など）も出品できます。',
   'ap.form.workHeading': '作品 {n}',
   'ap.form.workRemove': '作品 {n} を削除',
   'ap.form.workDivision': 'この作品の部門',

@@ -195,6 +195,7 @@ const application: Record<string, string> = {
   'ap.form.worksMounting': '作品請僅托裱、不裝裱送件。自行裝框或裱成掛軸的作品不予受理。',
   'ap.form.worksPickup':
     '請於展覽最後一天撤展時間至展場取回作品。作品不以貨運寄回，未取回作品的保管責任不由本會承擔。',
+  'ap.form.worksMountingInvited': '邀請作家展部門亦可提交自行裝裱的作品（框裱、掛軸等）。',
   'ap.form.workHeading': '作品 {n}',
   'ap.form.workRemove': '刪除作品 {n}',
   'ap.form.workDivision': '本作品的部門',

@@ -24,8 +24,9 @@ import {
  * - 작품은 1~9점(출품료 표가 9번째 작품까지 정한다). 서체는 부문마다 달라 글로 받는다.
  * - 2점 이상은 부문을 달리할 수 있고 심사는 점마다 한다(공모요강) — 두 부문 이상을 고르면 작품마다
  *   그중 한 부문을 받고, 한 부문이면 모든 작품을 그 부문으로 채운다.
- * - 표구는 받지 않는다 — 공모전은 배접 후 미표구 작품만 접수한다(공모요강). 작가가 직접 표구한
- *   작품은 받지 않으므로 고를 것이 없다. 입선 이상의 표구는 협회가 한다(회원 및 회비 규정 제8조).
+ * - 표구는 받지 않는다 — 공모전은 배접 후 미표구 작품만 접수한다(공모요강). 입선 이상의 표구는
+ *   협회가 한다(회원 및 회비 규정 제8조). 초대작가는 공모 부문이 아니라 초대작가전 부문으로 내며,
+ *   초대작가전은 직접 표구한 작품도 받는다(사무국 확인, 2026-11-29) — mountsOwnWork.
  * - 작품 반출도 받지 않는다 — 전시 종료일 철수 시간에 현장에서 찾아가는 것뿐이다(공모요강).
  * - 칸 오류는 첫 단계 이름만 남기므로(fieldErrors), 작품 칸 오류는 'works.<번호>.<칸>' 이름으로 따로 낸다.
  */
@@ -38,6 +39,12 @@ export const ENTRY_DIVISIONS = DIVISIONS.map(division => division.title)
  */
 export const FIRST_ENTRY = '공모작가'
 export const ENTRY_GRADES = [FIRST_ENTRY, ...ENTRY_FEES.map(row => row.cells[0]!)] as const
+
+/** 초대작가는 공모 부문이 아니라 제1전시실 초대작가전 부문으로 출품한다(공모요강) */
+export const INVITED_GRADE = '초대작가'
+
+/** 직접 표구한 작품을 받는가 — 공모전은 배접 후 미표구만, 초대작가전은 직접 표구도 받는다 */
+export const mountsOwnWork = (grade: string): boolean => grade === INVITED_GRADE
 
 export const OTHER_SIZE = '기타 규격'
 export const ENTRY_SIZES = [...SIZES.map(size => size.name), OTHER_SIZE] as const

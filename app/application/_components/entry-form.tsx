@@ -24,6 +24,7 @@ import {
   entryCrossCheck,
   entryFee,
   entrySchema,
+  mountsOwnWork,
   type EntryWork,
 } from '@/lib/applications/entry-form'
 import { useLanguage } from '@/contexts/language-context'
@@ -307,7 +308,9 @@ export function EntryForm() {
       {form.step === 2 ? (
         <div className='af-group'>
           <p className='af-step-lede'>{f('worksLede')}</p>
-          <p className='af-step-lede'>{f('worksMounting')}</p>
+          <p className='af-step-lede'>
+            {f(mountsOwnWork(v.grade) ? 'worksMountingInvited' : 'worksMounting')}
+          </p>
           <p className='af-step-lede'>{f('worksPickup')}</p>
           <EntryWorks
             works={v.works}

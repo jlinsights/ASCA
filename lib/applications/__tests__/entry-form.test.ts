@@ -10,6 +10,7 @@ import {
   workField,
 } from '../entry-form'
 import { entrySummary, feeLine } from '../entry-mail'
+import { INVITED_GRADE, mountsOwnWork } from '../entry-form'
 import { fieldErrors } from '../form-common'
 
 const errorsOf = (input: unknown) => {
@@ -142,5 +143,24 @@ describe('출품원서 요약 메일', () => {
     expect(text).toContain('- 출품료: 110,000원')
     expect(text).toContain('100-028-611714')
     expect(text).toContain('- 작성 화면 언어: 영어')
+  })
+})
+
+describe('표구 조건 — 공모전은 배접 후 미표구, 초대작가전은 직접 표구도 받는다', () => {
+  it('초대작가만 초대작가전 부문이라 직접 표구를 받는다', () => {
+    expect(mountsOwnWork(INVITED_GRADE)).toBe(true)
+    expect(mountsOwnWork('추천작가')).toBe(false)
+    expect(mountsOwnWork(FIRST_ENTRY)).toBe(false)
+  })
+
+  it('메일의 제출 상태가 출품 구분을 따른다', () => {
+    const textFor = (grade: string) =>
+      entrySummary(entrySchema.parse({ ...entryInput, grade }), {
+        applicationId: 'epTEST',
+        receivedAt: new Date('2026-12-01T01:00:00Z'),
+      }).text
+    expect(textFor(INVITED_GRADE)).toContain('- 제출 상태: 초대작가전 부문')
+    expect(textFor(INVITED_GRADE)).not.toContain('배접 후 미표구')
+    expect(textFor('추천작가')).toContain('- 제출 상태: 배접 후 미표구')
   })
 })

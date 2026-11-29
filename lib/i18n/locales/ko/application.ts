@@ -203,6 +203,8 @@ const application: Record<string, string> = {
     '작품은 배접만 한 상태(미표구)로 냅니다. 액자·족자 등 직접 표구한 작품은 공모전에 접수하지 않습니다.',
   'ap.form.worksPickup':
     '작품은 전시 종료일 철수 시간에 전시장에서 찾아가 주세요. 택배로 돌려보내지 않으며, 찾아가지 않은 작품은 협회가 보관 책임을 지지 않습니다.',
+  'ap.form.worksMountingInvited':
+    '초대작가전 부문은 직접 표구한 작품(액자·족자 등)도 낼 수 있습니다.',
   'ap.form.workHeading': '작품 {n}',
   'ap.form.workRemove': '작품 {n} 빼기',
   'ap.form.workDivision': '이 작품의 부문',

@@ -1,5 +1,5 @@
 import { CONTEST_23, koDate } from '@/app/contests/_components/contest-23-data'
-import { OTHER_SIZE, entryFee, type EntryApplication } from './entry-form'
+import { OTHER_SIZE, entryFee, mountsOwnWork, type EntryApplication } from './entry-form'
 import { LANGUAGE_NAME, buildSummary, kst, type MailContent } from './mail'
 
 export interface EntryReceipt {
@@ -43,7 +43,12 @@ export function entrySummary(app: EntryApplication, ctx: EntryReceipt): MailCont
           ['출품 부문', app.divisions.join(', ')],
           ['출품 구분', app.grade],
           ['출품 점수', `${app.works.length}점`],
-          ['제출 상태', '배접 후 미표구 (공모요강 — 직접 표구한 작품은 받지 않음)'],
+          [
+            '제출 상태',
+            mountsOwnWork(app.grade)
+              ? '초대작가전 부문 — 직접 표구한 작품도 받음'
+              : '배접 후 미표구 (공모요강 — 직접 표구한 작품은 받지 않음)',
+          ],
           ['출품료', feeLine(app.grade, app.works.length)],
           [
             '입금 계좌',
