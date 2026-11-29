@@ -11,6 +11,7 @@ const applicationForm: Record<string, string> = {
   'af.err.consent': '동의해야 보낼 수 있습니다.',
   'af.err.file': 'PDF 파일을 올려 주세요.',
   'af.err.invalid': '고른 값을 다시 확인해 주세요.',
+  'af.err.perRole': '고른 위원마다 해당하는 자격을 하나 이상 골라 주세요.',
   'af.err.bot': '이 칸은 비워 두세요.',
   'af.file.choose': 'PDF 파일 고르기 또는 여기로 끌어다 놓기',
   'af.file.limit': 'PDF 1개 · 10MB 이하',

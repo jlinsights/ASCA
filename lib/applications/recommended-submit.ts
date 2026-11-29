@@ -6,6 +6,7 @@ import type { RecommendedApplication } from './recommended-form'
 import { recommendedSummary } from './recommended-mail'
 import {
   FILE_LINK_DAYS,
+  RECEIVED_RETENTION_MS,
   attachmentExists,
   attachmentLink,
   claimAttachment,
@@ -129,4 +130,23 @@ export async function submitRecommended(
     return { ok: false, code: 'MAIL_FAILED', cause }
   }
   return { ok: true, applicationId }
+}
+
+/**
+ * 크론용 — 보유기간(접수일로부터 1년, 개인정보처리방침 제7조)이 지난 온라인 신청 행을 지운다. 지운 개수.
+ * 이 양식이 넣은 행(tally_form_id='asca-web')만 지운다 — Tally 웹훅으로 들어온 옛 행은 건드리지 않는다.
+ */
+export async function deleteExpiredWebApplications(
+  db: SupabaseClient<Database>,
+  now = new Date()
+): Promise<number> {
+  const cutoff = new Date(now.getTime() - RECEIVED_RETENTION_MS).toISOString()
+  const { data, error } = await db
+    .from('artist_applications')
+    .delete()
+    .eq('tally_form_id', WEB_FORM_ID)
+    .lt('submitted_at', cutoff)
+    .select('id')
+  if (error) throw new Error(`application retention delete failed: ${error.message}`)
+  return data?.length ?? 0
 }

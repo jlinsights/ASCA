@@ -12,6 +12,7 @@ const applicationForm: Record<string, string> = {
   'af.err.consent': 'You need to agree before sending.',
   'af.err.file': 'Please upload a PDF file.',
   'af.err.invalid': 'Please check the selected value.',
+  'af.err.perRole': 'Choose at least one qualification for each committee you selected.',
   'af.err.bot': 'Leave this field empty.',
   'af.file.choose': 'Choose a PDF file or drag it here',
   'af.file.limit': 'One PDF · up to 10 MB',

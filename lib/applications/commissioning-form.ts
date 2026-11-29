@@ -48,7 +48,7 @@ export const AFFILIATIONS = [
   '외부 서예 전문가(비회원)',
 ] as const
 
-/** 칸 사이 조건 — 고른 자격은 고른 위원의 것이어야 하고, 첨부에는 파일 이름이 있어야 한다 */
+/** 칸 사이 조건 — 고른 자격은 고른 위원의 것이고 위원마다 하나 이상이어야 하며, 첨부에는 파일 이름이 있어야 한다 */
 export function commissioningCrossCheck(value: {
   roles?: unknown
   qualifications?: unknown
@@ -60,6 +60,8 @@ export function commissioningCrossCheck(value: {
   const picked = Array.isArray(value.qualifications) ? (value.qualifications as unknown[]) : []
   if (picked.some(q => typeof q !== 'string' || !roles.has(q.split(':')[0] ?? '')))
     errors.qualifications = 'invalid'
+  else if ([...roles].some(role => !picked.some(q => String(q).startsWith(`${role}:`))))
+    errors.qualifications = 'perRole'
   if (value.attachmentPath && !value.attachmentName) errors.attachmentPath = 'file'
   return errors
 }

@@ -12,6 +12,7 @@ const applicationForm: Record<string, string> = {
   'af.err.consent': '同意すると送信できます。',
   'af.err.file': 'PDFファイルをアップロードしてください。',
   'af.err.invalid': '選択内容をご確認ください。',
+  'af.err.perRole': '選んだ委員ごとに、該当する資格を一つ以上選んでください。',
   'af.err.bot': 'この欄は空欄のままにしてください。',
   'af.file.choose': 'PDFファイルを選ぶか、ここにドラッグ',
   'af.file.limit': 'PDF 1件・10MB以下',

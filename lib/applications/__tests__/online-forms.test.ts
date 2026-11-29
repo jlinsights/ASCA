@@ -102,6 +102,16 @@ describe('위원 위촉 지원 스키마', () => {
     ).toEqual({ qualifications: 'invalid' })
   })
 
+  it('고른 위원마다 자격이 하나 이상 있어야 한다', () => {
+    const judge = QUALIFICATIONS.find(q => q.startsWith('심사위원:'))!
+    const recruiter = QUALIFICATIONS.find(q => q.startsWith('모집위원:'))!
+    const roles = ['심사위원', '모집위원']
+    expect(commissioningCrossCheck({ roles, qualifications: [judge] })).toEqual({
+      qualifications: 'perRole',
+    })
+    expect(commissioningCrossCheck({ roles, qualifications: [judge, recruiter] })).toEqual({})
+  })
+
   it('서약과 동의가 모두 있어야 한다', () => {
     expect(
       errorsOf(commissioningSchema, { ...commissioningInput, pledge: false, consent: false })

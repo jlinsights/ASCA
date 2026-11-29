@@ -16,7 +16,7 @@ export default function PrivacyPolicyPage() {
         title='개인정보처리방침'
         lede='사단법인 동양서예협회 개인정보처리방침'
       >
-        <HeroFacts facts={[{ label: '시행일', value: '2024년 1월 1일' }]} />
+        <HeroFacts facts={[{ label: '시행일', value: '2026년 12월 1일' }]} />
       </PageHero>
 
       {/* Privacy Policy Content */}
@@ -161,8 +161,9 @@ export default function PrivacyPolicyPage() {
                     요청하면 지체 없이 파기)
                   </p>
                   <p>
-                    <strong>추천·초대작가 신청 및 위원 위촉 지원:</strong> 접수일로부터 1년 (첨부
-                    파일은 기간이 지나면 자동으로 삭제하며, 본인이 삭제를 요청하면 지체 없이 파기)
+                    <strong>추천·초대작가 신청 및 위원 위촉 지원:</strong> 접수일로부터 1년 (기간이
+                    지나면 신청 기록과 첨부 파일은 자동으로 삭제하고, 사무국 메일함의 신청 메일은
+                    사무국이 삭제하며, 본인이 삭제를 요청하면 지체 없이 파기)
                   </p>
                 </div>
               </div>
@@ -486,7 +487,7 @@ export default function PrivacyPolicyPage() {
               <h2 className='text-xl md:text-2xl font-bold mb-4'>부칙</h2>
               <div className='space-y-2 text-sm md:text-base text-muted-foreground'>
                 <p>
-                  <strong>제1조</strong> 본 방침은 2024.01.01.부터 시행됩니다.
+                  <strong>제1조</strong> 본 방침은 2026.12.01.부터 시행됩니다.
                 </p>
                 <p>
                   <strong>제2조</strong> 개정 전 개인정보처리방침은 공지사항을 통하여 확인할 수

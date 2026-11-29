@@ -11,6 +11,7 @@ const applicationForm: Record<string, string> = {
   'af.err.consent': '須同意後才能送出。',
   'af.err.file': '請上傳PDF檔案。',
   'af.err.invalid': '請再次確認所選內容。',
+  'af.err.perRole': '請為每個所選委員選擇至少一項資格。',
   'af.err.bot': '此欄請保持空白。',
   'af.file.choose': '選擇PDF檔案，或拖曳至此',
   'af.file.limit': 'PDF 1個・10MB以下',
