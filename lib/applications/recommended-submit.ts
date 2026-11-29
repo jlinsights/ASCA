@@ -99,21 +99,18 @@ export async function submitRecommended(
 
   // 첨부를 옮긴 뒤에는 예외도 여기서 받는다 — 라우트의 503 으로 빠지면 첨부가 received/ 에 남아
   // 신청인이 다시 보낼 때 '첨부 없음'이 된다
-  const inserted = await db
-    .from('artist_applications')
-    .insert(applicationRow(app, applicationId, now, claimed))
-    .select('id')
-    .single()
-    .then(
-      result => result,
-      (cause: unknown) => ({ data: null, error: cause })
-    )
-  if (inserted.error || !inserted.data) {
+  const row = await insertApplication(db, applicationRow(app, applicationId, now, claimed))
+  if (row.state === 'rejected') {
     const back = await releaseAttachment(db, claimed, app.portfolioPath)
-    return { ok: false, code: 'STORE_FAILED', cause: inserted.error, reupload: !back }
+    return { ok: false, code: 'STORE_FAILED', cause: row.cause, reupload: !back }
+  }
+  if (row.state === 'unknown') {
+    // 행이 저장됐을 수 있다 — 행이 가리킬 received/ 첨부는 두고, 다시 보낼 수 있게 사본만 되돌린다
+    const copied = await restoreUploadCopy(db, claimed, app.portfolioPath)
+    return { ok: false, code: 'STORE_FAILED', cause: row.cause, applicationId, reupload: !copied }
   }
 
-  const rowId = inserted.data.id
+  const rowId = row.id
   // 접수 행을 지우고 첨부를 되돌린다. 행을 못 지우면 행이 가리키는 received/ 첨부를 그대로 둔다
   const rollback = async (cause: unknown): Promise<SubmitResult> => {
     const removed = await db
@@ -180,4 +177,40 @@ export async function deleteExpiredWebApplications(
     .select('id')
   if (error) throw new Error(`application retention delete failed: ${error.message}`)
   return data?.length ?? 0
+}
+
+type InsertOutcome =
+  | { state: 'stored'; id: string }
+  | { state: 'rejected'; cause: unknown }
+  | { state: 'unknown'; cause: unknown }
+
+/**
+ * 신청 행을 넣는다. DB 가 오류로 답하면 거절이다. 예외(응답 유실)면 저장됐을 수 있어 접수 번호로 다시
+ * 찾는다 — 있으면 저장된 것, 없다고 확인되면 거절, 찾지도 못하면 모른다.
+ */
+async function insertApplication(
+  db: SupabaseClient<Database>,
+  insert: ApplicationInsert
+): Promise<InsertOutcome> {
+  try {
+    const { data, error } = await db
+      .from('artist_applications')
+      .insert(insert)
+      .select('id')
+      .single()
+    if (error || !data) return { state: 'rejected', cause: error }
+    return { state: 'stored', id: data.id }
+  } catch (cause) {
+    try {
+      const { data, error } = await db
+        .from('artist_applications')
+        .select('id')
+        .eq('tally_response_id', insert.tally_response_id)
+        .maybeSingle()
+      if (error) return { state: 'unknown', cause }
+      return data ? { state: 'stored', id: data.id } : { state: 'rejected', cause }
+    } catch {
+      return { state: 'unknown', cause }
+    }
+  }
 }

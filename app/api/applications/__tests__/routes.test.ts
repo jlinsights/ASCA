@@ -42,6 +42,8 @@ let listFails = false
 /** received/ → applications/ 되돌리기가 실패하는 경우 */
 let restoreFails = false
 let insertThrows = false
+/** 응답이 유실된 뒤 접수 번호로 다시 찾은 결과 */
+let lookup: 'none' | 'found' | 'error' = 'none'
 function fakeDb() {
   return {
     from: (table: string) => {
@@ -60,6 +62,14 @@ function fakeDb() {
             }),
           }
         },
+        select: () => ({
+          eq: () => ({
+            maybeSingle: async () =>
+              lookup === 'error'
+                ? { data: null, error: { message: 'down' } }
+                : { data: lookup === 'found' ? { id: 7 } : null, error: null },
+          }),
+        }),
         delete: () => ({
           eq: async (_column: string, value: unknown) => {
             if (deleteError) return { error: deleteError }
@@ -159,6 +169,7 @@ beforeEach(() => {
   listFails = false
   restoreFails = false
   insertThrows = false
+  lookup = 'none'
   brevoStatus = 201
   brevoLost = false
   mails = []
@@ -307,11 +318,26 @@ describe('POST /api/applications/recommended', () => {
     })
   })
 
-  it('저장 중 예외가 나도 첨부를 올린 자리로 되돌린다', async () => {
+  it('저장 응답이 유실되면 접수 번호로 다시 찾아 결과에 맞게 처리한다', async () => {
     insertThrows = true
+    // 저장되지 않았다고 확인 — 첨부를 되돌린다
     expect((await sendRecommended()).status).toBe(502)
     expect(stored).toEqual([PORTFOLIO_PATH])
     expect(mails).toHaveLength(0)
+
+    // 실제로는 저장됐다 — 이어서 메일을 보낸다
+    lookup = 'found'
+    expect((await sendRecommended()).status).toBe(201)
+    expect(mails).toHaveLength(1)
+
+    // 확인도 못 한다 — 행이 가리킬 받은 첨부를 두고 사본만 되돌린다
+    stored = [PORTFOLIO_PATH]
+    lookup = 'error'
+    const unknown = await sendRecommended()
+    expect(unknown.status).toBe(502)
+    expect((await unknown.json()).code).toBe('STORE_FAILED')
+    expect(stored).toContain(PORTFOLIO_PATH)
+    expect(receivedFiles()).toHaveLength(1)
   })
 
   it('저장이 실패해도 첨부를 되돌린다', async () => {

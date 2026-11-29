@@ -114,7 +114,8 @@ export function useApplicationForm<V extends Record<string, unknown>>(options: O
         code: response.status === 429 ? 'RATE_LIMITED' : (body?.code ?? 'UNAVAILABLE'),
       })
     } catch {
-      setStatus({ state: 'failed', code: 'NETWORK' })
+      // 요청이 서버에 닿았는지 알 수 없다 — 접수됐을 수 있으니 다시 보내기 전에 확인하게 한다
+      setStatus({ state: 'failed', code: 'MAIL_UNCERTAIN' })
     } finally {
       sending.current = false
     }
