@@ -35,16 +35,28 @@ export async function submitCommissioning(
   if (original && !claimed) return { ok: false, code: 'STORE_FAILED' }
   const stored = claimed ? { ...app, attachmentPath: claimed } : app
 
+  const release = async (cause: unknown): Promise<SubmitResult> => {
+    if (claimed && original) await releaseAttachment(db, claimed, original)
+    return { ok: false, code: 'MAIL_FAILED', cause }
+  }
+
+  let content: Parameters<typeof sendMail>[1]
   try {
     const fileUrl = claimed
       ? await attachmentLink(db, claimed, app.attachmentName ?? 'attachment.pdf')
       : null
-    const content = commissioningSummary(stored, {
+    content = commissioningSummary(stored, {
       applicationId,
       receivedAt: now,
       fileUrl,
       fileDays: FILE_LINK_DAYS,
     })
+  } catch (cause) {
+    // 보내기 전의 실패 — 메일은 가지 않았으니 첨부를 되돌린다
+    return release(cause)
+  }
+
+  try {
     await sendMail(
       mail,
       content,
@@ -58,8 +70,7 @@ export async function submitCommissioning(
       if (claimed && original) await restoreUploadCopy(db, claimed, original)
       return { ok: false, code: 'MAIL_UNCERTAIN', cause, applicationId }
     }
-    if (claimed && original) await releaseAttachment(db, claimed, original)
-    return { ok: false, code: 'MAIL_FAILED', cause }
+    return release(cause)
   }
   return { ok: true, applicationId }
 }

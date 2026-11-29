@@ -104,14 +104,30 @@ export async function submitRecommended(
     return { ok: false, code: 'STORE_FAILED', cause: inserted.error }
   }
 
+  // 접수 행을 지우고 첨부를 되돌린다. 행을 못 지우면 행이 가리키는 received/ 첨부를 그대로 둔다
+  const rollback = async (cause: unknown): Promise<SubmitResult> => {
+    const removed = await db.from('artist_applications').delete().eq('id', inserted.data.id)
+    if (removed.error)
+      return { ok: false, code: 'MAIL_FAILED', cause: removed.error, applicationId }
+    await releaseAttachment(db, claimed, app.portfolioPath)
+    return { ok: false, code: 'MAIL_FAILED', cause }
+  }
+
+  let content: Parameters<typeof sendMail>[1]
   try {
     const fileUrl = await attachmentLink(db, claimed, app.portfolioName)
-    const content = recommendedSummary(stored, {
+    content = recommendedSummary(stored, {
       applicationId,
       receivedAt: now,
       fileUrl,
       fileDays: FILE_LINK_DAYS,
     })
+  } catch (cause) {
+    // 보내기 전의 실패 — 메일은 가지 않았으니 접수를 되돌린다
+    return rollback(cause)
+  }
+
+  try {
     await sendMail(
       mail,
       content,
@@ -125,9 +141,7 @@ export async function submitRecommended(
       await restoreUploadCopy(db, claimed, app.portfolioPath)
       return { ok: false, code: 'MAIL_UNCERTAIN', cause, applicationId }
     }
-    await db.from('artist_applications').delete().eq('id', inserted.data.id)
-    await releaseAttachment(db, claimed, app.portfolioPath)
-    return { ok: false, code: 'MAIL_FAILED', cause }
+    return rollback(cause)
   }
   return { ok: true, applicationId }
 }

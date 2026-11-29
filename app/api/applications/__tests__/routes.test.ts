@@ -36,6 +36,8 @@ let uploadedAt: Record<string, string>
 let inserted: Record<string, unknown>[]
 let deleted: unknown[]
 let insertError: unknown
+let deleteError: unknown
+let signedUrlThrows = false
 function fakeDb() {
   return {
     from: (table: string) => {
@@ -52,6 +54,7 @@ function fakeDb() {
         },
         delete: () => ({
           eq: async (_column: string, value: unknown) => {
+            if (deleteError) return { error: deleteError }
             deleted.push(value)
             return { error: null }
           },
@@ -84,10 +87,13 @@ function fakeDb() {
             stored = stored.filter(path => !paths.includes(path))
             return { data: [], error: null }
           },
-          createSignedUrl: async (path: string) => ({
-            data: { signedUrl: `https://storage.example/${path}?token=signed` },
-            error: null,
-          }),
+          createSignedUrl: async (path: string) => {
+            if (signedUrlThrows) throw new TypeError('fetch failed')
+            return {
+              data: { signedUrl: `https://storage.example/${path}?token=signed` },
+              error: null,
+            }
+          },
           createSignedUploadUrl: async (path: string) => ({
             data: { path, token: 'upload-token' },
             error: null,
@@ -134,6 +140,8 @@ beforeEach(() => {
   inserted = []
   deleted = []
   insertError = null
+  deleteError = null
+  signedUrlThrows = false
   brevoStatus = 201
   brevoLost = false
   mails = []
@@ -228,6 +236,24 @@ describe('POST /api/applications/recommended', () => {
     expect((await response.json()).code).toBe('MAIL_UNCERTAIN')
     expect(deleted).toEqual([])
     expect(receivedFiles()).toHaveLength(1)
+  })
+
+  it('메일을 보내기 전에 실패하면 불확실로 남기지 않고 접수를 되돌린다', async () => {
+    signedUrlThrows = true
+    const response = await sendRecommended()
+    expect(response.status).toBe(502)
+    expect((await response.json()).code).toBe('MAIL_FAILED')
+    expect(mails).toHaveLength(0)
+    expect(deleted).toEqual([7])
+    expect(stored).toEqual([PORTFOLIO_PATH])
+  })
+
+  it('거절 뒤 행을 못 지우면 행이 가리키는 받은 첨부를 그대로 둔다', async () => {
+    brevoStatus = 400
+    deleteError = { message: 'denied' }
+    const response = await sendRecommended()
+    expect((await response.json()).code).toBe('MAIL_FAILED')
+    expect(receivedFiles()).toEqual([inserted[0]!.attachment_path])
   })
 
   it('저장이 실패해도 첨부를 되돌린다', async () => {
