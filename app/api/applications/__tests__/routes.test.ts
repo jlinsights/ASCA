@@ -73,6 +73,10 @@ function fakeDb() {
             stored = stored.map(path => (path === from ? to : path))
             return { data: { message: 'ok' }, error: null }
           },
+          copy: async (from: string, to: string) => {
+            if (stored.includes(from)) stored = [...stored, to]
+            return { data: { path: to }, error: null }
+          },
           remove: async (paths: string[]) => {
             stored = stored.filter(path => !paths.includes(path))
             return { data: [], error: null }
@@ -92,6 +96,8 @@ function fakeDb() {
 }
 
 let brevoStatus: number
+/** Brevo 응답이 오지 않는 경우(시간 초과·연결 끊김) */
+let brevoLost = false
 let mails: { subject: string; htmlContent: string; replyTo: unknown; tags: string[] }[]
 const realFetch = global.fetch
 
@@ -126,12 +132,14 @@ beforeEach(() => {
   deleted = []
   insertError = null
   brevoStatus = 201
+  brevoLost = false
   mails = []
   process.env.BREVO_API_KEY = 'test-key'
   jest.mocked(checkOrigin).mockReturnValue({ ok: true })
   jest.mocked(archiveWriter).mockReturnValue(fakeDb() as never)
   global.fetch = jest.fn(async (_url: unknown, init?: RequestInit) => {
     mails.push(JSON.parse(String(init?.body)))
+    if (brevoLost) throw new DOMException('The operation timed out.', 'TimeoutError')
     return new Response(JSON.stringify({ messageId: '<m@brevo>' }), { status: brevoStatus })
   }) as typeof fetch
 })
@@ -182,6 +190,15 @@ describe('POST /api/applications/recommended', () => {
     expect((await response.json()).code).toBe('MAIL_FAILED')
     expect(deleted).toEqual([7])
     expect(stored).toEqual([PORTFOLIO_PATH])
+  })
+
+  it('메일 결과가 불확실하면 행과 받은 첨부를 남기고, 다시 보낼 수 있게 사본을 되돌린다', async () => {
+    brevoLost = true
+    const response = await sendRecommended()
+    expect(response.status).toBe(502)
+    expect((await response.json()).code).toBe('MAIL_UNCERTAIN')
+    expect(deleted).toEqual([])
+    expect(stored.sort()).toEqual([PORTFOLIO_PATH, RECEIVED].sort())
   })
 
   it('저장이 실패해도 첨부를 되돌린다', async () => {
@@ -251,6 +268,14 @@ describe('POST /api/applications/commissioning', () => {
     const missing = await sendCommissioning(withFile)
     expect(missing.status).toBe(422)
     expect((await missing.json()).fields).toEqual({ attachmentPath: 'file' })
+  })
+
+  it('메일 결과가 불확실하면 받은 첨부를 남기고 사본을 되돌린다', async () => {
+    brevoLost = true
+    const response = await sendCommissioning(withFile)
+    expect(response.status).toBe(502)
+    expect((await response.json()).code).toBe('MAIL_UNCERTAIN')
+    expect(stored.sort()).toEqual([PORTFOLIO_PATH, RECEIVED].sort())
   })
 
   it('메일이 실패하면 502 이고 첨부를 되돌린다', async () => {

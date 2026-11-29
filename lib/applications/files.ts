@@ -63,6 +63,16 @@ export async function releaseAttachment(db: Db, claimed: string): Promise<void> 
     .move(claimed, UPLOAD_PREFIX + claimed.slice(RECEIVED_PREFIX.length))
 }
 
+/**
+ * 메일 결과가 불확실할 때 — received/ 의 파일(이미 보냈을 수 있는 링크)은 두고, 신청인이 다시 보낼 수
+ * 있게 올린 자리에 사본을 만든다. 사본은 다시 보내지 않으면 하루 뒤 정리된다.
+ */
+export async function restoreUploadCopy(db: Db, claimed: string): Promise<void> {
+  await db.storage
+    .from(ATTACHMENT_BUCKET)
+    .copy(claimed, UPLOAD_PREFIX + claimed.slice(RECEIVED_PREFIX.length))
+}
+
 /** 하루가 지나도록 접수되지 않은 업로드를 지운다(한 번에 오래된 것부터 SWEEP_BATCH 개). 지운 개수 */
 export async function sweepStaleUploads(db: Db, now = new Date()): Promise<number> {
   const bucket = db.storage.from(ATTACHMENT_BUCKET)

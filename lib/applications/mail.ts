@@ -127,6 +127,13 @@ export interface MailConfig {
   fromName: string
 }
 
+/**
+ * Brevo 가 받지 않았다고 확실히 답했는지 — 상태 코드를 받은 거절만 확실하다. 시간 초과·연결 끊김은
+ * Brevo 가 이미 받아 보냈을 수도 있어 불확실하다(접수 기록과 첨부를 지우면 안 된다).
+ */
+export const mailRejected = (cause: unknown) =>
+  cause instanceof MailError && cause.status !== undefined
+
 /** 서버 환경변수에서 메일 설정을 읽는다. 키가 없으면 null — 라우트가 접수를 막는다 */
 export function mailConfig(env: NodeJS.ProcessEnv = process.env): MailConfig | null {
   const apiKey = env.BREVO_API_KEY?.trim()

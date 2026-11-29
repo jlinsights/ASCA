@@ -10,8 +10,9 @@ import {
   claimAttachment,
   receiptId,
   releaseAttachment,
+  restoreUploadCopy,
 } from './files'
-import { sendMail, type MailConfig } from './mail'
+import { mailRejected, sendMail, type MailConfig } from './mail'
 import type { SubmitResult } from './recommended-submit'
 
 /**
@@ -51,6 +52,11 @@ export async function submitCommissioning(
       fetchImpl
     )
   } catch (cause) {
+    if (!mailRejected(cause)) {
+      // 메일이 이미 갔을 수 있다 — 받은 첨부는 남기고, 다시 보낼 수 있게 사본만 되돌린다
+      if (claimed) await restoreUploadCopy(db, claimed)
+      return { ok: false, code: 'MAIL_UNCERTAIN', cause, applicationId }
+    }
     if (claimed) await releaseAttachment(db, claimed)
     return { ok: false, code: 'MAIL_FAILED', cause }
   }

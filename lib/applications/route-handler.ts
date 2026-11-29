@@ -70,6 +70,7 @@ export function applicationRoute<T>(options: Options<T>) {
         )
       log.error(`${options.name} application submit failed`, {
         code: result.code,
+        applicationId: result.applicationId,
         cause: result.cause,
       })
       return json({ error: 'Applications unavailable', code: result.code }, 502)

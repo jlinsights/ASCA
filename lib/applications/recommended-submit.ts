@@ -11,8 +11,9 @@ import {
   claimAttachment,
   receiptId,
   releaseAttachment,
+  restoreUploadCopy,
 } from './files'
-import { sendMail, type MailConfig } from './mail'
+import { mailRejected, sendMail, type MailConfig } from './mail'
 
 /**
  * 추천·초대작가 온라인 신청 접수 — 신청함(artist_applications)에 넣고, 사무국에 요약 메일을 보낸다.
@@ -21,7 +22,9 @@ import { sendMail, type MailConfig } from './mail'
  *   메일에만 싣는다.
  * - 접수 번호는 tally_response_id 칸에 'web…' 로, 출처는 tally_form_id='asca-web' 로 둔다.
  * - 첨부는 접수할 때 received/ 로 옮기고, 실패하면 되돌린다.
- * - 메일이 실패하면 넣은 행을 지운다. 사무국이 받지 못한 신청을 '접수됨'으로 남기지 않고,
+ * - 메일 결과가 불확실하면(시간 초과·연결 끊김) 행과 받은 첨부를 남긴다 — 이미 간 메일의 링크가
+ *   깨지지 않게. 신청인은 실패 안내를 보고 다시 보낼 수 있다(접수 번호가 다른 중복이 생길 수 있다).
+ * - Brevo 가 거절하면 넣은 행을 지운다. 사무국이 받지 못한 신청을 '접수됨'으로 남기지 않고,
  *   신청인은 같은 내용으로 다시 보낼 수 있다(첨부는 올린 자리로 되돌린다).
  */
 
@@ -68,7 +71,13 @@ export function applicationRow(
 
 export type SubmitResult =
   | { ok: true; applicationId: string }
-  | { ok: false; code: 'FILE_MISSING' | 'STORE_FAILED' | 'MAIL_FAILED'; cause?: unknown }
+  | {
+      ok: false
+      /** MAIL_UNCERTAIN — 메일이 갔는지 모른다. 접수 기록·첨부는 남기고 신청인에게는 다시 보내게 한다 */
+      code: 'FILE_MISSING' | 'STORE_FAILED' | 'MAIL_FAILED' | 'MAIL_UNCERTAIN'
+      cause?: unknown
+      applicationId?: string
+    }
 
 export async function submitRecommended(
   db: Db,
@@ -110,6 +119,11 @@ export async function submitRecommended(
       fetchImpl
     )
   } catch (cause) {
+    if (!mailRejected(cause)) {
+      // 메일이 이미 갔을 수 있다 — 접수 행과 받은 첨부는 남기고, 다시 보낼 수 있게 사본만 되돌린다
+      await restoreUploadCopy(db, claimed)
+      return { ok: false, code: 'MAIL_UNCERTAIN', cause, applicationId }
+    }
     await db.from('artist_applications').delete().eq('id', inserted.data.id)
     await releaseAttachment(db, claimed)
     return { ok: false, code: 'MAIL_FAILED', cause }
