@@ -44,7 +44,14 @@ beforeEach(() => {
   stored = [
     { path: 'applications/old.pdf', createdAt: new Date(Date.now() - 2 * DAY).toISOString() },
     { path: 'applications/fresh.pdf', createdAt: new Date(Date.now() - 60_000).toISOString() },
-    { path: 'received/webAAAAAAAAAAAAAAAAAAAA.pdf', createdAt: new Date(0).toISOString() },
+    {
+      path: 'received/webAAAAAAAAAAAAAAAAAAAA.pdf',
+      createdAt: new Date(Date.now() - 2 * DAY).toISOString(),
+    },
+    {
+      path: 'received/cmBBBBBBBBBBBBBBBBBBBB.pdf',
+      createdAt: new Date(Date.now() - 366 * DAY).toISOString(),
+    },
   ]
   jest.mocked(archiveWriter).mockReturnValue(fakeDb() as never)
 })
@@ -58,13 +65,13 @@ describe('GET /api/cron/application-files', () => {
     expect((await GET(request('Bearer nope'))).status).toBe(401)
     delete process.env.CRON_SECRET
     expect((await GET(request('Bearer undefined'))).status).toBe(401)
-    expect(stored).toHaveLength(3)
+    expect(stored).toHaveLength(4)
   })
 
-  it('하루 넘게 접수되지 않은 업로드만 지우고 개수만 돌려준다', async () => {
+  it('하루 넘은 미접수 업로드와 1년 넘은 접수 첨부만 지우고 개수만 돌려준다', async () => {
     const response = await GET(request('Bearer cron-secret'))
     expect(response.status).toBe(200)
-    expect(await response.json()).toEqual({ ok: true, removed: 1 })
+    expect(await response.json()).toEqual({ ok: true, removed: 1, expired: 1 })
     expect(stored.map(file => file.path)).toEqual([
       'applications/fresh.pdf',
       'received/webAAAAAAAAAAAAAAAAAAAA.pdf',

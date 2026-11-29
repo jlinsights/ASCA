@@ -10,6 +10,7 @@ import { ATTACHMENT_BUCKET } from './form-common'
  * - 신청인은 applications/<UUID>.pdf 로 올린다. 접수되면 received/<접수 번호>.pdf 로 옮긴다.
  * - 그래서 applications/ 에 남은 파일은 접수되지 않은 것이다 — 하루가 지난 것을 지운다
  *   (sweepStaleUploads: 매일 크론 /api/cron/application-files, 업로드 주소 발급 때도 한 번).
+ * - received/ 는 보유기간(접수일로부터 1년, 개인정보처리방침 제7조)이 지나면 같은 크론이 지운다.
  */
 
 type Db = SupabaseClient<Database>
@@ -44,6 +45,8 @@ export async function attachmentLink(db: Db, path: string, fileName: string) {
 const UPLOAD_PREFIX = 'applications/'
 const RECEIVED_PREFIX = 'received/'
 export const STALE_UPLOAD_MS = 24 * 60 * 60 * 1000
+/** 접수 첨부 보유기간 — 접수일로부터 1년(개인정보처리방침 제7조) */
+export const RECEIVED_RETENTION_MS = 365 * 24 * 60 * 60 * 1000
 const SWEEP_BATCH = 100
 
 /** 접수된 첨부의 경로 — 접수 번호로 짓는다. 다시 보내도 겹치지 않고, 사무국이 접수 번호로 찾는다 */
@@ -74,38 +77,53 @@ export async function restoreUploadCopy(db: Db, claimed: string, original: strin
 }
 
 /**
- * 하루가 지나도록 접수되지 않은 업로드를 지운다(한 번에 오래된 것부터 SWEEP_BATCH 개). 지운 개수.
+ * folder 에서 maxAgeMs 보다 오래된 파일을 지운다(한 번에 오래된 것부터 SWEEP_BATCH 개). 지운 개수.
  * 저장소 오류는 던진다 — 크론이 '0개 지움' 성공으로 숨기지 않게(업로드 경로는 잡아서 기록만 한다).
  */
-export async function sweepStaleUploads(db: Db, now = new Date()): Promise<number> {
+async function sweepFolder(db: Db, prefix: string, maxAgeMs: number, now: Date): Promise<number> {
   const bucket = db.storage.from(ATTACHMENT_BUCKET)
-  const { data, error } = await bucket.list(UPLOAD_PREFIX.slice(0, -1), {
+  const { data, error } = await bucket.list(prefix.slice(0, -1), {
     limit: SWEEP_BATCH,
     sortBy: { column: 'created_at', order: 'asc' },
   })
-  if (error || !data) throw new Error(`upload sweep list failed: ${error?.message ?? 'no data'}`)
-  const stale = data
-    .filter(
-      object => object.created_at && now.getTime() - Date.parse(object.created_at) > STALE_UPLOAD_MS
-    )
-    .map(object => UPLOAD_PREFIX + object.name)
-  if (stale.length === 0) return 0
-  const removed = await bucket.remove(stale)
-  if (removed.error) throw new Error(`upload sweep remove failed: ${removed.error.message}`)
-  return stale.length
+  if (error || !data) throw new Error(`${prefix} sweep list failed: ${error?.message ?? 'no data'}`)
+  const expired = data
+    .filter(object => object.created_at && now.getTime() - Date.parse(object.created_at) > maxAgeMs)
+    .map(object => prefix + object.name)
+  if (expired.length === 0) return 0
+  const removed = await bucket.remove(expired)
+  if (removed.error) throw new Error(`${prefix} sweep remove failed: ${removed.error.message}`)
+  return expired.length
 }
 
-/** 크론용 — 오래된 업로드가 남지 않을 때까지(또는 시간 예산까지) 묶음으로 지운다. 지운 개수 */
-export async function sweepAllStaleUploads(
-  db: Db,
-  now = new Date(),
-  deadline = Date.now() + 60_000
-): Promise<number> {
+/** 하루가 지나도록 접수되지 않은 업로드를 지운다. 지운 개수 */
+export const sweepStaleUploads = (db: Db, now = new Date()): Promise<number> =>
+  sweepFolder(db, UPLOAD_PREFIX, STALE_UPLOAD_MS, now)
+
+async function sweepAll(sweep: () => Promise<number>, deadline: number): Promise<number> {
   let total = 0
   while (Date.now() < deadline) {
-    const removed = await sweepStaleUploads(db, now)
+    const removed = await sweep()
     total += removed
     if (removed < SWEEP_BATCH) break
   }
   return total
 }
+
+/** 크론용 — 오래된 업로드가 남지 않을 때까지(또는 시간 예산까지) 묶음으로 지운다. 지운 개수 */
+export const sweepAllStaleUploads = (
+  db: Db,
+  now = new Date(),
+  deadline = Date.now() + 60_000
+): Promise<number> => sweepAll(() => sweepStaleUploads(db, now), deadline)
+
+/**
+ * 크론용 — 보유기간(RECEIVED_RETENTION_MS, 개인정보처리방침 제7조)이 지난 접수 첨부를 지운다. 지운 개수.
+ * 기준은 저장소의 created_at(올린 시각 — 옮겨도 그대로)이라 접수일보다 최대 하루 이르다.
+ */
+export const sweepAllExpiredReceived = (
+  db: Db,
+  now = new Date(),
+  deadline = Date.now() + 60_000
+): Promise<number> =>
+  sweepAll(() => sweepFolder(db, RECEIVED_PREFIX, RECEIVED_RETENTION_MS, now), deadline)

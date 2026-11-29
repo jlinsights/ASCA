@@ -17,4 +17,12 @@ describe('privacy policy — processing entrustment', () => {
     expect(at('제9조')).toBeLessThan(at('제10조'))
     expect(screen.getByText(/수탁자: 도너스\(Donus/)).toBeInTheDocument()
   })
+
+  // 온라인 신청서 요약 메일이 Brevo(프랑스)로 나가므로 수탁자·국외 이전을 공개한다(제26조·제28조의8)
+  it('names Brevo as a processor with the overseas transfer and the application retention period', () => {
+    render(<PrivacyPolicyPage />)
+    expect(screen.getByText(/수탁자: Brevo SAS\(프랑스/)).toBeInTheDocument()
+    expect(screen.getByText(/이전되는 국가: 프랑스/)).toBeInTheDocument()
+    expect(screen.getByText(/추천·초대작가 신청 및 위원 위촉 지원:/)).toBeInTheDocument()
+  })
 })
