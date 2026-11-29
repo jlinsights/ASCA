@@ -101,7 +101,9 @@ export function entryCrossCheck(value: {
       errors[workField(i, 'sizeNote')] = 'required'
     // 길이 초과는 그 칸 오류로 — 'works' 하나로 뭉치면 어느 칸인지 알 수 없다
     if (text('script').length > SHORT) errors[workField(i, 'script')] = 'invalid'
-    if (text('sizeNote').length > SHORT) errors[workField(i, 'sizeNote')] = 'invalid'
+    // 기타 규격이 아니면 설명 칸은 숨겨지고 버려진다 — 보이지 않는 칸 오류로 막지 않는다
+    if (text('size') === OTHER_SIZE && text('sizeNote').length > SHORT)
+      errors[workField(i, 'sizeNote')] = 'invalid'
     if (text('source').length > SOURCE_TEXT) errors[workField(i, 'source')] = 'invalid'
   })
   return errors

@@ -61,6 +61,13 @@ describe('출품원서 스키마', () => {
     })
   })
 
+  it('숨겨진 기타 규격 설명(정해진 규격)은 길이를 보지 않고 버린다', () => {
+    const hidden = withWork({ size: '전지', sizeNote: 'x'.repeat(500) })
+    expect(errorsOf(hidden)).toEqual({})
+    expect(entryCrossCheck(hidden)).toEqual({})
+    expect(entrySchema.parse(hidden).works[0]!.sizeNote).toBe('')
+  })
+
   it('작품은 1~9점이다', () => {
     expect(errorsOf({ ...entryInput, works: [] })).toEqual({ works: 'required' })
     const many = Array.from({ length: MAX_WORKS + 1 }, () => entryInput.works[0]!)
