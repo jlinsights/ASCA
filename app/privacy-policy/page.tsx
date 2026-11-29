@@ -16,7 +16,7 @@ export default function PrivacyPolicyPage() {
         title='개인정보처리방침'
         lede='사단법인 동양서예협회 개인정보처리방침'
       >
-        <HeroFacts facts={[{ label: '시행일', value: '2024년 1월 1일' }]} />
+        <HeroFacts facts={[{ label: '시행일', value: '2026년 12월 1일' }]} />
       </PageHero>
 
       {/* Privacy Policy Content */}
@@ -160,6 +160,11 @@ export default function PrivacyPolicyPage() {
                     <strong>문의 답변:</strong> 문의 처리 완료 후 1년 (기간이 지나거나 본인이 삭제를
                     요청하면 지체 없이 파기)
                   </p>
+                  <p>
+                    <strong>추천·초대작가 신청 및 위원 위촉 지원:</strong> 접수일로부터 1년 (기간이
+                    지나면 신청 기록과 첨부 파일은 자동으로 삭제하고, 사무국 메일함의 신청 메일은
+                    사무국이 삭제하며, 본인이 삭제를 요청하면 지체 없이 파기)
+                  </p>
                 </div>
               </div>
             </CardContent>
@@ -183,8 +188,8 @@ export default function PrivacyPolicyPage() {
               <h2 className='text-xl md:text-2xl font-bold mb-4'>제9조 개인정보 처리업무의 위탁</h2>
               <div className='space-y-3 text-sm md:text-base text-muted-foreground'>
                 <p>
-                  ① 회사는 원활한 회원 관리를 위하여 다음과 같이 개인정보 처리업무를 위탁하고
-                  있습니다.
+                  ① 회사는 원활한 회원 관리와 신청 접수를 위하여 다음과 같이 개인정보 처리업무를
+                  위탁하고 있습니다.
                 </p>
                 <ul className='list-disc list-inside space-y-1'>
                   <li>수탁자: 도너스(Donus, cloud.donus.org)</li>
@@ -193,14 +198,46 @@ export default function PrivacyPolicyPage() {
                     위탁하는 항목: 회원 가입 시 수집한 이름·이메일 및 회사가 관리하는 회원 정보
                   </li>
                 </ul>
+                <ul className='list-disc list-inside space-y-1'>
+                  <li>수탁자: Brevo SAS(프랑스, brevo.com)</li>
+                  <li>
+                    위탁업무: 추천·초대작가 신청 및 위원 위촉 지원 내용을 사무국 이메일로 전달하는
+                    메일 발송
+                  </li>
+                  <li>
+                    위탁하는 항목: 신청서에 적은 이름·연락처·생년월일·주소·경력 등 신청 내용과 첨부
+                    파일 내려받기 링크
+                  </li>
+                </ul>
                 <p>
-                  ② 회사는 위탁계약 체결 시 개인정보보호법 제26조에 따라 위탁업무 수행 목적 외
+                  ② 위 Brevo SAS 위탁에 따라 개인정보가 다음과 같이 국외로 이전됩니다(개인정보보호법
+                  제28조의8).
+                </p>
+                <ul className='list-disc list-inside space-y-1'>
+                  <li>
+                    이전받는 자: Brevo SAS (17 rue Salneuve, 75017 Paris, France, 개인정보
+                    보호책임자 dpo@brevo.com)
+                  </li>
+                  <li>이전되는 국가: 프랑스</li>
+                  <li>이전 일시 및 방법: 신청서를 보낼 때마다 암호화된 통신(HTTPS)으로 전송</li>
+                  <li>이전되는 항목: 제1항의 Brevo SAS 위탁 항목</li>
+                  <li>이용 목적: 신청 내용의 사무국 이메일 발송</li>
+                  <li>
+                    보유·이용 기간: 발송 완료 시까지, 발송 기록은 Brevo SAS 의 보관 기준에 따름
+                  </li>
+                  <li>
+                    거부 방법: 국외 이전을 원하지 않으면 온라인 신청서 대신 사무국
+                    (info@orientalcalligraphy.org)에 이메일이나 우편으로 신청할 수 있습니다.
+                  </li>
+                </ul>
+                <p>
+                  ③ 회사는 위탁계약 체결 시 개인정보보호법 제26조에 따라 위탁업무 수행 목적 외
                   개인정보 처리 금지, 기술적·관리적 보호조치, 재위탁 제한, 수탁자에 대한 관리·감독,
                   손해배상 등 책임에 관한 사항을 계약서 등 문서에 명시하고, 수탁자가 개인정보를
                   안전하게 처리하는지를 감독합니다.
                 </p>
                 <p>
-                  ③ 위탁업무의 내용이나 수탁자가 변경될 경우에는 지체 없이 본 개인정보처리방침을
+                  ④ 위탁업무의 내용이나 수탁자가 변경될 경우에는 지체 없이 본 개인정보처리방침을
                   통하여 공개합니다.
                 </p>
               </div>
@@ -450,7 +487,7 @@ export default function PrivacyPolicyPage() {
               <h2 className='text-xl md:text-2xl font-bold mb-4'>부칙</h2>
               <div className='space-y-2 text-sm md:text-base text-muted-foreground'>
                 <p>
-                  <strong>제1조</strong> 본 방침은 2024.01.01.부터 시행됩니다.
+                  <strong>제1조</strong> 본 방침은 2026.12.01.부터 시행됩니다.
                 </p>
                 <p>
                   <strong>제2조</strong> 개정 전 개인정보처리방침은 공지사항을 통하여 확인할 수

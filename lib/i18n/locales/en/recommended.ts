@@ -26,12 +26,7 @@ const recommended: Record<string, string> = {
   'rc.ui.applyEyebrow': 'Online application',
   'rc.ui.applyTitle': 'Fill in the application',
   'rc.ui.applyLede':
-    'Answer the questions step by step and press the submit button at the end to send your application. Paper forms can be downloaded from the Forms page.',
-  'rc.ui.formTitle': 'Online application for Recommended and Invited Artists',
-  'rc.ui.formFrameTitle':
-    'Asian Society of Calligraphic Arts — application for Recommended and Invited Artists',
-  'rc.ui.formFallback': 'If the form does not appear',
-  'rc.ui.formOpenNew': 'Open in a new window',
+    'Answer four short steps, check your answers and send. The application goes straight to the office. Applicants outside Korea use the same form.',
   'rc.ui.criteriaEyebrow': 'Selection criteria',
   'rc.ui.criteriaTitle': 'Points and essential requirements',
   'rc.ui.scoringCaption': 'Points by award grade, Korea Oriental Calligraphy Exhibition',
@@ -57,6 +52,80 @@ const recommended: Record<string, string> = {
   'rc.ui.contactTitle': 'Unsure whether you qualify?',
   'rc.ui.contactLede':
     'If you are unsure about your points or whether you meet the requirements, please check with the Secretariat first.',
+  'rc.form.title': 'Online application for Recommended and Invited Artists',
+  'rc.form.step0': 'Application',
+  'rc.form.step1': 'Applicant',
+  'rc.form.step2': 'Record and materials',
+  'rc.form.step3': 'Review and consent',
+  'rc.form.asideTitle': 'Before you start',
+  'rc.form.aside0':
+    'Regular and special appointment have different review requirements and fees. Please check the selection criteria below first.',
+  'rc.form.aside1':
+    'Prepare three representative works from the last three years as one PDF (up to 10 MB).',
+  'rc.form.aside2': 'For any history that does not apply, write "Not applicable".',
+  'rc.form.aside3':
+    'Your answers stay only on this page until you send them. Closing the window clears them.',
+  'rc.form.grade': 'Qualification you are applying for',
+  'rc.form.grade0': 'Recommended Artist',
+  'rc.form.grade0Detail': '10 points or more · at least 3 years as a Full Member',
+  'rc.form.grade1': 'Invited Artist',
+  'rc.form.grade1Detail': '15 points or more · at least 5 years as a Recommended Artist',
+  'rc.form.route': 'Type of application',
+  'rc.form.routeHint':
+    'Both qualifications also require entries to the Association for the last three consecutive years, at least three contribution activities, passing the representative-work review, and no disciplinary action in the last five years.',
+  'rc.form.route0': 'Regular appointment',
+  'rc.form.route0Detail': 'Reviewed on points and activity-history requirements.',
+  'rc.form.route1': 'Special appointment (Selection Regulations, Article 11)',
+  'rc.form.route1Detail':
+    'Points, consecutive entries, contribution activities and activity-period requirements do not apply, but the representative-work review and five years without disciplinary action do. For non-members, this application also serves as the membership application.',
+  'rc.form.track': 'Category',
+  'rc.form.trackHint': 'The category your certificate is issued in.',
+  'rc.form.track0': 'Traditional',
+  'rc.form.track1': 'Contemporary',
+  'rc.form.genres': 'Fields',
+  'rc.form.membership': 'Current membership of the Association',
+  'rc.form.membership0': 'Full Member, Young Artist',
+  'rc.form.membership1': 'Full Member, General Artist',
+  'rc.form.membership2': 'Full Member, Recommended Artist',
+  'rc.form.membership3': 'Full Member, Invited Artist or higher',
+  'rc.form.membership4':
+    'Not a Full Member (not joined, Associate, Special or Honorary Member, etc.)',
+  'rc.form.memberHistory': 'Membership history and dues',
+  'rc.form.memberHistoryHint':
+    'Give your joining date, period as a Full Member, date appointed Recommended Artist and years since, the years you paid annual dues, and whether you are a lifetime member. If you are not a Full Member, write "Not applicable".',
+  'rc.form.applicantLede':
+    'Applicants outside Korea are welcome. Write your name as it appears on your passport or ID, and give your phone number starting with the country code.',
+  'rc.form.name': 'Name',
+  'rc.form.nameHint': 'Any script is fine: Hangeul, Chinese characters or the Latin alphabet.',
+  'rc.form.nameHanja': 'Name in Chinese characters',
+  'rc.form.nameEn': 'Name in English',
+  'rc.form.nameEnHint': 'Used on certificates and overseas notices.',
+  'rc.form.penName': 'Pen name (ho)',
+  'rc.form.email': 'Email',
+  'rc.form.emailHint': 'Review results and notices are sent to this address.',
+  'rc.form.phone': 'Mobile phone',
+  'rc.form.phoneHint': 'e.g. 010-1234-5678 · +81 90-1234-5678',
+  'rc.form.birthDate': 'Date of birth',
+  'rc.form.country': 'Country of residence',
+  'rc.form.countryPlaceholder': 'e.g. Republic of Korea',
+  'rc.form.address': 'Mailing address',
+  'rc.form.addressHint':
+    'Certificates and catalogues are sent here. Include the unit number and postal code.',
+  'rc.form.awards': 'Awards, entries and how your points add up',
+  'rc.form.awardsHint':
+    'One per line: edition and year, category, award level. e.g. 22nd (2025), Hanja, Special Selection',
+  'rc.form.requiredRecord': 'Required record for regular appointment',
+  'rc.form.requiredRecordHint':
+    'List your entries for the last three consecutive years, at least three contribution activities, your period as a Full Member or Recommended Artist, and, for Recommended Artist, your award at a recognised national competition.',
+  'rc.form.specialReason': 'Reason for special appointment',
+  'rc.form.specialReasonHint':
+    'Explain the grounds: contributions to the Association, calligraphy career, awards and exhibitions.',
+  'rc.form.payment': 'Payment details',
+  'rc.form.paymentHint': 'Only if you have already paid: the date and the payer name used.',
+  'rc.form.portfolio': 'Portfolio of three representative works',
+  'rc.form.portfolioHint': 'Combine three works from the last three years into one PDF.',
+  'rc.form.consent':
+    'I agree that the Association may collect and use the personal information above (name, contact details, date of birth, address, career and attachments) to review this application and notify me of the result. The application cannot be sent without consent. Retention and deletion follow the Association’s Privacy Policy.',
 }
 
 export default recommended

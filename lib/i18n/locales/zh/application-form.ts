@@ -1,0 +1,47 @@
+// application-form 공통 번역 (zh) — 온라인 신청서(추천·초대작가 신청, 위원 위촉 지원)의 단계·버튼·오류·첨부 문구. 네 언어를 모으는 곳은 lib/i18n/translations/application-form.ts 다.
+
+const applicationForm: Record<string, string> = {
+  'af.required': '必填',
+  'af.optional': '選填',
+  'af.multiple': '可複選',
+  'af.err.required': '請填寫或選擇此項。',
+  'af.err.email': '請確認電子郵件地址格式，例如 name@example.com',
+  'af.err.phone': '請以數字填寫電話號碼。韓國以外的號碼請從國碼開始，例如 +81。',
+  'af.err.date': '請再次確認日期。',
+  'af.err.consent': '須同意後才能送出。',
+  'af.err.file': '請上傳PDF檔案。',
+  'af.err.invalid': '請再次確認所選內容。',
+  'af.err.perRole': '請為每個所選委員選擇至少一項資格。',
+  'af.err.bot': '此欄請保持空白。',
+  'af.file.choose': '選擇PDF檔案，或拖曳至此',
+  'af.file.limit': 'PDF 1個・10MB以下',
+  'af.file.uploading': '檔案上傳中…',
+  'af.file.done': '上傳完成',
+  'af.file.remove': '移除檔案',
+  'af.file.errType': '僅能上傳PDF檔案。',
+  'af.file.errSize': '僅能上傳10MB以下的檔案。請縮小檔案後重新上傳。',
+  'af.file.errRate': '請稍後再試。短時間內上傳次數過多。',
+  'af.file.errUnavailable': '無法上傳檔案。請稍後再試，或以電子郵件寄給事務局。',
+  'af.stepCount': '第 {n} / {total} 步',
+  'af.back': '上一步',
+  'af.next': '下一步',
+  'af.submit': '送出',
+  'af.sending': '送出中…',
+  'af.reviewLede': '送出前請確認填寫內容。如需修改，可回到該步驟。',
+  'af.edit': '修改',
+  'af.empty': '未填寫',
+  'af.privacyLink': '個人資料處理方針',
+  'af.sentTitle': '已受理',
+  'af.sentBody': '事務局確認內容後，將以您填寫的電子郵件與您聯繫。您可以關閉此頁面。',
+  'af.receipt': '受理編號',
+  'af.failedTitle': '無法送出',
+  'af.failedBody': '您填寫的內容仍保留著。請稍後再送出，若仍無法送出，請透過下方聯絡方式告知我們。',
+  'af.failedRate':
+    '短時間內送出了多次。請約一小時後再送出；若情況緊急，請透過下方聯絡方式告知我們。',
+  'af.failedNetwork': '請確認網路連線後再送出。您填寫的內容仍保留著。',
+  'af.failedUncertain':
+    '您的申請可能已送達事務局。為避免重複受理，請在重新送出前透過下列聯絡方式確認是否已受理。若難以確認，也可以再次送出。',
+  'af.contactPage': '聯絡頁面',
+}
+
+export default applicationForm

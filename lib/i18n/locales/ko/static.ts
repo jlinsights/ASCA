@@ -33,6 +33,7 @@ import awards from './awards'
 import application from './application'
 import recommended from './recommended'
 import commissioning from './commissioning'
+import applicationForm from './application-form'
 
 const staticTable: Record<string, string> = {
   ...navigation,
@@ -69,6 +70,7 @@ const staticTable: Record<string, string> = {
   ...application,
   ...recommended,
   ...commissioning,
+  ...applicationForm,
 
   // 공통 UI 요소
   loading: '로딩 중...',

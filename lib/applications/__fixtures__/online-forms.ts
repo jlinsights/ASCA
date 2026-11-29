@@ -1,0 +1,60 @@
+import { QUALIFICATIONS } from '../commissioning-form'
+
+/** 온라인 신청서 테스트 입력 — 지어낸 값이다(실제 신청인 정보 아님) */
+
+export const PORTFOLIO_PATH = 'applications/11111111-2222-4333-8444-555555555555.pdf'
+
+export const recommendedInput = {
+  grade: '추천작가',
+  route: '일반선임',
+  track: '전통부문',
+  genres: ['한문서예', '한문서예'],
+  membership: '일반작가 정회원',
+  memberHistory: '2019년 가입, 정회원 6년',
+  name: '  가나다  ',
+  nameHanja: '',
+  nameEn: 'Gana Da',
+  penName: '',
+  email: ' Applicant@Example.COM ',
+  phone: '+81 90-0000-0000',
+  birthDate: '1970-01-01',
+  country: '일본',
+  address: '테스트 주소 1',
+  awards: '2024 테스트 공모전 입선',
+  requiredRecord: '3년 연속 출품',
+  specialReason: '',
+  payment: '',
+  portfolioPath: PORTFOLIO_PATH,
+  portfolioName: 'portfolio.pdf',
+  portfolioSize: 1024,
+  consent: true,
+  language: 'ja',
+  website: '',
+}
+
+export const commissioningInput = {
+  roles: ['심사위원'],
+  qualifications: [QUALIFICATIONS[0]!],
+  affiliations: ['초대작가'],
+  name: '라마바',
+  nameHanja: '',
+  nameEn: '',
+  penName: '',
+  email: 'committee@example.com',
+  phone: '010-0000-0000',
+  birthDate: '1965-05-05',
+  country: '대한민국',
+  address: '테스트 주소 2',
+  position: '테스트 기관 / 테스트 직책',
+  career: '2020 테스트 심사',
+  website: '',
+  recommenderName: '',
+  recommenderTitle: '',
+  attachmentPath: '',
+  attachmentName: '',
+  attachmentSize: 0,
+  pledge: true,
+  consent: true,
+  language: 'ko',
+  nickname: '',
+}

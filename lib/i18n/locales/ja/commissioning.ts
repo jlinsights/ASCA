@@ -57,11 +57,6 @@ const commissioning: Record<string, string> = {
   'cm.ui.applyTitle': '申請書の記入',
   'cm.ui.applyLede':
     'オンラインの申請書は、段階ごとの質問に答えたあと、最後に送信ボタンを押すと受け付けられます。書類で提出される場合は、Hancom Docs・PDF様式をダウンロードしてください。',
-  'cm.ui.formTitle': 'オンライン委員委嘱申請書',
-  'cm.ui.formRecommended': '推奨',
-  'cm.ui.formFrameTitle': '大韓民國 東洋書藝大展 委員委嘱申請書',
-  'cm.ui.formFallback': '様式が表示されない場合',
-  'cm.ui.formOpenNew': '新しいウィンドウで開く',
   'cm.ui.contactEyebrow': 'お問い合わせ・相談',
   'cm.ui.contactTitle': 'ご不明な点がある場合は',
   'cm.ui.contactLede':
@@ -152,6 +147,71 @@ const commissioning: Record<string, string> = {
   'cm.recusal.3': 'その他、公正な審査を期待しがたい明白な事由がある場合',
   'cm.src.fairness.1': '運営及び審査規程 第3条の2',
   'cm.src.fairness.2': '第4条の2 ⑤',
+  'cm.form.title': 'オンライン委員委嘱申請書',
+  'cm.form.step0': '応募する委員',
+  'cm.form.step1': '応募者',
+  'cm.form.step2': '経歴と推薦',
+  'cm.form.step3': '確認と誓約',
+  'cm.form.asideTitle': '作成前の確認',
+  'cm.form.aside0': '応募する委員の資格要件を、上の「委員区分・資格」で先にご確認ください。',
+  'cm.form.aside1': '複数の委員に同時に応募できます。委嘱は理事会の議決で決まります。',
+  'cm.form.aside2':
+    '経歴の証明資料があれば、PDF 1件（10MB以下）でアップロードしてください。なくても応募できます。',
+  'cm.form.aside3':
+    '送信するまで、入力内容はこの画面にのみ残ります。ウィンドウを閉じると消えます。',
+  'cm.form.roles': '応募する委員',
+  'cm.form.qualifications': '該当する資格',
+  'cm.form.qualificationsHint': '選んだ委員ごとに、該当する資格を1つ以上お選びください。',
+  'cm.form.qualificationsEmpty': '先に応募する委員をお選びください。',
+  'cm.form.affiliations': '協会での区分',
+  'cm.form.affiliationsHint':
+    '会員・作家・役員の区分をすべてお選びください。会員でない方は「外部の書道専門家」をお選びください。',
+  'cm.form.aff0': '一般会員',
+  'cm.form.aff1': '終身会員',
+  'cm.form.aff2': '青年作家',
+  'cm.form.aff3': '一般作家',
+  'cm.form.aff4': '推薦作家',
+  'cm.form.aff5': '招待作家',
+  'cm.form.aff6': '支部長',
+  'cm.form.aff7': '理事',
+  'cm.form.aff8': '諮問',
+  'cm.form.aff9': '顧問',
+  'cm.form.aff10': '外部の書道専門家（非会員）',
+  'cm.form.applicantLede':
+    '海外にお住まいの方も応募できます。氏名はパスポートまたは身分証明書の表記どおりに、電話番号は国番号からご記入ください。',
+  'cm.form.name': '氏名',
+  'cm.form.nameHint': 'ハングル・漢字・ローマ字のいずれでも構いません。',
+  'cm.form.nameHanja': '漢字氏名',
+  'cm.form.nameEn': '英文氏名',
+  'cm.form.nameEnHint': '委嘱状と海外向けのご案内に使います。',
+  'cm.form.penName': '雅号',
+  'cm.form.email': 'メールアドレス',
+  'cm.form.emailHint': '委嘱の結果とご案内をこのアドレスにお送りします。',
+  'cm.form.phone': '携帯電話',
+  'cm.form.phoneHint': '例：010-1234-5678 · +81 90-1234-5678',
+  'cm.form.birthDate': '生年月日',
+  'cm.form.country': '居住国',
+  'cm.form.countryPlaceholder': '例：日本',
+  'cm.form.address': '住所',
+  'cm.form.addressHint': '委嘱状をお送りする住所です。部屋番号や郵便番号までご記入ください。',
+  'cm.form.careerLede':
+    '審査・運営・募集の業務に関わる経歴を中心にご記入ください。推薦者がいればご記入ください。',
+  'cm.form.position': '現職',
+  'cm.form.positionHint': '勤務先と役職をご記入ください。',
+  'cm.form.career': '略歴',
+  'cm.form.careerHint':
+    '入賞歴と主な経歴（審査・運営の経験、展示、教育活動など）を年度とともにご記入ください。',
+  'cm.form.website': 'ホームページ・SNS',
+  'cm.form.recommenderName': '推薦者の氏名',
+  'cm.form.recommenderNameHint': '協会の役員または作家の推薦があればご記入ください。',
+  'cm.form.recommenderTitle': '推薦者の協会での役職',
+  'cm.form.attachment': '経歴の証明資料',
+  'cm.form.attachmentHint':
+    '委嘱状・賞状・経歴証明などをPDF 1件にまとめてアップロードしてください。',
+  'cm.form.pledge':
+    '本人は協会の定款および諸規約を遵守し、委員としての義務を誠実に果たすことを誓約して、この申請書を提出します。',
+  'cm.form.consent':
+    '委員委嘱の審査とご案内のため、上記の個人情報（氏名・連絡先・生年月日・住所・経歴・添付資料）を収集・利用することに同意します。同意いただけない場合は応募できません。保管と破棄は協会の個人情報処理方針に従います。',
 }
 
 export default commissioning

@@ -12,11 +12,10 @@ import {
   LedgerTable,
   RegCite,
 } from '@/components/apply/apply-parts'
-import { TallyEmbed } from '@/components/apply/tally-embed'
 import { CONTACT_LABELS } from '@/app/contests/_components/contest-i18n'
 import { useLanguage } from '@/contexts/language-context'
 import type { Language } from '@/lib/i18n/types'
-import { COMMISSION_TALLY_FORM_ID } from './commissioning-data'
+import { CommissioningForm } from './commissioning-form'
 import { localizeCommissioning } from './commissioning-copy'
 
 const heroAction =
@@ -137,7 +136,7 @@ export function CommissioningView() {
             title={ui('payTitle')}
             lede={ui('payLede')}
           />
-          <div className='grid gap-12'>
+          <div className='grid grid-cols-1 gap-12'>
             <LedgerTable caption={ui('jurorCaption')} columns={payColumns} rows={copy.jurorPay} />
             <LedgerTable
               caption={ui('committeeCaption')}
@@ -193,24 +192,7 @@ export function CommissioningView() {
             title={ui('applyTitle')}
             lede={ui('applyLede')}
           />
-          <div className='asca-apply__form'>
-            <div className='asca-apply__form-head'>
-              <h3 className='asca-apply__form-title'>
-                {ui('formTitle')}
-                <small>{ui('formRecommended')}</small>
-              </h3>
-            </div>
-            <TallyEmbed
-              formId={COMMISSION_TALLY_FORM_ID}
-              title={ui('formFrameTitle')}
-              initialHeight={720}
-              labels={{
-                fallback: ui('formFallback'),
-                openNew: ui('formOpenNew'),
-                newWindow: ui('newWindow'),
-              }}
-            />
-          </div>
+          <CommissioningForm />
           <DownloadList items={copy.downloads} newWindow={ui('newWindow')} />
         </section>
 

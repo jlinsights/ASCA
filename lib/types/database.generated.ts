@@ -40,6 +40,7 @@ export type Database = {
           applicant_name_en: string | null
           applicant_name_hanja: string | null
           artist_id: string | null
+          attachment_path: string | null
           awards_text: string | null
           created_at: string
           genres: string[]
@@ -71,6 +72,7 @@ export type Database = {
           applicant_name_en?: string | null
           applicant_name_hanja?: string | null
           artist_id?: string | null
+          attachment_path?: string | null
           awards_text?: string | null
           created_at?: string
           genres?: string[]
@@ -102,6 +104,7 @@ export type Database = {
           applicant_name_en?: string | null
           applicant_name_hanja?: string | null
           artist_id?: string | null
+          attachment_path?: string | null
           awards_text?: string | null
           created_at?: string
           genres?: string[]

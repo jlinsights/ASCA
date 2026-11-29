@@ -58,12 +58,6 @@ const commissioning: Record<string, string> = {
   'cm.ui.applyTitle': 'Filling in the application',
   'cm.ui.applyLede':
     'The online application is accepted once you answer the step-by-step questions and press the send button at the end. To submit on paper, download the Hancom Docs (HWPX) or PDF form.',
-  'cm.ui.formTitle': 'Online juror & committee appointment application',
-  'cm.ui.formRecommended': 'Recommended',
-  'cm.ui.formFrameTitle':
-    'Korea Oriental Calligraphy Exhibition juror & committee appointment application',
-  'cm.ui.formFallback': 'If the form does not appear',
-  'cm.ui.formOpenNew': 'Open in a new window',
   'cm.ui.contactEyebrow': 'Enquiries & consultation',
   'cm.ui.contactTitle': 'If you have any questions',
   'cm.ui.contactLede':
@@ -163,6 +157,75 @@ const commissioning: Record<string, string> = {
   'cm.recusal.3': 'Other clear grounds under which a fair judging cannot be expected',
   'cm.src.fairness.1': 'Regulations on Operation and Review, Art. 3-2',
   'cm.src.fairness.2': 'Art. 4-2 ⑤',
+  'cm.form.title': 'Online application for juror and committee appointment',
+  'cm.form.step0': 'Committee',
+  'cm.form.step1': 'Applicant',
+  'cm.form.step2': 'Career and referee',
+  'cm.form.step3': 'Review and pledge',
+  'cm.form.asideTitle': 'Before you start',
+  'cm.form.aside0':
+    'Check the requirements for each committee under "Roles & qualifications" above first.',
+  'cm.form.aside1':
+    'You may apply for more than one committee. Appointments are decided by the Board of Directors.',
+  'cm.form.aside2':
+    'If you have supporting documents, upload them as one PDF (up to 10 MB). They are optional.',
+  'cm.form.aside3':
+    'Your answers stay only on this page until you send them. Closing the window clears them.',
+  'cm.form.roles': 'Committees you are applying for',
+  'cm.form.qualifications': 'Qualifications you meet',
+  'cm.form.qualificationsHint':
+    'For each committee you chose, pick at least one qualification you meet.',
+  'cm.form.qualificationsEmpty': 'Choose a committee first.',
+  'cm.form.affiliations': 'Your standing in the Association',
+  'cm.form.affiliationsHint':
+    'Choose every role that applies: member, artist and officer. If you are not a member, choose "External calligraphy expert".',
+  'cm.form.aff0': 'General Member',
+  'cm.form.aff1': 'Lifetime Member',
+  'cm.form.aff2': 'Young Artist',
+  'cm.form.aff3': 'General Artist',
+  'cm.form.aff4': 'Recommended Artist',
+  'cm.form.aff5': 'Invited Artist',
+  'cm.form.aff6': 'Branch Head',
+  'cm.form.aff7': 'Director',
+  'cm.form.aff8': 'Adviser',
+  'cm.form.aff9': 'Senior Adviser',
+  'cm.form.aff10': 'External calligraphy expert (non-member)',
+  'cm.form.applicantLede':
+    'Applicants outside Korea are welcome. Write your name as it appears on your passport or ID, and give your phone number starting with the country code.',
+  'cm.form.name': 'Name',
+  'cm.form.nameHint': 'Any script is fine: Hangeul, Chinese characters or the Latin alphabet.',
+  'cm.form.nameHanja': 'Name in Chinese characters',
+  'cm.form.nameEn': 'Name in English',
+  'cm.form.nameEnHint': 'Used on the letter of appointment and for overseas notices.',
+  'cm.form.penName': 'Pen name (ho)',
+  'cm.form.email': 'Email',
+  'cm.form.emailHint': 'The appointment result and notices are sent to this address.',
+  'cm.form.phone': 'Mobile phone',
+  'cm.form.phoneHint': 'e.g. 010-1234-5678 · +81 90-1234-5678',
+  'cm.form.birthDate': 'Date of birth',
+  'cm.form.country': 'Country of residence',
+  'cm.form.countryPlaceholder': 'e.g. Republic of Korea',
+  'cm.form.address': 'Address',
+  'cm.form.addressHint':
+    'Where the letter of appointment will be sent. Include the unit number and postal code.',
+  'cm.form.careerLede':
+    'Focus on experience relevant to reviewing, running or recruiting. Add a referee if you have one.',
+  'cm.form.position': 'Current position',
+  'cm.form.positionHint': 'Organization and job title.',
+  'cm.form.career': 'Career summary',
+  'cm.form.careerHint':
+    'Awards and main experience (judging or organizing, exhibitions, teaching) with years.',
+  'cm.form.website': 'Website or social media',
+  'cm.form.recommenderName': 'Referee name',
+  'cm.form.recommenderNameHint': 'If an officer or artist of the Association recommends you.',
+  'cm.form.recommenderTitle': 'Referee position in the Association',
+  'cm.form.attachment': 'Supporting documents',
+  'cm.form.attachmentHint':
+    'Combine appointment letters, certificates or proof of experience into one PDF.',
+  'cm.form.pledge':
+    'I pledge to observe the Association’s Articles and regulations and to faithfully carry out the duties of a committee member, and I submit this application accordingly.',
+  'cm.form.consent':
+    'I agree that the Association may collect and use the personal information above (name, contact details, date of birth, address, career and attachments) to review this application and notify me of the result. The application cannot be sent without consent. Retention and deletion follow the Association’s Privacy Policy.',
 }
 
 export default commissioning

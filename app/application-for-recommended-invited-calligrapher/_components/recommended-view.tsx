@@ -12,13 +12,11 @@ import {
   LedgerTable,
   RegCite,
 } from '@/components/apply/apply-parts'
-import { TallyEmbed } from '@/components/apply/tally-embed'
 import { CONTACT_LABELS } from '@/app/contests/_components/contest-i18n'
 import { localizeMembership } from '@/app/membership/_components/membership-copy'
 import { useLanguage } from '@/contexts/language-context'
 import type { Language } from '@/lib/i18n/types'
-
-const TALLY_FORM_ID = 'w59jeo'
+import { RecommendedForm } from './recommended-form'
 
 const heroAction =
   'inline-flex min-h-11 items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-medium transition-colors'
@@ -84,21 +82,7 @@ export function RecommendedView() {
             title={ui('applyTitle')}
             lede={ui('applyLede')}
           />
-          <div className='asca-apply__form'>
-            <div className='asca-apply__form-head'>
-              <h3 className='asca-apply__form-title'>{ui('formTitle')}</h3>
-            </div>
-            <TallyEmbed
-              formId={TALLY_FORM_ID}
-              title={ui('formFrameTitle')}
-              initialHeight={699}
-              labels={{
-                fallback: ui('formFallback'),
-                openNew: ui('formOpenNew'),
-                newWindow: ui('newWindow'),
-              }}
-            />
-          </div>
+          <RecommendedForm />
         </section>
 
         <section id='criteria' aria-labelledby='criteria-title' className='asca-apply__anchor'>
