@@ -1,8 +1,10 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { useAccount } from '@/components/auth/session-provider'
+import { MemberHelp } from '@/components/auth/member-help'
+import { useLanguage } from '@/contexts/language-context'
 import Link from 'next/link'
 import { Calendar, FileText, Award, Eye, Trash2 } from 'lucide-react'
 import { LayoutFooter } from '@/components/layout/layout-footer'
@@ -31,49 +33,76 @@ import {
 
 export default function MyApplicationsPage() {
   const router = useRouter()
-  const { isLoaded, isSignedIn, user: account } = useAccount()
+  const { isLoaded, isSignedIn, user: account, error: authError, refresh } = useAccount()
+  const { t } = useLanguage()
+  // 계정과 연결된 작가 전부를 묶은 키 — 계정이 바뀐 뒤 늦게 온 응답·철회 결과를 버린다
+  const accountKey = `${account?.id ?? ''}:${account?.artistIds.join(',') ?? ''}`
+  const currentKey = useRef(accountKey)
+  currentKey.current = accountKey
+  const [loadedKey, setLoadedKey] = useState('')
   const [applications, setApplications] = useState<ContestApplicationWithDetails[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [userId, setUserId] = useState<string | null>(null)
+  const [attempt, setAttempt] = useState(0)
   const [deleteId, setDeleteId] = useState<string | null>(null)
   const [deleting, setDeleting] = useState(false)
 
   useEffect(() => {
-    if (!isLoaded) return
-
-    const loadApplications = async () => {
-      try {
-        setLoading(true)
-        if (!isSignedIn || !account?.artistIds[0]) {
-          router.push('/sign-in?next=/profile/applications')
-          return
-        }
-
-        setUserId(account.artistIds[0]!)
-
-        const { data, error: fetchError } = await fetchMyApplications(account.artistIds[0]!)
-        if (fetchError) {
-          throw new Error('신청 내역을 불러오는데 실패했습니다.')
-        }
-
-        setApplications(data || [])
-      } catch (err) {
-        setError(err instanceof Error ? err.message : '오류가 발생했습니다.')
-      } finally {
-        setLoading(false)
-      }
+    setDeleteId(null)
+    setDeleting(false)
+    if (!isLoaded || authError) return
+    // 로그인하지 않았을 때만 로그인으로 보낸다. 이동하는 동안에는 신청 화면을 그리지 않는다
+    if (!isSignedIn) {
+      setLoading(true)
+      router.replace('/sign-in?next=/profile/applications')
+      return
     }
-
-    loadApplications()
-  }, [isLoaded, isSignedIn, account, router])
+    // 로그인했지만 작가가 연결되지 않은 회원 — 로그인으로 되돌리지 않고 연결 방법을 안내한다
+    if (!account?.artistIds.length) {
+      setApplications([])
+      setError(null)
+      setLoading(false)
+      setLoadedKey(accountKey)
+      return
+    }
+    let active = true
+    setLoading(true)
+    setError(null)
+    void Promise.all(account.artistIds.map(id => fetchMyApplications(id)))
+      .then(results => {
+        if (!active) return
+        if (results.some(result => result.error)) throw new Error('fetch failed')
+        setApplications([
+          ...new Map(
+            results.flatMap(result => result.data ?? []).map(item => [item.id, item])
+          ).values(),
+        ])
+      })
+      .catch(() => {
+        // 조회 오류는 로그인 문제가 아니다 — 이 화면에서 다시 시도하게 한다
+        if (active) setError('신청 내역을 불러오는데 실패했습니다. 잠시 후 다시 확인해 주세요.')
+      })
+      .finally(() => {
+        if (active) {
+          setLoading(false)
+          setLoadedKey(accountKey)
+        }
+      })
+    return () => {
+      active = false
+    }
+    // accountKey 가 계정과 연결된 작가 전부를 담는다
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isLoaded, isSignedIn, authError, accountKey, router, attempt])
 
   const handleWithdraw = async () => {
-    if (!deleteId) return
+    if (!deleteId || !isSignedIn || !account?.artistIds.length || loadedKey !== accountKey) return
+    const requestKey = accountKey
 
     try {
       setDeleting(true)
       const { error: withdrawError } = await withdrawApplication(deleteId)
+      if (requestKey !== currentKey.current) return
       if (withdrawError) {
         throw new Error('신청 철회에 실패했습니다.')
       }
@@ -82,9 +111,10 @@ export default function MyApplicationsPage() {
       setApplications(applications.filter(app => app.id !== deleteId))
       setDeleteId(null)
     } catch (err) {
+      if (requestKey !== currentKey.current) return
       alert(err instanceof Error ? err.message : '오류가 발생했습니다.')
     } finally {
-      setDeleting(false)
+      if (requestKey === currentKey.current) setDeleting(false)
     }
   }
 
@@ -97,7 +127,19 @@ export default function MyApplicationsPage() {
     })
   }
 
-  if (loading) {
+  if (authError)
+    return (
+      <div className='container py-12 space-y-6 [--shell-max:56rem]'>
+        <p role='alert'>{t('authNativeSessionError')}</p>
+        <Button className='min-h-12' onClick={() => void refresh()}>
+          {t('authNativeRetry')}
+        </Button>
+        <MemberHelp />
+      </div>
+    )
+
+  // 인증 확인·로그인 이동 중에는 신청 통계(빈 0건 포함)를 그리지 않는다
+  if (!isLoaded || !isSignedIn || loading || loadedKey !== accountKey) {
     return (
       <div className='min-h-screen bg-transparent'>
         <div className='container py-8'>
@@ -110,6 +152,38 @@ export default function MyApplicationsPage() {
     )
   }
 
+  if (error)
+    return (
+      <div className='min-h-screen flex flex-col'>
+        <div className='container flex-1 py-12 space-y-6 [--shell-max:56rem]'>
+          <h1 className='font-serif text-3xl'>{t('siteContestMine')}</h1>
+          <Alert variant='destructive'>
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
+          <Button className='min-h-12' onClick={() => setAttempt(value => value + 1)}>
+            {t('authNativeRetry')}
+          </Button>
+          <MemberHelp />
+        </div>
+        <LayoutFooter />
+      </div>
+    )
+
+  if (!account?.artistIds.length)
+    return (
+      <div className='min-h-screen flex flex-col'>
+        <div className='container flex-1 py-12 space-y-6 [--shell-max:56rem]'>
+          <h1 className='font-serif text-3xl'>{t('siteContestMine')}</h1>
+          <p className='text-lg leading-relaxed'>{t('authNativeUnlinked')}</p>
+          <Button asChild className='min-h-12 text-lg'>
+            <Link href='/profile'>{t('claimTitle')}</Link>
+          </Button>
+          <MemberHelp />
+        </div>
+        <LayoutFooter />
+      </div>
+    )
+
   return (
     <div className='min-h-screen bg-transparent'>
       <PageHero
@@ -118,12 +192,6 @@ export default function MyApplicationsPage() {
         lede='공모전 신청 내역을 확인하고 관리하세요'
       />
       <div className='container py-8 [--shell-max:72rem]'>
-        {error && (
-          <Alert variant='destructive' className='mb-6'>
-            <AlertDescription>{error}</AlertDescription>
-          </Alert>
-        )}
-
         {/* Statistics */}
         <div className='grid grid-cols-2 md:grid-cols-4 gap-4 mb-8'>
           <Card>
