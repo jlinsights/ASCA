@@ -26,7 +26,13 @@ const requestSchema = z.object({
 export async function POST(request: NextRequest) {
   if (!checkOrigin(request).ok)
     return json({ error: 'Origin rejected', code: 'CSRF_ORIGIN_MISMATCH' }, 403)
-  const limited = await rateLimit({ maxRequests: 10, windowMs: 60 * 60_000 }).check(request)
+  // 다른 API 의 기본 키와 횟수가 섞이지 않게 업로드 전용 키를 쓴다
+  const limited = await rateLimit({
+    maxRequests: 10,
+    windowMs: 60 * 60_000,
+    keyGenerator: req =>
+      `application:upload:${req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown'}`,
+  }).check(request)
   if (limited) return limited
 
   const parsed = requestSchema.safeParse(await request.json().catch(() => null))

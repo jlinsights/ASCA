@@ -8,12 +8,22 @@
 -- - 사무국은 접수 메일의 기간 한정 다운로드 링크로 받는다(서버가 service_role 로 서명).
 -- - 신청함(artist_applications)의 쓰기 경로에 온라인 신청서(/api/applications/recommended,
 --   tally_form_id='asca-web', 접수 번호 'web…')를 더한다. 옮기는 칸은 Tally 와 같은 허용 목록이다.
+-- - attachment_path: 온라인 신청서 포트폴리오의 버킷 경로. 메일의 다운로드 링크(30일)가 지나도
+--   사무국이 접수 번호로 파일을 찾아 새 링크를 만들 수 있게 남긴다. Tally 접수는 비워 둔다.
+--   앱이 이 칸을 쓰므로 이 마이그레이션을 배포보다 먼저 적용한다.
 
 BEGIN;
 
 INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 VALUES ('application-files', 'application-files', false, 10485760, ARRAY['application/pdf'])
 ON CONFLICT (id) DO NOTHING;
+
+ALTER TABLE public.artist_applications
+  ADD COLUMN IF NOT EXISTS attachment_path text
+  CHECK (attachment_path IS NULL OR attachment_path ~ '^applications/[0-9a-f-]{36}\.pdf$');
+
+COMMENT ON COLUMN public.artist_applications.attachment_path IS
+  '온라인 신청서 첨부 PDF 의 비공개 버킷(application-files) 경로. Tally 접수는 NULL.';
 
 COMMENT ON TABLE public.artist_applications IS
   '추천·초대작가 신청 접수함(허용 칸만). 쓰기는 Tally 웹훅·온라인 신청서(asca-web)·관리자 라우트(service_role)만.';

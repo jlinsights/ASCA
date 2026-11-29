@@ -53,6 +53,7 @@ export function applicationRow(
     membership_raw: app.membership,
     special_basis_raw: app.route === '특별선임' ? (app.specialReason ?? null) : null,
     awards_text: awards.slice(0, 8000),
+    attachment_path: app.portfolioPath,
   }
 }
 

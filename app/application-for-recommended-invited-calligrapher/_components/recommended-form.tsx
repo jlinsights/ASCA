@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { AttachmentField } from '@/components/apply/form/attachment-field'
 import {
@@ -102,6 +102,7 @@ export function RecommendedForm() {
     crossCheck: recommendedCrossCheck,
   })
   const { values: v, set, errors: e } = form
+  const [uploading, setUploading] = useState(false)
   // 화면 언어를 바꾸면 메일에 적을 작성 언어도 따라간다
   useEffect(() => set('language', language), [language, set])
 
@@ -141,6 +142,7 @@ export function RecommendedForm() {
       steps={stepNames}
       step={form.step}
       status={form.status}
+      waiting={uploading}
       onBack={() => form.goTo(form.step - 1)}
       onJump={form.goTo}
       onNext={() => {
@@ -388,6 +390,7 @@ export function RecommendedForm() {
                 ? { path: v.portfolioPath, name: v.portfolioName, size: v.portfolioSize }
                 : null
             }
+            onBusyChange={setUploading}
             onChange={file => {
               set('portfolioPath', file?.path ?? '')
               set('portfolioName', file?.name ?? '')

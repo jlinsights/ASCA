@@ -13,8 +13,8 @@ export interface ReceiptContext {
 
 export function recommendedSummary(app: RecommendedApplication, ctx: ReceiptContext): MailContent {
   const portfolio = ctx.fileUrl
-    ? `${app.portfolioName} — 아래 버튼(${ctx.fileDays}일 동안 유효)`
-    : `${app.portfolioName} — 링크를 만들지 못했습니다. 저장소 경로: ${app.portfolioPath}`
+    ? `${app.portfolioName} — 아래 버튼(${ctx.fileDays}일 동안 유효). 기한이 지나면 Supabase Storage 의 application-files/${app.portfolioPath} 에서 새 링크를 만듭니다`
+    : `${app.portfolioName} — 링크를 만들지 못했습니다. Supabase Storage 경로: application-files/${app.portfolioPath}`
   return buildSummary({
     form: '추천·초대작가 온라인 신청',
     tag: '추천·초대작가 신청',

@@ -14,6 +14,8 @@ interface Props {
   error?: string
   file: UploadedFile | null
   onChange: (file: UploadedFile | null) => void
+  /** 올리는 중인지 — 양식이 그동안 다음·보내기를 막는다 */
+  onBusyChange?: (busy: boolean) => void
 }
 
 const UPLOAD_ERRORS: Record<string, string> = {
@@ -28,7 +30,16 @@ const megabytes = (bytes: number) => `${(bytes / 1024 / 1024).toFixed(1)} MB`
  * 첨부 PDF 한 개 — 고르면 바로 비공개 버킷에 올린다. 브라우저에서 형식·크기를 먼저 막고,
  * 서버·버킷이 다시 막는다. 끌어다 놓기도 받는다. 진행·결과는 aria-live 로 알린다.
  */
-export function AttachmentField({ name, label, hint, required, error, file, onChange }: Props) {
+export function AttachmentField({
+  name,
+  label,
+  hint,
+  required,
+  error,
+  file,
+  onChange,
+  onBusyChange,
+}: Props) {
   const af = useFormCopy()
   const input = useRef<HTMLInputElement>(null)
   const [busy, setBusy] = useState(false)
@@ -42,6 +53,7 @@ export function AttachmentField({ name, label, hint, required, error, file, onCh
     if (picked.type !== 'application/pdf') return setProblem('file.errType')
     if (picked.size > ATTACHMENT_MAX_BYTES) return setProblem('file.errSize')
     setBusy(true)
+    onBusyChange?.(true)
     try {
       onChange(await uploadAttachment(picked, ATTACHMENT_BUCKET))
     } catch (caught) {
@@ -49,6 +61,7 @@ export function AttachmentField({ name, label, hint, required, error, file, onCh
       setProblem(UPLOAD_ERRORS[code] ?? 'file.errUnavailable')
     } finally {
       setBusy(false)
+      onBusyChange?.(false)
       if (input.current) input.current.value = ''
     }
   }

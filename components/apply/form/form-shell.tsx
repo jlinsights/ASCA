@@ -25,6 +25,8 @@ interface Props {
   onJump: (index: number) => void
   /** 넓은 화면에서 옆에 붙는 작성 전 확인 */
   aside?: ReactNode
+  /** 첨부를 올리는 중 — 끝날 때까지 다음·보내기를 막는다(빈 첨부로 접수되지 않게) */
+  waiting?: boolean
   children: ReactNode
 }
 
@@ -53,6 +55,7 @@ export function FormShell(props: Props) {
         aria-labelledby='af-step-title'
         onSubmit={event => {
           event.preventDefault()
+          if (props.waiting) return
           if (last) props.onSubmit()
           else props.onNext()
         }}
@@ -125,7 +128,7 @@ export function FormShell(props: Props) {
           <button
             type='submit'
             className='af-button af-button--primary'
-            disabled={sending}
+            disabled={sending || props.waiting}
             aria-busy={sending || undefined}
           >
             {sending ? (

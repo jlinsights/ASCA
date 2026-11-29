@@ -14,8 +14,14 @@ import { POST as upload } from '../upload/route'
 jest.mock('@/lib/archive/writer', () => ({ archiveWriter: jest.fn() }))
 jest.mock('@/lib/security/origin-check', () => ({ checkOrigin: jest.fn() }))
 let limited: Response | null = null
+const limitKeys: string[] = []
 jest.mock('@/lib/security/rate-limit', () => ({
-  rateLimit: () => ({ check: async () => limited }),
+  rateLimit: (config: { keyGenerator?: (r: unknown) => string }) => ({
+    check: async (request: unknown) => {
+      limitKeys.push(config.keyGenerator ? config.keyGenerator(request) : 'default')
+      return limited
+    },
+  }),
 }))
 jest.mock('@/lib/utils/logger', () => ({ log: { error: jest.fn(), info: jest.fn() } }))
 
@@ -83,6 +89,7 @@ function post(handler: (r: NextRequest) => Promise<Response>, url: string, body:
       headers: {
         'content-type': 'application/json',
         'content-length': String(Buffer.byteLength(text)),
+        'x-forwarded-for': '203.0.113.9',
       },
     })
   )
@@ -91,6 +98,7 @@ function post(handler: (r: NextRequest) => Promise<Response>, url: string, body:
 beforeEach(() => {
   jest.clearAllMocks()
   limited = null
+  limitKeys.length = 0
   stored = [PORTFOLIO_PATH]
   inserted = []
   deleted = []
@@ -128,6 +136,7 @@ describe('POST /api/applications/recommended', () => {
       route: 'regular',
       track: 'traditional',
       genres: ['한문서예'],
+      attachment_path: PORTFOLIO_PATH,
     })
     expect(inserted[0]!.awards_text).toContain('[일반선임 필수 실적]\n3년 연속 출품')
     // 전화·주소는 신청함에 넣지 않는다(메일에만)
@@ -138,6 +147,9 @@ describe('POST /api/applications/recommended', () => {
     expect(mails[0]!.replyTo).toEqual({ email: 'applicant@example.com', name: '가나다' })
     expect(mails[0]!.htmlContent).toContain(`https://storage.example/${PORTFOLIO_PATH}`)
     expect(mails[0]!.htmlContent).toContain('일본어')
+    // 링크가 만료돼도 사무국이 새 링크를 만들 수 있게 저장소 경로를 싣는다
+    expect(mails[0]!.htmlContent).toContain(`application-files/${PORTFOLIO_PATH}`)
+    expect(limitKeys).toEqual(['application:recommended:203.0.113.9'])
   })
 
   it('메일이 실패하면 넣은 행을 지우고 502 를 돌려준다', async () => {
@@ -260,5 +272,7 @@ describe('POST /api/applications/upload', () => {
     })
     expect(big.status).toBe(413)
     expect((await post(upload, '/api/applications/upload', { size: 'x' })).status).toBe(400)
+    // 다른 API 의 기본 키와 섞이지 않는 업로드 전용 키
+    expect(new Set(limitKeys)).toEqual(new Set(['application:upload:203.0.113.9']))
   })
 })
