@@ -139,8 +139,8 @@ export function ContestGuidelines() {
         />
         <NumberedRules items={HOW_TO_ENTER} />
         <p className='asca-apply__note'>
-          <Link href='/application'>출품원서 작성하기 →</Link> 출품신청서(별지 제1호)와 표기지(별지
-          제2호) 양식은 공모요강 5~8쪽과 출품원서 페이지에서 내려받을 수 있습니다.
+          <Link href='/application'>출품원서 작성하기 →</Link> 출품신청서·출품작 목록(별지 제1호)과
+          표기지(별지 제2호) 양식은 공모요강 5~7쪽과 출품원서 페이지에서 내려받을 수 있습니다.
         </p>
       </section>
 

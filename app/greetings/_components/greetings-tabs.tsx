@@ -19,7 +19,7 @@ const koreanGreeting = `존경하는 사단법인 동양서예협회 회원 여�
 
 아울러 개인전과 소규모 단체의 부스전을 대전 안에 품어, 작가 개인의 세계와 단체의 연구 성과를 품격 있는 공간에서 선보일 수 있게 하였습니다. 출품 접수부터 심사, 전시와 시상에 이르는 모든 과정은 새로 정비한 운영 및 심사 규정에 따라 투명하고 공정하게 진행하겠습니다.
 
-출품 접수는 2027년 1월 31일에 마감합니다. 자세한 내용은 협회 홈페이지의 공모요강과 출품원서에서 확인하실 수 있습니다. 회원 여러분은 물론, 서예·문인화·전각을 수련하는 모든 분의 많은 관심과 참여를 부탁드립니다.
+출품 접수는 2027년 1월 31일에 마감합니다. 자세한 내용은 협회 홈페이지의 공모요강과 출품원서에서 확인하실 수 있습니다. 회원 여러분은 물론, 다섯 부문에서 수련하는 모든 분의 많은 관심과 참여를 부탁드립니다.
 
 이와 함께 협회 홈페이지를 대대적으로 새롭게 단장하였습니다. 무엇보다 한국어뿐 아니라 영어, 일본어, 중국어로 언제든 전환해 보실 수 있도록 다국어 환경을 갖추었습니다. 우리 협회가 오랜 세월 이어 온 한·중·일 서예 교류의 역사를 온라인에서도 이어 가며, 국경을 넘어 더 많은 작가와 애호가가 협회의 활동을 함께 나눌 수 있도록 하겠습니다.
 
@@ -49,7 +49,7 @@ Second, we have opened the invited artists' exhibition to artists from outside t
 
 We have also made room within the exhibition for solo shows and booth exhibitions by small groups, so that individual artistic worlds and the research of each group can be shown in a dignified space. Every step, from entry and judging to exhibition and awards, will be conducted transparently and fairly under our newly revised operating and judging regulations.
 
-Entries close on January 31, 2027. Full details are available in the competition guidelines and entry form on our website. We warmly invite not only our members but everyone who practices calligraphy, literati painting or seal carving to take part.
+Entries close on January 31, 2027. Full details are available in the competition guidelines and entry form on our website. We warmly invite not only our members but everyone who practices in any of the five divisions to take part.
 
 We have also carried out a major renovation of the association's website. Above all, it now offers a multilingual environment: visitors can switch at any time between Korean, English, Japanese and Chinese. Through it we will carry the long history of calligraphic exchange among Korea, China and Japan into the online world, so that more artists and admirers across borders can share in the association's activities.
 
@@ -79,7 +79,7 @@ const japaneseGreeting = `敬愛する社団法人東洋書芸協会会員の皆
 
 あわせて、個展と小規模団体のブース展を大展の中に迎え入れ、作家一人ひとりの世界と団体の研究成果を、品格ある空間で披露できるようにしました。出品の受付から審査、展示、授賞に至るすべての過程は、新たに整備した運営および審査規定に従い、透明かつ公正に進めてまいります。
 
-出品の受付は2027年1月31日に締め切ります。詳しくは、協会ホームページの公募要綱と出品申込書でご確認いただけます。会員の皆様はもとより、書芸・文人画・篆刻を修める皆様の多大なるご関心とご参加をお願い申し上げます。
+出品の受付は2027年1月31日に締め切ります。詳しくは、協会ホームページの公募要綱と出品申込書でご確認いただけます。会員の皆様はもとより、五部門のいずれかを修める皆様の多大なるご関心とご参加をお願い申し上げます。
 
 これとともに、協会のホームページを全面的に刷新いたしました。何よりも、韓国語だけでなく英語・日本語・中国語へいつでも切り替えてご覧いただける多言語環境を整えました。当協会が長年にわたり続けてきた日韓中の書芸交流の歴史をオンラインでも受け継ぎ、国境を越えてより多くの作家と愛好家の皆様が協会の活動を分かち合えるようにしてまいります。
 
@@ -109,7 +109,7 @@ const chineseGreeting = `敬愛的社團法人東洋書藝協會會員們，以�
 
 此外，我們將個展與小型團體的攤位展納入大展之中，讓每位作家的藝術世界與各團體的研究成果，都能在高雅的空間中展現。從受理參展、審查，到展覽與頒獎的所有過程，都將依照新修訂的營運及審查規定，以透明、公正的方式進行。
 
-參展受理將於2027年1月31日截止。詳細內容請參閱本會網站的公募簡章與參展申請書。誠摯邀請各位會員，以及所有研習書藝、文人畫與篆刻的朋友踴躍關注與參與。
+參展受理將於2027年1月31日截止。詳細內容請參閱本會網站的公募簡章與參展申請書。誠摯邀請各位會員，以及所有研習五大部門的朋友踴躍關注與參與。
 
 與此同時，本會網站也已全面改版。最重要的是，我們建置了多語言環境，除韓文外，亦可隨時切換為英文、日文與中文瀏覽。本會將把多年來延續的韓中日書藝交流歷史延伸至線上，讓更多跨越國界的書藝家與愛好者共同分享本會的活動。
 

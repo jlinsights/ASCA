@@ -15,7 +15,7 @@ export function IntroductionsHero() {
       lede={t('introLede')}
     >
       <p>{t('introMotto')}</p>
-      <p>Where Tradition Flows Contemporary</p>
+      <p>Where Tradition Flows into the Contemporary</p>
     </AboutHero>
   )
 }

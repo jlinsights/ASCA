@@ -25,8 +25,8 @@ export const brandTranslations: TranslationData = {
     brandEssenceTitle: '브랜드 정신',
     brandEssenceLede:
       '협회의 이름과 슬로건, 네 개의 사자성어가 브랜드를 지탱합니다. 장식이 아니라 뜻을 전하는 말이므로, 처음 등장할 때 짧은 풀이를 붙입니다.',
-    brandCompound1: '옛법을 본받아 새로움을 연다',
-    brandCompound2: '글씨와 사람이 함께 무르익는다',
+    brandCompound1: '옛 법을 익혀 새로움을 연다',
+    brandCompound2: '글씨와 사람이 함께 깊어진다',
     brandCompound3: '동아시아의 서예',
     brandCompound4: '구름이 가고 물이 흐르듯 자연스러운 필세',
 
@@ -99,7 +99,8 @@ export const brandTranslations: TranslationData = {
       '전시 도록처럼 정확하고 절제된 학술 기관의 말투로 씁니다. 광고 문구처럼 쓰지 않습니다.',
     brandVoiceDo: '이렇게',
     brandVoiceDont: '이렇게 쓰지 않음',
-    brandVoiceDo1: '협회는 3인칭(본회, the Society)으로 씁니다.',
+    brandVoiceDo1:
+      '협회는 3인칭(협회, the Society)으로 씁니다. 이사장 인사말씀처럼 서명이 있는 글은 1인칭을 쓸 수 있습니다.',
     brandVoiceDo2: '도시와 연도는 두 언어로 병기합니다 — 臺北 · Taipei, 1997–2026.',
     brandVoiceDo3: '영문 눈썹 제목은 대문자와 넓은 자간으로 씁니다.',
     brandVoiceDont1: '이모지와 그림 문자를 쓰지 않습니다.',
@@ -136,9 +137,9 @@ export const brandTranslations: TranslationData = {
     brandBadgeNotice: '공지',
     brandInputLabel: '이메일',
     brandCardPaperTitle: '정기 공모전',
-    brandCardPaperBody: '서예·문인화·현대 서예 부문의 작품을 공모합니다.',
+    brandCardPaperBody: '한글·한문·현대서예·전각·문인화의 다섯 부문에서 작품을 공모합니다.',
     brandCardInkTitle: '국제 교류전',
-    brandCardInkBody: '서울·타이베이·도쿄·베이징을 잇는 교류 전시입니다.',
+    brandCardInkBody: '1997년부터 이어 온 한·중·일 서예 교류 전시입니다.',
     brandCardArtwork: '작품 카드 (견본)',
 
     brandImageryTitle: '이미지',
@@ -172,8 +173,8 @@ export const brandTranslations: TranslationData = {
     brandEssenceTitle: 'Brand essence',
     brandEssenceLede:
       'The name, the slogan and four classical compounds carry the brand. They carry meaning rather than decoration, so pair each with a short gloss on first appearance.',
-    brandCompound1: 'Learn from the ancients, create the new',
-    brandCompound2: 'Brush and person mature together',
+    brandCompound1: 'Learn the old methods to open the new',
+    brandCompound2: 'Calligraphy and the person deepen together',
     brandCompound3: 'The calligraphic arts of East Asia',
     brandCompound4: 'Brushwork as natural as drifting clouds and flowing water',
 
@@ -245,7 +246,8 @@ export const brandTranslations: TranslationData = {
       'Write as a scholarly institution — precise and measured, like an exhibition catalogue, never like advertising.',
     brandVoiceDo: 'Do',
     brandVoiceDont: 'Don’t',
-    brandVoiceDo1: 'Refer to the Society in the third person (“the Society”, 本會).',
+    brandVoiceDo1:
+      'Refer to the Society in the third person (“the Society”; 협회 in Korean). Signed letters, such as the chairman’s greeting, may use the first person.',
     brandVoiceDo2: 'Write cities and years bilingually — 臺北 · Taipei, 1997–2026.',
     brandVoiceDo3: 'Set English eyebrows in capitals with wide tracking.',
     brandVoiceDont1: 'No emoji or pictographs.',
@@ -283,9 +285,9 @@ export const brandTranslations: TranslationData = {
     brandInputLabel: 'Email',
     brandCardPaperTitle: 'Annual open call',
     brandCardPaperBody:
-      'Calling for works in calligraphy, literati painting and contemporary practice.',
+      'Calling for works in five divisions: Hangeul, Hanmun, contemporary calligraphy, seal carving and literati painting.',
     brandCardInkTitle: 'International exchange',
-    brandCardInkBody: 'An exchange exhibition linking Seoul, Taipei, Tokyo and Beijing.',
+    brandCardInkBody: 'Korea–China–Japan calligraphy exchange exhibitions since 1997.',
     brandCardArtwork: 'Artwork card (sample)',
 
     brandImageryTitle: 'Imagery',
@@ -318,8 +320,8 @@ export const brandTranslations: TranslationData = {
     brandEssenceTitle: 'ブランドの精神',
     brandEssenceLede:
       '協会名とスローガン、四つの四字熟語がブランドを支えます。装飾ではなく意味を担う言葉なので、初出時には短い注釈を添えます。',
-    brandCompound1: '古法に学び、新しきを創る',
-    brandCompound2: '書と人がともに円熟する',
+    brandCompound1: '古法に学び、新しきを拓く',
+    brandCompound2: '書と人がともに深まる',
     brandCompound3: '東アジアの書芸',
     brandCompound4: '行く雲、流れる水のように自然な筆勢',
 
@@ -391,7 +393,8 @@ export const brandTranslations: TranslationData = {
       '展覧会図録のように正確で抑制された、学術機関の語り口で書きます。広告のようには書きません。',
     brandVoiceDo: '推奨',
     brandVoiceDont: '避けること',
-    brandVoiceDo1: '協会は三人称（本會、the Society）で書きます。',
+    brandVoiceDo1:
+      '協会は三人称（協会、the Society）で書きます。理事長挨拶のように署名のある文章は一人称を使えます。',
     brandVoiceDo2: '都市と年は二言語で併記します — 臺北 · Taipei、1997–2026。',
     brandVoiceDo3: '英文のアイブロウは大文字と広い字間で組みます。',
     brandVoiceDont1: '絵文字やピクトグラムは使いません。',
@@ -428,9 +431,9 @@ export const brandTranslations: TranslationData = {
     brandBadgeNotice: 'お知らせ',
     brandInputLabel: 'メール',
     brandCardPaperTitle: '定期公募展',
-    brandCardPaperBody: '書・文人画・現代書の各部門で作品を公募します。',
+    brandCardPaperBody: 'ハングル・漢文・現代書芸・篆刻・文人画の五部門で作品を公募します。',
     brandCardInkTitle: '国際交流展',
-    brandCardInkBody: 'ソウル・台北・東京・北京を結ぶ交流展です。',
+    brandCardInkBody: '1997年から続く韓・中・日の書芸交流展です。',
     brandCardArtwork: '作品カード（見本）',
 
     brandImageryTitle: '写真',
@@ -464,8 +467,8 @@ export const brandTranslations: TranslationData = {
     brandEssenceTitle: '品牌精神',
     brandEssenceLede:
       '本會名稱、標語與四組四字成語承載品牌精神。它們傳達意義而非裝飾，初次出現時須附簡短釋義。',
-    brandCompound1: '師法古人，開創新境',
-    brandCompound2: '人與書藝一同臻於成熟',
+    brandCompound1: '師法古人，以開新境',
+    brandCompound2: '人與書藝一同深化',
     brandCompound3: '東亞的書法藝術',
     brandCompound4: '如行雲流水般自然的筆勢',
 
@@ -535,7 +538,7 @@ export const brandTranslations: TranslationData = {
     brandVoiceLede: '以學術機構的口吻書寫——如展覽圖錄般精確而節制，不寫成廣告文案。',
     brandVoiceDo: '宜',
     brandVoiceDont: '忌',
-    brandVoiceDo1: '以第三人稱指稱本會（本會、the Society）。',
+    brandVoiceDo1: '以第三人稱指稱本會（本會、the Society）；理事長致辭等署名文章可用第一人稱。',
     brandVoiceDo2: '城市與年份以雙語並列——臺北 · Taipei，1997–2026。',
     brandVoiceDo3: '英文眉標以大寫字母與寬字距排版。',
     brandVoiceDont1: '不使用表情符號或圖形文字。',
@@ -570,9 +573,9 @@ export const brandTranslations: TranslationData = {
     brandBadgeNotice: '公告',
     brandInputLabel: '電子郵件',
     brandCardPaperTitle: '年度公開徵件',
-    brandCardPaperBody: '徵集書法、文人畫與當代書藝作品。',
+    brandCardPaperBody: '徵集韓文書藝、漢文書藝、當代書藝、篆刻與文人畫五大部門作品。',
     brandCardInkTitle: '國際交流展',
-    brandCardInkBody: '串連首爾、臺北、東京與北京的交流展覽。',
+    brandCardInkBody: '自1997年延續至今的韓、中、日書藝交流展。',
     brandCardArtwork: '作品卡片（範例）',
 
     brandImageryTitle: '影像',

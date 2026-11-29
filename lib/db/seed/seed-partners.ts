@@ -10,7 +10,7 @@ const partnerData = [
     nameJp: '文化体育観光部',
     category: 'government' as const,
     description:
-      '대한민국의 문화, 체육, 관광 분야를 총괄하는 중앙행정기관으로, 서예를 포함한 전통문화 예술의 진흥과 지원을 담당합니다. 동양서예협회는 문화체육관광부 산하 사단법인으로 등록되어 있습니다.',
+      '대한민국의 문화, 체육, 관광 분야를 총괄하는 중앙행정기관으로, 서예를 포함한 전통문화 예술의 진흥과 지원을 담당합니다. 동양서예협회는 2012년 문화체육관광부의 설립 허가를 받은 사단법인입니다.',
     descriptionEn: 'Central government agency overseeing culture, sports, and tourism in Korea.',
     website: 'https://www.mcst.go.kr',
     address: '세종특별자치시 어진동 388',

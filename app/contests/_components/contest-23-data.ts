@@ -54,7 +54,7 @@ export const SCHEDULE: readonly ScheduleRow[] = [
     label: '개막·시상식',
     value: `${koDate(CONTEST_23.ceremony)} ${CONTEST_23.ceremonyTime} · 수상자 본인 참석 원칙`,
   },
-  { label: '장소', value: `${CONTEST_23.venue} 제1·제2전시실` },
+  { label: '장소', value: `${CONTEST_23.venue} 제1·2전시실` },
   { label: '작품 반출', value: `${koDate(CONTEST_23.exhibitionEnd)} 철수 시간, 전시장 현장` },
 ]
 
@@ -65,8 +65,8 @@ export interface RuleItem {
 
 export const ELIGIBILITY: readonly RuleItem[] = [
   {
-    title: '누구나',
-    body: '서예·문인화·전각을 수련하는 대한민국 국민, 재외동포, 국내 거주 외국인. 연령·학력·경력 제한은 없습니다.',
+    title: '일반 출품',
+    body: '다섯 부문 가운데 하나를 수련하는 대한민국 국민, 재외동포, 국내 거주 외국인. 연령·학력·경력 제한은 없습니다.',
   },
   {
     title: '청년작가',

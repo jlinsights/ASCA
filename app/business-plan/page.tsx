@@ -45,7 +45,7 @@ export default function BusinessPlanPage() {
         <AboutHero
           tc={PAGE_HERO_MARKS.businessPlan.tc}
           title='사업계획'
-          lede={`${PLAN_YEAR}년, 느리지만 깊은 예술로 서예와 전시 문화의 품격을 이끌겠습니다.`}
+          lede={`${PLAN_YEAR}년, 느리지만 깊은 예술로 서예와 전시의 품격을 지켜 가겠습니다.`}
           facts={[
             { label: '계획 연도', value: String(PLAN_YEAR) },
             { label: '중심 사업', value: '제23회 대전' },
