@@ -21,10 +21,48 @@ describe('privacy policy — processing entrustment', () => {
   // 온라인 신청서 요약 메일이 Brevo(프랑스)로 나가므로 수탁자·국외 이전을 공개한다(제26조·제28조의8)
   it('names Brevo as a processor with the overseas transfer and the application retention period', () => {
     render(<PrivacyPolicyPage />)
-    expect(screen.getByText(/수탁자: Brevo SAS\(프랑스/)).toBeInTheDocument()
+    expect(screen.getByText(/수탁자\(메일 발송\): Brevo SAS\(프랑스/)).toBeInTheDocument()
     expect(screen.getByText(/이전되는 국가: 프랑스/)).toBeInTheDocument()
+    expect(screen.getByText(/추천·초대작가 신청 및 위원 위촉 지원:/)).toBeInTheDocument()
+    // 출품원서는 홈페이지에 저장하지 않고 메일로만 접수하므로 자동 삭제 대상이 아니다
     expect(
-      screen.getByText(/추천·초대작가 신청, 위원 위촉 지원 및 공모전 출품원서:/)
+      screen.getByText(/공모전 출품원서\(우편·방문·온라인 공통\):/).parentElement
+    ).toHaveTextContent('온라인 원서는 홈페이지에 저장하지 않고 사무국 메일함에만 보관')
+    expect(
+      screen.getByText(/공모전 출품원서\(우편·방문·온라인 공통\):/).parentElement
+    ).toHaveTextContent('해당 공모전 종료일로부터 3년')
+    expect(screen.getByText(/출품 작품 정보 포함/)).toBeInTheDocument()
+  })
+
+  // 발송 업체를 바꿔도 고칠 곳이 수탁자·이전받는 자 두 줄뿐이도록, 업체명은 그 두 줄에만 둔다
+  it('names the mail processor only where the law requires it', () => {
+    const { container } = render(<PrivacyPolicyPage />)
+    const article9 = [...container.querySelectorAll('h2')].find(h =>
+      h.textContent?.startsWith('제9조')
+    )!.parentElement!
+    const lines = [...article9.querySelectorAll('p, li')]
+      .map(el => el.textContent ?? '')
+      .filter(text => /brevo/i.test(text))
+    expect(lines).toHaveLength(2)
+    expect(lines[0]).toMatch(/^수탁자\(메일 발송\): /)
+    expect(lines[1]).toMatch(/^이전받는 자: /)
+  })
+
+  // 출품원서는 종이(우편·방문) 접수가 주 경로다 — 목적·항목·파기가 종이 원서에도 걸리고, 메일 위탁은 온라인만이다
+  it('covers paper entry forms and limits the mail processor to online forms', () => {
+    render(<PrivacyPolicyPage />)
+    expect(screen.getByText(/5\. 공모전 출품과 작가·위원 신청의 접수/)).toBeInTheDocument()
+    expect(
+      screen.getByText(/③ 공모전 출품원서는 우편·방문으로 내는 종이 원서와/)
+    ).toBeInTheDocument()
+    expect(screen.getByText(/우편·방문으로 낸 종이 원서는\s*위탁하지 않음/)).toBeInTheDocument()
+    expect(screen.getByText(/분쇄하거나 소각/)).toBeInTheDocument()
+    // 가입 확인·비밀번호 재설정 메일도 같은 수탁자(Supabase Auth SMTP)로 나간다
+    expect(
+      screen.getByText(/\(2\) 회원 가입 확인·비밀번호 재설정 등 인증 메일 발송/)
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText(/이용 목적: 신청 내용의 사무국 이메일 발송 및 회원 인증 메일 발송/)
     ).toBeInTheDocument()
   })
 })
