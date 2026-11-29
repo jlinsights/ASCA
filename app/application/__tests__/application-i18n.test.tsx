@@ -17,7 +17,6 @@ jest.mock('@/contexts/language-context', () => {
   }
 })
 jest.mock('@/components/layout/layout-footer', () => ({ LayoutFooter: () => null }))
-jest.mock('@/components/apply/tally-embed', () => ({ TallyEmbed: () => null }))
 jest.mock('@/components/contests/contest-flipbook', () => ({
   CONTEST_FLIPBOOK_URL: 'https://online.fliphtml5.com/orientalcalligraphy/ulsw/',
   ContestFlipbook: () => null,
@@ -53,7 +52,9 @@ const visibleText = (): string => {
 describe('/application 번역 표', () => {
   it('ko 표의 출품 데이터는 application-data.ts 와 같다', () => {
     const koData = Object.fromEntries(
-      Object.entries(tables.ko).filter(([key]) => !key.startsWith('ap.ui.'))
+      Object.entries(tables.ko).filter(
+        ([key]) => !key.startsWith('ap.ui.') && !key.startsWith('ap.form.')
+      )
     )
     expect(koData).toEqual(applicationDataStrings())
   })

@@ -9,9 +9,6 @@ const R2_FORMS = 'https://pub-918cc20d48bd44a29913d2bf8f72a874.r2.dev/%EC%84%9C%
 const ENTRY_FORM_FILE =
   '%E1%84%8E%E1%85%AE%E1%86%AF%E1%84%91%E1%85%AE%E1%86%B7%E1%84%8B%E1%85%AF%E1%86%AB%E1%84%89%E1%85%A5%20%E1%84%8B%E1%85%A3%E1%86%BC%E1%84%89%E1%85%B5%E1%86%A8'
 
-/** 옛 사이트(orientalcalligraphy.org/application)가 실제로 받는 출품원서 Tally 양식 */
-export const ENTRY_TALLY_FORM_ID = '68qAXP'
-
 export const ENTRY_DOWNLOADS: readonly DownloadItem[] = [
   {
     type: 'MS WORD',

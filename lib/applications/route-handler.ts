@@ -21,7 +21,12 @@ interface Options<T> {
   honeypot: string
   /** 첨부 파일이 없을 때 오류를 돌려줄 칸 */
   fileField: string
-  submit: (db: ReturnType<typeof archiveWriter>, mail: MailConfig, app: T) => Promise<SubmitResult>
+  /** db 는 부를 때 만든다 — 메일만 보내는 접수(출품원서)가 DB 키 없이도 돌게 */
+  submit: (
+    db: () => ReturnType<typeof archiveWriter>,
+    mail: MailConfig,
+    app: T
+  ) => Promise<SubmitResult>
 }
 
 /**
@@ -61,7 +66,7 @@ export function applicationRoute<T>(options: Options<T>) {
     }
 
     try {
-      const result = await options.submit(archiveWriter(), mail, parsed.data)
+      const result = await options.submit(archiveWriter, mail, parsed.data)
       if (result.ok) return json({ data: { applicationId: result.applicationId } }, 201)
       if (result.code === 'FILE_MISSING')
         return json(
@@ -74,13 +79,23 @@ export function applicationRoute<T>(options: Options<T>) {
         cause: result.cause,
         reupload: result.reupload,
       })
+      // 메일이 갔을 수 있다 — 출품인이 사무국에 확인할 때 댈 접수 번호를 함께 준다(거절·실패에는 주지 않는다)
+      const receipt =
+        result.code === 'MAIL_UNCERTAIN' && result.applicationId
+          ? { applicationId: result.applicationId }
+          : {}
       // 첨부를 올린 자리로 되돌리지 못했다 — 그대로 다시 보내면 '첨부 없음'이 되니 바로 다시 올리게 한다
       if (result.reupload)
         return json(
-          { error: 'Attachment lost', code: result.code, fields: { [options.fileField]: 'file' } },
+          {
+            error: 'Attachment lost',
+            code: result.code,
+            ...receipt,
+            fields: { [options.fileField]: 'file' },
+          },
           422
         )
-      return json({ error: 'Applications unavailable', code: result.code }, 502)
+      return json({ error: 'Applications unavailable', code: result.code, ...receipt }, 502)
     } catch (error) {
       log.error(`${options.name} application submit crashed`, error)
       return json({ error: 'Applications unavailable', code: 'UNAVAILABLE' }, 503)

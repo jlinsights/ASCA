@@ -20,7 +20,7 @@ export const FILE_LINK_DAYS = 30
 const ALNUM = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789'
 
 /** 접수 번호 — 앞글자 + 무작위 20글자(영문·숫자). artist_applications 의 형식 검사와 맞다 */
-export function receiptId(prefix: 'web' | 'cm'): string {
+export function receiptId(prefix: 'web' | 'cm' | 'ep'): string {
   const bytes = randomBytes(20)
   return `${prefix}${Array.from(bytes, byte => ALNUM[byte % ALNUM.length]).join('')}`
 }

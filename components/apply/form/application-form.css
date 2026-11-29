@@ -51,7 +51,6 @@
   display: grid;
   grid-template-columns: repeat(var(--af-step-count, 4), minmax(0, 1fr));
   gap: 0 4px;
-  counter-reset: none;
 }
 .af-steps__item {
   min-width: 0;
@@ -164,6 +163,12 @@ button.af-steps__button:hover .af-steps__label {
 }
 
 /* ---------- 칸 ---------- */
+/* 오류 칸으로 초점을 옮길 때 사이트 상단 고정 메뉴(약 65px) 밑으로 숨지 않게 */
+.af-field,
+.af-works {
+  scroll-margin-top: 96px;
+}
+
 .af-field {
   display: grid;
   gap: 8px;
@@ -739,6 +744,140 @@ button.af-steps__button:hover .af-steps__label {
     transform: rotate(360deg);
   }
 }
+/* 출품 작품 목록 — 양식의 작품 목록 표를 작품마다 한 장으로. 번호가 왼쪽 여백에 서 목록의 박자를 만든다 */
+.af-works {
+  display: grid;
+  gap: 16px;
+}
+.af-works:focus {
+  outline: none;
+}
+.af-works__list {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.af-work {
+  display: grid;
+  gap: 18px;
+  padding: 24px 0 28px;
+  border-top: 1px solid var(--ap-rule);
+}
+.af-work:first-child {
+  border-top: 2px solid var(--ap-rule-strong);
+}
+.af-work__head {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+}
+.af-work__no {
+  font-family: var(--ap-font-display);
+  font-size: 2rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--ap-accent);
+}
+.af-work__title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ap-fg);
+}
+.af-work__remove {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  color: var(--ap-muted);
+}
+.af-work__remove svg {
+  width: 16px;
+  height: 16px;
+}
+.af-work__remove:hover {
+  color: var(--ap-seal);
+}
+.af-works__add {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 56px;
+  padding: 0 18px;
+  border: 1px dashed color-mix(in srgb, var(--ap-fg) 40%, transparent);
+  border-radius: var(--af-radius);
+  background: transparent;
+  color: var(--ap-fg);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 160ms var(--ap-ease),
+    border-color 160ms var(--ap-ease);
+}
+.af-works__add svg {
+  width: 18px;
+  height: 18px;
+}
+.af-works__add:hover {
+  border-style: solid;
+  border-color: var(--ap-rule-strong);
+  background: var(--af-tile-on);
+}
+.af-works__add:active {
+  transform: translateY(1px);
+}
+.af-works__count {
+  margin-left: auto;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--ap-muted);
+}
+
+/* 출품료 어림값 — 옆 칸에서 작품 수를 따라 바뀐다 */
+.af-fee {
+  display: grid;
+  gap: 6px;
+  margin-top: 6px;
+  padding: 16px 18px;
+  border-left: 3px solid var(--ap-accent);
+  background: var(--af-tile-on);
+}
+.af-aside .af-fee__label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--ap-muted);
+}
+.af-aside .af-fee__value {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--ap-fg);
+  font-variant-numeric: tabular-nums;
+}
+.af-aside .af-fee__account {
+  display: grid;
+  margin-top: 6px;
+  font-size: 0.8125rem;
+}
+.af-fee__account span:first-child {
+  font-weight: 700;
+  color: var(--ap-fg);
+}
+
+.af-agree__list {
+  margin: 8px 0 0;
+  padding-left: 1.25em;
+  list-style: decimal;
+  display: grid;
+  gap: 4px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .af-progress span {
     transition: none;

@@ -13,7 +13,8 @@ export type SubmitStatus =
   | { state: 'idle' }
   | { state: 'sending' }
   | { state: 'sent'; applicationId: string | null }
-  | { state: 'failed'; code: string }
+  /** applicationId: 메일 결과가 불확실할 때 서버가 준 접수 번호(사무국 확인용) */
+  | { state: 'failed'; code: string; applicationId?: string }
 
 interface Options<V extends Record<string, unknown>> {
   endpoint: string
@@ -38,6 +39,17 @@ export function useApplicationForm<V extends Record<string, unknown>>(options: O
       if (!current[key as string]) return current
       const next = { ...current }
       delete next[key as string]
+      return next
+    })
+  }, [])
+
+  /** 조건에 맞는 칸 오류를 지운다 — 칸 이름이 번호로 바뀌는 반복 칸(출품 작품)에 쓴다 */
+  const clearErrors = useCallback((match: (field: string) => boolean) => {
+    setErrors(current => {
+      const keys = Object.keys(current).filter(match)
+      if (keys.length === 0) return current
+      const next = { ...current }
+      for (const key of keys) delete next[key]
       return next
     })
   }, [])
@@ -91,6 +103,7 @@ export function useApplicationForm<V extends Record<string, unknown>>(options: O
       const body = (await response.json().catch(() => null)) as {
         data?: { applicationId?: string | null }
         code?: string
+        applicationId?: string
         fields?: FieldErrors
       } | null
       if (response.status === 201) {
@@ -112,7 +125,7 @@ export function useApplicationForm<V extends Record<string, unknown>>(options: O
         // 첨부를 다시 올려야 하는 접수 실패(메일 결과 불확실 등)는 그 안내도 함께 보인다
         setStatus(
           body.code && body.code !== 'INVALID'
-            ? { state: 'failed', code: body.code }
+            ? { state: 'failed', code: body.code, applicationId: body.applicationId }
             : { state: 'idle' }
         )
         return Object.keys(body.fields)[0] ?? null
@@ -120,6 +133,7 @@ export function useApplicationForm<V extends Record<string, unknown>>(options: O
       setStatus({
         state: 'failed',
         code: response.status === 429 ? 'RATE_LIMITED' : (body?.code ?? 'UNAVAILABLE'),
+        applicationId: body?.applicationId,
       })
     } catch {
       // 요청이 서버에 닿았는지 알 수 없다 — 접수됐을 수 있으니 다시 보내기 전에 확인하게 한다
@@ -130,7 +144,7 @@ export function useApplicationForm<V extends Record<string, unknown>>(options: O
     return null
   }, [endpoint, errorsFor, steps, values])
 
-  return { values, set, errors, step, goTo, checkStep, submit, status }
+  return { values, set, errors, clearErrors, step, goTo, checkStep, submit, status }
 }
 
 export type ApplicationForm<V extends Record<string, unknown>> = ReturnType<
