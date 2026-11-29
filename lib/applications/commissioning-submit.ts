@@ -1,0 +1,48 @@
+import 'server-only'
+import type { SupabaseClient } from '@supabase/supabase-js'
+import type { Database } from '@/lib/types/database.generated'
+import type { CommissioningApplication } from './commissioning-form'
+import { commissioningSummary } from './commissioning-mail'
+import { FILE_LINK_DAYS, attachmentExists, attachmentLink, receiptId } from './files'
+import { sendMail, type MailConfig } from './mail'
+import type { SubmitResult } from './recommended-submit'
+
+/**
+ * 위원 위촉 지원 접수 — 위원 지원을 담는 표가 없어 사무국 메일 한 통이 접수다.
+ * 메일이 나가지 않으면 실패로 돌려 신청인이 다시 보내거나 사무국에 연락하게 한다.
+ */
+export async function submitCommissioning(
+  db: Db,
+  mail: MailConfig,
+  app: CommissioningApplication,
+  now = new Date(),
+  fetchImpl: typeof fetch = fetch
+): Promise<SubmitResult> {
+  if (app.attachmentPath && !(await attachmentExists(db, app.attachmentPath)))
+    return { ok: false, code: 'FILE_MISSING' }
+
+  const applicationId = receiptId('cm')
+  try {
+    const fileUrl = app.attachmentPath
+      ? await attachmentLink(db, app.attachmentPath, app.attachmentName ?? 'attachment.pdf')
+      : null
+    const content = commissioningSummary(app, {
+      applicationId,
+      receivedAt: now,
+      fileUrl,
+      fileDays: FILE_LINK_DAYS,
+    })
+    await sendMail(
+      mail,
+      content,
+      { email: app.email, name: app.name },
+      'committee-application',
+      fetchImpl
+    )
+  } catch (cause) {
+    return { ok: false, code: 'MAIL_FAILED', cause }
+  }
+  return { ok: true, applicationId }
+}
+
+type Db = SupabaseClient<Database>

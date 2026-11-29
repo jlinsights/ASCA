@@ -13,9 +13,6 @@ const R2_FORMS = 'https://pub-918cc20d48bd44a29913d2bf8f72a874.r2.dev/%EC%84%9C%
 const COMMISSION_FORM_FILE =
   '%E1%84%83%E1%85%A9%E1%86%BC%E1%84%8B%E1%85%A3%E1%86%BC%E1%84%89%E1%85%A5%E1%84%8B%E1%85%A8%E1%84%92%E1%85%A7%E1%86%B8%E1%84%92%E1%85%AC%20%E1%84%8B%E1%85%B1%E1%84%8B%E1%85%AF%E1%86%AB%20%E1%84%8B%E1%85%B1%E1%84%8E%E1%85%A9%E1%86%A8%20%E1%84%8C%E1%85%B5%E1%84%8B%E1%85%AF%E1%86%AB%E1%84%89%E1%85%A5'
 
-/** 옛 사이트와 같은 위원 위촉 지원서 Tally 양식 */
-export const COMMISSION_TALLY_FORM_ID = 'vGeXgl'
-
 export const COMMISSION_DOWNLOADS: readonly DownloadItem[] = [
   {
     type: '한컴독스 HWPX',

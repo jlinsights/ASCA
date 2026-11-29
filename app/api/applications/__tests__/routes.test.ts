@@ -1,0 +1,264 @@
+/** @jest-environment node */
+import { NextRequest } from 'next/server'
+import { archiveWriter } from '@/lib/archive/writer'
+import { checkOrigin } from '@/lib/security/origin-check'
+import {
+  PORTFOLIO_PATH,
+  commissioningInput,
+  recommendedInput,
+} from '@/lib/applications/__fixtures__/online-forms'
+import { POST as recommended } from '../recommended/route'
+import { POST as commissioning } from '../commissioning/route'
+import { POST as upload } from '../upload/route'
+
+jest.mock('@/lib/archive/writer', () => ({ archiveWriter: jest.fn() }))
+jest.mock('@/lib/security/origin-check', () => ({ checkOrigin: jest.fn() }))
+let limited: Response | null = null
+jest.mock('@/lib/security/rate-limit', () => ({
+  rateLimit: () => ({ check: async () => limited }),
+}))
+jest.mock('@/lib/utils/logger', () => ({ log: { error: jest.fn(), info: jest.fn() } }))
+
+/** 저장소 가짜 — 올린 파일 목록, 넣은 행, 지운 행, 서명 링크 */
+let stored: string[]
+let inserted: Record<string, unknown>[]
+let deleted: unknown[]
+let insertError: unknown
+function fakeDb() {
+  return {
+    from: (table: string) => {
+      expect(table).toBe('artist_applications')
+      return {
+        insert: (row: Record<string, unknown>) => {
+          inserted.push(row)
+          return {
+            select: () => ({
+              single: async () =>
+                insertError ? { data: null, error: insertError } : { data: { id: 7 }, error: null },
+            }),
+          }
+        },
+        delete: () => ({
+          eq: async (_column: string, value: unknown) => {
+            deleted.push(value)
+            return { error: null }
+          },
+        }),
+      }
+    },
+    storage: {
+      from: (bucket: string) => {
+        expect(bucket).toBe('application-files')
+        return {
+          list: async (folder: string, { search }: { search: string }) => ({
+            data: stored
+              .filter(path => path === `${folder}/${search}`)
+              .map(path => ({ name: path.split('/')[1] })),
+            error: null,
+          }),
+          createSignedUrl: async (path: string) => ({
+            data: { signedUrl: `https://storage.example/${path}?token=signed` },
+            error: null,
+          }),
+          createSignedUploadUrl: async (path: string) => ({
+            data: { path, token: 'upload-token' },
+            error: null,
+          }),
+        }
+      },
+    },
+  }
+}
+
+let brevoStatus: number
+let mails: { subject: string; htmlContent: string; replyTo: unknown; tags: string[] }[]
+const realFetch = global.fetch
+
+function post(handler: (r: NextRequest) => Promise<Response>, url: string, body: unknown) {
+  const text = JSON.stringify(body)
+  return handler(
+    new NextRequest(`https://orientalcalligraphy.org${url}`, {
+      method: 'POST',
+      body: text,
+      headers: {
+        'content-type': 'application/json',
+        'content-length': String(Buffer.byteLength(text)),
+      },
+    })
+  )
+}
+
+beforeEach(() => {
+  jest.clearAllMocks()
+  limited = null
+  stored = [PORTFOLIO_PATH]
+  inserted = []
+  deleted = []
+  insertError = null
+  brevoStatus = 201
+  mails = []
+  process.env.BREVO_API_KEY = 'test-key'
+  jest.mocked(checkOrigin).mockReturnValue({ ok: true })
+  jest.mocked(archiveWriter).mockReturnValue(fakeDb() as never)
+  global.fetch = jest.fn(async (_url: unknown, init?: RequestInit) => {
+    mails.push(JSON.parse(String(init?.body)))
+    return new Response(JSON.stringify({ messageId: '<m@brevo>' }), { status: brevoStatus })
+  }) as typeof fetch
+})
+
+afterAll(() => {
+  global.fetch = realFetch
+  delete process.env.BREVO_API_KEY
+})
+
+describe('POST /api/applications/recommended', () => {
+  it('신청함에 넣고 요약 메일을 보낸 뒤 접수 번호를 돌려준다', async () => {
+    const response = await post(recommended, '/api/applications/recommended', recommendedInput)
+    expect(response.status).toBe(201)
+    const { data } = await response.json()
+    expect(data.applicationId).toMatch(/^web[A-Za-z0-9]{20}$/)
+
+    expect(inserted).toHaveLength(1)
+    expect(inserted[0]).toMatchObject({
+      tally_response_id: data.applicationId,
+      tally_form_id: 'asca-web',
+      applicant_name: '가나다',
+      applicant_email: 'applicant@example.com',
+      requested_grade: 'recommended',
+      route: 'regular',
+      track: 'traditional',
+      genres: ['한문서예'],
+    })
+    expect(inserted[0]!.awards_text).toContain('[일반선임 필수 실적]\n3년 연속 출품')
+    // 전화·주소는 신청함에 넣지 않는다(메일에만)
+    expect(JSON.stringify(inserted[0])).not.toContain('+81 90-0000-0000')
+
+    expect(mails).toHaveLength(1)
+    expect(mails[0]!.subject).toContain(data.applicationId)
+    expect(mails[0]!.replyTo).toEqual({ email: 'applicant@example.com', name: '가나다' })
+    expect(mails[0]!.htmlContent).toContain(`https://storage.example/${PORTFOLIO_PATH}`)
+    expect(mails[0]!.htmlContent).toContain('일본어')
+  })
+
+  it('메일이 실패하면 넣은 행을 지우고 502 를 돌려준다', async () => {
+    brevoStatus = 401
+    const response = await post(recommended, '/api/applications/recommended', recommendedInput)
+    expect(response.status).toBe(502)
+    expect((await response.json()).code).toBe('MAIL_FAILED')
+    expect(deleted).toEqual([7])
+  })
+
+  it('올리지 않은 포트폴리오는 그 칸 오류다', async () => {
+    stored = []
+    const response = await post(recommended, '/api/applications/recommended', recommendedInput)
+    expect(response.status).toBe(422)
+    expect((await response.json()).fields).toEqual({ portfolioPath: 'file' })
+    expect(inserted).toHaveLength(0)
+    expect(mails).toHaveLength(0)
+  })
+
+  it('칸 오류는 422 와 칸별 코드다', async () => {
+    const response = await post(recommended, '/api/applications/recommended', {
+      ...recommendedInput,
+      email: 'x',
+    })
+    expect(response.status).toBe(422)
+    expect((await response.json()).fields).toEqual({ email: 'email' })
+  })
+
+  it('숨김 칸이 채워지면 성공처럼 답하고 아무것도 하지 않는다', async () => {
+    const response = await post(recommended, '/api/applications/recommended', {
+      ...recommendedInput,
+      website: 'https://spam.example',
+    })
+    expect(response.status).toBe(201)
+    expect((await response.json()).data.applicationId).toBeNull()
+    expect(inserted).toHaveLength(0)
+    expect(mails).toHaveLength(0)
+  })
+
+  it('메일 키가 없으면 503, Origin 이 다르면 403, 횟수 제한이면 그 응답이다', async () => {
+    delete process.env.BREVO_API_KEY
+    expect(
+      (await post(recommended, '/api/applications/recommended', recommendedInput)).status
+    ).toBe(503)
+    process.env.BREVO_API_KEY = 'test-key'
+
+    jest.mocked(checkOrigin).mockReturnValueOnce({ ok: false } as never)
+    expect(
+      (await post(recommended, '/api/applications/recommended', recommendedInput)).status
+    ).toBe(403)
+
+    limited = new Response(null, { status: 429 })
+    expect(
+      (await post(recommended, '/api/applications/recommended', recommendedInput)).status
+    ).toBe(429)
+    expect(inserted).toHaveLength(0)
+  })
+})
+
+describe('POST /api/applications/commissioning', () => {
+  it('첨부 없이 요약 메일 한 통으로 접수한다(저장하지 않는다)', async () => {
+    const response = await post(
+      commissioning,
+      '/api/applications/commissioning',
+      commissioningInput
+    )
+    expect(response.status).toBe(201)
+    const { data } = await response.json()
+    expect(data.applicationId).toMatch(/^cm[A-Za-z0-9]{20}$/)
+    expect(inserted).toHaveLength(0)
+    expect(mails).toHaveLength(1)
+    expect(mails[0]!.tags).toEqual(['committee-application'])
+    expect(mails[0]!.htmlContent).toContain('심사위원')
+  })
+
+  it('첨부가 있으면 링크를 싣고, 올리지 않은 첨부는 그 칸 오류다', async () => {
+    const withFile = {
+      ...commissioningInput,
+      attachmentPath: PORTFOLIO_PATH,
+      attachmentName: 'career.pdf',
+    }
+    expect((await post(commissioning, '/api/applications/commissioning', withFile)).status).toBe(
+      201
+    )
+    expect(mails[0]!.htmlContent).toContain(`https://storage.example/${PORTFOLIO_PATH}`)
+
+    stored = []
+    const missing = await post(commissioning, '/api/applications/commissioning', withFile)
+    expect(missing.status).toBe(422)
+    expect((await missing.json()).fields).toEqual({ attachmentPath: 'file' })
+  })
+
+  it('메일이 실패하면 502 다', async () => {
+    brevoStatus = 500
+    const response = await post(
+      commissioning,
+      '/api/applications/commissioning',
+      commissioningInput
+    )
+    expect(response.status).toBe(502)
+  })
+})
+
+describe('POST /api/applications/upload', () => {
+  it('PDF 만, 10MB 까지 무작위 경로로 업로드 주소를 준다', async () => {
+    const ok = await post(upload, '/api/applications/upload', {
+      size: 1024,
+      type: 'application/pdf',
+    })
+    expect(ok.status).toBe(201)
+    const { data } = await ok.json()
+    expect(data.path).toMatch(/^applications\/[0-9a-f-]{36}\.pdf$/)
+    expect(data.token).toBe('upload-token')
+
+    const image = await post(upload, '/api/applications/upload', { size: 10, type: 'image/png' })
+    expect(image.status).toBe(415)
+    const big = await post(upload, '/api/applications/upload', {
+      size: 10 * 1024 * 1024 + 1,
+      type: 'application/pdf',
+    })
+    expect(big.status).toBe(413)
+    expect((await post(upload, '/api/applications/upload', { size: 'x' })).status).toBe(400)
+  })
+})

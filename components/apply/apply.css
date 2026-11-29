@@ -119,6 +119,14 @@
   word-break: keep-all;
   text-wrap: balance;
 }
+/* 일본어·중국어는 띄어쓰기가 없어 keep-all 이면 줄이 안 바뀌고 좁은 화면을 넘친다 */
+.asca-apply__title:lang(ja),
+.asca-apply__title:lang(zh),
+.asca-apply__flipnote:lang(ja),
+.asca-apply__flipnote:lang(zh) {
+  word-break: normal;
+  line-break: strict;
+}
 .asca-apply__lede {
   margin: 0;
   color: var(--ap-muted);

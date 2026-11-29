@@ -17,7 +17,6 @@ jest.mock('@/contexts/language-context', () => {
   }
 })
 jest.mock('@/components/layout/layout-footer', () => ({ LayoutFooter: () => null }))
-jest.mock('@/components/apply/tally-embed', () => ({ TallyEmbed: () => null }))
 
 afterEach(() => {
   mockLanguage = 'ko'
@@ -42,7 +41,9 @@ const amounts = (lang: Lang, text: string): number[] =>
 describe('/commissioning-application 번역 표', () => {
   it('ko 표의 위촉 데이터는 commissioning-data.ts 와 같다', () => {
     const koData = Object.fromEntries(
-      Object.entries(tables.ko).filter(([key]) => !key.startsWith('cm.ui.'))
+      Object.entries(tables.ko).filter(
+        ([key]) => !key.startsWith('cm.ui.') && !key.startsWith('cm.form.')
+      )
     )
     expect(koData).toEqual(commissioningDataStrings())
   })

@@ -1,0 +1,100 @@
+import 'server-only'
+import type { SupabaseClient } from '@supabase/supabase-js'
+import type { Database } from '@/lib/types/database.generated'
+import type { ApplicationInsert } from './tally'
+import type { RecommendedApplication } from './recommended-form'
+import { recommendedSummary } from './recommended-mail'
+import { FILE_LINK_DAYS, attachmentExists, attachmentLink, receiptId } from './files'
+import { sendMail, type MailConfig } from './mail'
+
+/**
+ * 추천·초대작가 온라인 신청 접수 — 신청함(artist_applications)에 넣고, 사무국에 요약 메일을 보낸다.
+ *
+ * - 신청함의 칸 계약은 Tally 웹훅과 같다(허용 칸만). 전화·생년월일·주소·납부정보·회원 경력은
+ *   메일에만 싣는다.
+ * - 접수 번호는 tally_response_id 칸에 'web…' 로, 출처는 tally_form_id='asca-web' 로 둔다.
+ * - 메일이 실패하면 넣은 행을 지운다. 사무국이 받지 못한 신청을 '접수됨'으로 남기지 않고,
+ *   신청인은 같은 내용으로 다시 보낼 수 있다(첨부 파일은 그대로 둔다).
+ */
+
+export const WEB_FORM_ID = 'asca-web'
+
+type Db = SupabaseClient<Database>
+
+export function applicationRow(
+  app: RecommendedApplication,
+  id: string,
+  now: Date
+): ApplicationInsert {
+  const awards = [
+    app.awards,
+    app.route === '일반선임' && app.requiredRecord
+      ? `[일반선임 필수 실적]\n${app.requiredRecord}`
+      : '',
+  ]
+    .filter(Boolean)
+    .join('\n\n')
+  return {
+    tally_response_id: id,
+    tally_form_id: WEB_FORM_ID,
+    submitted_at: now.toISOString(),
+    applicant_name: app.name,
+    applicant_name_hanja: app.nameHanja ?? null,
+    applicant_name_en: app.nameEn ?? null,
+    pen_name: app.penName ?? null,
+    applicant_email: app.email,
+    requested_grade: app.grade === '추천작가' ? 'recommended' : 'invited',
+    requested_grade_raw: app.grade,
+    track: app.track === '전통부문' ? 'traditional' : 'contemporary',
+    track_raw: app.track,
+    genres: app.genres,
+    route: app.route === '일반선임' ? 'regular' : 'special',
+    route_raw: app.route,
+    membership_raw: app.membership,
+    special_basis_raw: app.route === '특별선임' ? (app.specialReason ?? null) : null,
+    awards_text: awards.slice(0, 8000),
+  }
+}
+
+export type SubmitResult =
+  | { ok: true; applicationId: string }
+  | { ok: false; code: 'FILE_MISSING' | 'STORE_FAILED' | 'MAIL_FAILED'; cause?: unknown }
+
+export async function submitRecommended(
+  db: Db,
+  mail: MailConfig,
+  app: RecommendedApplication,
+  now = new Date(),
+  fetchImpl: typeof fetch = fetch
+): Promise<SubmitResult> {
+  if (!(await attachmentExists(db, app.portfolioPath))) return { ok: false, code: 'FILE_MISSING' }
+
+  const applicationId = receiptId('web')
+  const inserted = await db
+    .from('artist_applications')
+    .insert(applicationRow(app, applicationId, now))
+    .select('id')
+    .single()
+  if (inserted.error) return { ok: false, code: 'STORE_FAILED', cause: inserted.error }
+
+  try {
+    const fileUrl = await attachmentLink(db, app.portfolioPath, app.portfolioName)
+    const content = recommendedSummary(app, {
+      applicationId,
+      receivedAt: now,
+      fileUrl,
+      fileDays: FILE_LINK_DAYS,
+    })
+    await sendMail(
+      mail,
+      content,
+      { email: app.email, name: app.name },
+      'artist-application',
+      fetchImpl
+    )
+  } catch (cause) {
+    await db.from('artist_applications').delete().eq('id', inserted.data.id)
+    return { ok: false, code: 'MAIL_FAILED', cause }
+  }
+  return { ok: true, applicationId }
+}

@@ -1,0 +1,163 @@
+'use client'
+
+import { useCallback, useRef, useState } from 'react'
+import type { ZodType, ZodTypeDef } from 'zod'
+import { fieldErrors, type FieldErrors } from '@/lib/applications/form-common'
+
+/**
+ * 온라인 신청서 상태 — 값·단계·칸 오류·보내기. 검사는 접수 라우트와 같은 스키마로 한다.
+ * '다음'은 그 단계의 칸 오류만 보고, 보내기는 전체를 다시 검사한다. 보내기가 실패해도 값은 남는다.
+ */
+
+export type SubmitStatus =
+  | { state: 'idle' }
+  | { state: 'sending' }
+  | { state: 'sent'; applicationId: string | null }
+  | { state: 'failed'; code: string }
+
+interface Options<V extends Record<string, unknown>> {
+  endpoint: string
+  schema: ZodType<unknown, ZodTypeDef, unknown>
+  steps: readonly (readonly (keyof V & string)[])[]
+  initial: V
+  /** 칸 사이 조건 검사(스키마의 superRefine 과 같은 함수) */
+  crossCheck?: (values: V) => FieldErrors
+}
+
+export function useApplicationForm<V extends Record<string, unknown>>(options: Options<V>) {
+  const { endpoint, schema, steps, initial, crossCheck } = options
+  const [values, setValues] = useState<V>(initial)
+  const [errors, setErrors] = useState<FieldErrors>({})
+  const [step, setStep] = useState(0)
+  const [status, setStatus] = useState<SubmitStatus>({ state: 'idle' })
+  const sending = useRef(false)
+
+  const set = useCallback(<K extends keyof V>(key: K, value: V[K]) => {
+    setValues(current => ({ ...current, [key]: value }))
+    setErrors(current => {
+      if (!current[key as string]) return current
+      const next = { ...current }
+      delete next[key as string]
+      return next
+    })
+  }, [])
+
+  const errorsFor = useCallback(
+    (fields: readonly string[], candidate: V): FieldErrors => {
+      const parsed = schema.safeParse(candidate)
+      const all = {
+        ...(crossCheck?.(candidate) ?? {}),
+        ...(parsed.success ? {} : fieldErrors(parsed.error)),
+      }
+      return Object.fromEntries(Object.entries(all).filter(([field]) => fields.includes(field)))
+    },
+    [schema, crossCheck]
+  )
+
+  /** 이 단계를 검사한다. 오류가 있으면 첫 오류 칸 이름을, 없으면 null 을 돌려준다 */
+  const checkStep = useCallback(
+    (index: number): string | null => {
+      const found = errorsFor(steps[index] ?? [], values)
+      setErrors(found)
+      return Object.keys(found)[0] ?? null
+    },
+    [errorsFor, steps, values]
+  )
+
+  const goTo = useCallback(
+    (index: number) => {
+      setStep(Math.max(0, Math.min(index, steps.length - 1)))
+    },
+    [steps.length]
+  )
+
+  const submit = useCallback(async (): Promise<string | null> => {
+    if (sending.current) return null
+    const all = errorsFor(steps.flat(), values)
+    if (Object.keys(all).length > 0) {
+      setErrors(all)
+      const firstStep = steps.findIndex(fields => fields.some(field => all[field]))
+      if (firstStep >= 0) setStep(firstStep)
+      return Object.keys(all)[0] ?? null
+    }
+    sending.current = true
+    setStatus({ state: 'sending' })
+    try {
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(values),
+      })
+      const body = (await response.json().catch(() => null)) as {
+        data?: { applicationId?: string | null }
+        code?: string
+        fields?: FieldErrors
+      } | null
+      if (response.status === 201) {
+        setStatus({ state: 'sent', applicationId: body?.data?.applicationId ?? null })
+        return null
+      }
+      if (response.status === 422 && body?.fields) {
+        setErrors(body.fields)
+        const firstStep = steps.findIndex(fields => fields.some(field => body.fields?.[field]))
+        if (firstStep >= 0) setStep(firstStep)
+        setStatus({ state: 'idle' })
+        return Object.keys(body.fields)[0] ?? null
+      }
+      setStatus({
+        state: 'failed',
+        code: response.status === 429 ? 'RATE_LIMITED' : (body?.code ?? 'UNAVAILABLE'),
+      })
+    } catch {
+      setStatus({ state: 'failed', code: 'NETWORK' })
+    } finally {
+      sending.current = false
+    }
+    return null
+  }, [endpoint, errorsFor, steps, values])
+
+  return { values, set, errors, step, goTo, checkStep, submit, status }
+}
+
+export type ApplicationForm<V extends Record<string, unknown>> = ReturnType<
+  typeof useApplicationForm<V>
+>
+
+export interface UploadedFile {
+  path: string
+  name: string
+  size: number
+}
+
+export class UploadError extends Error {
+  constructor(readonly code: string) {
+    super(code)
+    this.name = 'UploadError'
+  }
+}
+
+/**
+ * 첨부 PDF 를 비공개 버킷에 바로 올린다 — 서버가 발급한 일회용 토큰으로.
+ * 실패하면 UploadError(code: PORTFOLIO_TYPE·PORTFOLIO_TOO_LARGE·RATE_LIMITED·UPLOAD_UNAVAILABLE).
+ */
+export async function uploadAttachment(file: File, bucket: string): Promise<UploadedFile> {
+  const response = await fetch('/api/applications/upload', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ size: file.size, type: file.type }),
+  })
+  const body = (await response.json().catch(() => null)) as {
+    data?: { path: string; token: string }
+    code?: string
+  } | null
+  if (response.status === 429) throw new UploadError('RATE_LIMITED')
+  if (!response.ok || !body?.data) throw new UploadError(body?.code ?? 'UPLOAD_UNAVAILABLE')
+
+  const { supabase } = await import('@/lib/supabase')
+  if (!supabase) throw new UploadError('UPLOAD_UNAVAILABLE')
+  const { error } = await supabase.storage
+    .from(bucket)
+    .uploadToSignedUrl(body.data.path, body.data.token, file, { contentType: 'application/pdf' })
+  if (error) throw new UploadError('UPLOAD_UNAVAILABLE')
+  return { path: body.data.path, name: file.name.slice(0, 200), size: file.size }
+}

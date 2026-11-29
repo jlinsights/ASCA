@@ -16,7 +16,6 @@ jest.mock('@/contexts/language-context', () => {
   }
 })
 jest.mock('@/components/layout/layout-footer', () => ({ LayoutFooter: () => null }))
-jest.mock('@/components/apply/tally-embed', () => ({ TallyEmbed: () => null }))
 
 afterEach(() => {
   mockLanguage = 'ko'
