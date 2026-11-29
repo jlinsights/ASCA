@@ -197,13 +197,15 @@ export async function sendMail(
   })
   if (response.status !== 201) {
     const { code, message } = await rejectionDetail(response)
-    // eslint-disable-next-line no-console -- Vercel 런타임 로그는 console 출력을 읽는다. lib/logging 은 기본 출력이 없고 큐 방식이라 함수가 끝나면 잃는다
-    console.error('[applications] Brevo rejected the message', {
-      status: response.status,
-      code: code ?? null,
-      message: message ?? null,
-      tag,
-    })
+    // console 은 next.config 의 removeConsole 이 배포 빌드에서 지운다 — Vercel 로그에 남도록 stderr 에 직접 쓴다
+    process.stderr.write(
+      `[applications] Brevo rejected the message ${JSON.stringify({
+        status: response.status,
+        code: code ?? null,
+        message: message ?? null,
+        tag,
+      })}\n`
+    )
     throw new MailError('Brevo rejected the message', response.status, code)
   }
   const body = (await response.json().catch(() => null)) as { messageId?: unknown } | null

@@ -192,7 +192,7 @@ describe('요약 메일', () => {
 
   it('Brevo 가 거절하면 상태·code·message 를 로그에 남기되 주소와 키는 가린다', async () => {
     const config = mailConfig({ BREVO_API_KEY: 'xkeysib-secret' } as unknown as NodeJS.ProcessEnv)!
-    const error = jest.spyOn(console, 'error').mockImplementation(() => {})
+    const error = jest.spyOn(process.stderr, 'write').mockImplementation(() => true)
     const fetchImpl = jest.fn(
       async () =>
         new Response(
@@ -218,7 +218,7 @@ describe('요약 메일', () => {
 
   it('Brevo 응답 본문이 JSON 이 아니어도 상태만으로 로그를 남긴다', async () => {
     const config = mailConfig({ BREVO_API_KEY: 'k' } as unknown as NodeJS.ProcessEnv)!
-    const error = jest.spyOn(console, 'error').mockImplementation(() => {})
+    const error = jest.spyOn(process.stderr, 'write').mockImplementation(() => true)
     const fetchImpl = jest.fn(async () => new Response('<html>bad gateway</html>', { status: 502 }))
     await expect(
       sendMail(config, summary(), { email: 'a@example.com', name: 'A' }, 'entry', fetchImpl)
