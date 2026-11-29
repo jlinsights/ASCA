@@ -98,7 +98,15 @@ export function useApplicationForm<V extends Record<string, unknown>>(options: O
         return null
       }
       if (response.status === 422 && body?.fields) {
-        setErrors(body.fields)
+        const fieldErrors = body.fields
+        setErrors(fieldErrors)
+        // 서버가 첨부를 다시 올리라고 하면(없어졌거나 되돌리지 못함) 올린 파일 표시를 지워 바로 고르게 한다
+        setValues(current => {
+          const next = { ...current }
+          for (const [field, code] of Object.entries(fieldErrors))
+            if (code === 'file' && field in next) (next as Record<string, unknown>)[field] = ''
+          return next
+        })
         const firstStep = steps.findIndex(fields => fields.some(field => body.fields?.[field]))
         if (firstStep >= 0) setStep(firstStep)
         // 첨부를 다시 올려야 하는 접수 실패(메일 결과 불확실 등)는 그 안내도 함께 보인다

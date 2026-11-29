@@ -42,6 +42,8 @@ let listFails = false
 /** received/ → applications/ 되돌리기가 실패하는 경우 */
 let restoreFails = false
 let insertThrows = false
+/** supabase-js 의 전송 오류 모양(status 0) */
+let insertLost = false
 /** 응답이 유실된 뒤 접수 번호로 다시 찾은 결과 */
 let lookup: 'none' | 'found' | 'error' = 'none'
 function fakeDb() {
@@ -56,9 +58,11 @@ function fakeDb() {
               single: async () =>
                 insertThrows
                   ? Promise.reject(new TypeError('fetch failed'))
-                  : insertError
-                    ? { data: null, error: insertError }
-                    : { data: { id: 7 }, error: null },
+                  : insertLost
+                    ? { data: null, error: { message: 'TypeError: fetch failed' }, status: 0 }
+                    : insertError
+                      ? { data: null, error: insertError }
+                      : { data: { id: 7 }, error: null },
             }),
           }
         },
@@ -169,6 +173,7 @@ beforeEach(() => {
   listFails = false
   restoreFails = false
   insertThrows = false
+  insertLost = false
   lookup = 'none'
   brevoStatus = 201
   brevoLost = false
@@ -336,6 +341,21 @@ describe('POST /api/applications/recommended', () => {
     const unknown = await sendRecommended()
     expect(unknown.status).toBe(502)
     expect((await unknown.json()).code).toBe('STORE_FAILED')
+    expect(stored).toContain(PORTFOLIO_PATH)
+    expect(receivedFiles()).toHaveLength(1)
+  })
+
+  it('supabase-js 가 전송 오류(status 0)로 답해도 거절로 보지 않고 다시 찾는다', async () => {
+    insertLost = true
+    lookup = 'found'
+    expect((await sendRecommended()).status).toBe(201)
+    expect(mails).toHaveLength(1)
+  })
+
+  it('거절 뒤 행을 못 지우면 받은 첨부를 두고 다시 보낼 사본을 되돌린다', async () => {
+    brevoStatus = 400
+    deleteError = { message: 'denied' }
+    expect((await sendRecommended()).status).toBe(502)
     expect(stored).toContain(PORTFOLIO_PATH)
     expect(receivedFiles()).toHaveLength(1)
   })

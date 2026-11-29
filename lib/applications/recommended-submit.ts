@@ -121,8 +121,17 @@ export async function submitRecommended(
         result => result,
         (error: unknown) => ({ error })
       )
-    if (removed.error)
-      return { ok: false, code: 'MAIL_FAILED', cause: removed.error, applicationId }
+    if (removed.error) {
+      // 행이 가리키는 received/ 첨부는 두고, 다시 보낼 수 있게 사본을 되돌린다
+      const copied = await restoreUploadCopy(db, claimed, app.portfolioPath)
+      return {
+        ok: false,
+        code: 'MAIL_FAILED',
+        cause: removed.error,
+        applicationId,
+        reupload: !copied,
+      }
+    }
     const back = await releaseAttachment(db, claimed, app.portfolioPath)
     return { ok: false, code: 'MAIL_FAILED', cause, reupload: !back }
   }
@@ -185,22 +194,28 @@ type InsertOutcome =
   | { state: 'unknown'; cause: unknown }
 
 /**
- * 신청 행을 넣는다. DB 가 오류로 답하면 거절이다. 예외(응답 유실)면 저장됐을 수 있어 접수 번호로 다시
- * 찾는다 — 있으면 저장된 것, 없다고 확인되면 거절, 찾지도 못하면 모른다.
+ * 신청 행을 넣는다. DB 가 오류로 답하면 거절이다. 전송 오류(status 0·예외)면 저장됐을 수 있어 접수
+ * 번호로 다시 찾는다 — 있으면 저장된 것, 없다고 확인되면 거절, 찾지도 못하면 모른다.
  */
 async function insertApplication(
   db: SupabaseClient<Database>,
   insert: ApplicationInsert
 ): Promise<InsertOutcome> {
+  let cause: unknown
   try {
-    const { data, error } = await db
+    const { data, error, status } = await db
       .from('artist_applications')
       .insert(insert)
       .select('id')
       .single()
-    if (error || !data) return { state: 'rejected', cause: error }
-    return { state: 'stored', id: data.id }
-  } catch (cause) {
+    if (data && !error) return { state: 'stored', id: data.id }
+    // supabase-js 는 전송 오류를 던지지 않고 status 0 으로 돌려준다 — 그것만 응답 유실이다
+    if (status !== 0) return { state: 'rejected', cause: error }
+    cause = error
+  } catch (thrown) {
+    cause = thrown
+  }
+  {
     try {
       const { data, error } = await db
         .from('artist_applications')
