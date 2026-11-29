@@ -2,7 +2,12 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { LanguageProvider } from '@/contexts/language-context'
 import { FormShell } from '../form-shell'
 
-function renderShell(props: { waiting?: boolean; step?: number; failed?: string }) {
+function renderShell(props: {
+  waiting?: boolean
+  step?: number
+  failed?: string
+  receipt?: string
+}) {
   const onNext = jest.fn()
   const onSubmit = jest.fn()
   render(
@@ -11,7 +16,11 @@ function renderShell(props: { waiting?: boolean; step?: number; failed?: string 
         title='양식'
         steps={['하나', '둘']}
         step={props.step ?? 0}
-        status={props.failed ? { state: 'failed', code: props.failed } : { state: 'idle' }}
+        status={
+          props.failed
+            ? { state: 'failed', code: props.failed, applicationId: props.receipt }
+            : { state: 'idle' }
+        }
         waiting={props.waiting}
         onNext={onNext}
         onBack={jest.fn()}
@@ -51,6 +60,11 @@ describe('FormShell — 보내기 실패 안내', () => {
   it('메일 결과가 불확실하면 이미 전달됐을 수 있다고 알려 중복 접수를 막는다', () => {
     renderShell({ failed: 'MAIL_UNCERTAIN' })
     expect(screen.getByRole('alert')).toHaveTextContent('이미 전달됐을 수 있습니다')
+  })
+
+  it('불확실한 실패에 접수 번호가 오면 사무국에 댈 수 있게 보여 준다', () => {
+    renderShell({ failed: 'MAIL_UNCERTAIN', receipt: 'epTESTRECEIPT' })
+    expect(screen.getByText('epTESTRECEIPT')).toBeInTheDocument()
   })
 
   it('다른 실패는 일반 안내다', () => {

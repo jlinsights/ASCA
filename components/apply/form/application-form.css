@@ -291,11 +291,6 @@ button.af-steps__button:hover .af-steps__label {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
-/* 짧은 세 갈래(표구 등)는 좁은 화면에서도 한 줄 — 2+1 로 갈라지면 셋째가 따로 떨어진 것처럼 보인다.
-   한·중·일 두세 글자 라벨만: 영어(Hanging scroll)는 88px 칸에서 잘리므로 2+1 로 둔다 */
-.af-tiles[data-compact][data-columns='3'][data-count='3']:is(:lang(ko), :lang(ja), :lang(zh)) {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
 .af-tile,
 .af-agree {
   position: relative;

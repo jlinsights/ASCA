@@ -198,8 +198,12 @@ const application: Record<string, string> = {
     '입상 경력·전시·소속 단체 등을 연도와 함께 적어 주세요. 없으면 비워 둡니다.',
   'ap.form.worksLede':
     '낼 작품을 한 점씩 적어 주세요. 작품을 더하려면 아래 "작품 더하기"를 누릅니다.',
+  'ap.form.worksMounting':
+    '작품은 배접만 한 상태(미표구)로 냅니다. 액자·족자 등 직접 표구한 작품은 공모전에 접수하지 않습니다.',
   'ap.form.workHeading': '작품 {n}',
   'ap.form.workRemove': '작품 {n} 빼기',
+  'ap.form.workDivision': '이 작품의 부문',
+  'ap.form.workDivisionHint': '고른 부문 중 이 작품을 심사받을 부문입니다.',
   'ap.form.workTitle': '작품명제',
   'ap.form.workTitleHint': '작품에 쓴 글귀나 그림의 제목을 적습니다.',
   'ap.form.workScript': '서체',
@@ -209,10 +213,6 @@ const application: Record<string, string> = {
   'ap.form.sizeOtherDetail': '전각·서각·액자 등',
   'ap.form.workSizeNote': '작품 크기',
   'ap.form.workSizeNoteHint': '가로×세로(cm)로 적어 주세요. 예: 60×40cm',
-  'ap.form.workFraming': '표구',
-  'ap.form.framing0': '배접',
-  'ap.form.framing1': '족자',
-  'ap.form.framing2': '액자',
   'ap.form.workSource': '출처 및 작품 해석',
   'ap.form.workSourceHint': '글귀의 출처와 뜻을 적으면 심사와 도록에 씁니다.',
   'ap.form.workAdd': '작품 더하기',

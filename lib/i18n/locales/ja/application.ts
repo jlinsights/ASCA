@@ -202,8 +202,12 @@ const application: Record<string, string> = {
     '受賞歴・展示・所属団体などを年とともに記入してください。なければ空欄で構いません。',
   'ap.form.worksLede':
     '出品する作品を1点ずつ記入してください。作品を追加するには下の「作品を追加」を押します。',
+  'ap.form.worksMounting':
+    '作品は裏打ちのみ（未表装）で出品してください。額装・掛軸など自分で表装した作品は受け付けません。',
   'ap.form.workHeading': '作品 {n}',
   'ap.form.workRemove': '作品 {n} を削除',
+  'ap.form.workDivision': 'この作品の部門',
+  'ap.form.workDivisionHint': '選んだ部門のうち、この作品を審査する部門です。',
   'ap.form.workTitle': '作品題名',
   'ap.form.workTitleHint': '作品に書いた文句や絵の題名を記入します。',
   'ap.form.workScript': '書体',
@@ -213,10 +217,6 @@ const application: Record<string, string> = {
   'ap.form.sizeOtherDetail': '篆刻・書刻・額装など',
   'ap.form.workSizeNote': '作品サイズ',
   'ap.form.workSizeNoteHint': '横×縦(cm)で記入してください。例: 60×40cm',
-  'ap.form.workFraming': '表装',
-  'ap.form.framing0': '裏打ち',
-  'ap.form.framing1': '掛軸',
-  'ap.form.framing2': '額装',
   'ap.form.workSource': '出典と作品解説',
   'ap.form.workSourceHint': '文句の出典と意味を記入すると、審査と図録に使います。',
   'ap.form.workAdd': '作品を追加',

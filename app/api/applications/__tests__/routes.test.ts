@@ -321,6 +321,7 @@ describe('POST /api/applications/recommended', () => {
     expect(uncertain.status).toBe(422)
     expect(await uncertain.json()).toMatchObject({
       code: 'MAIL_UNCERTAIN',
+      applicationId: expect.stringMatching(/^web[A-Za-z0-9]+$/),
       fields: { portfolioPath: 'file' },
     })
   })
@@ -476,12 +477,17 @@ describe('POST /api/applications/entry', () => {
     brevoLost = true
     const lost = await sendEntry()
     expect(lost.status).toBe(502)
-    expect((await lost.json()).code).toBe('MAIL_UNCERTAIN')
+    // 메일이 갔을 수 있다 — 사무국에 확인할 때 댈 접수 번호를 함께 준다
+    const lostBody = await lost.json()
+    expect(lostBody.code).toBe('MAIL_UNCERTAIN')
+    expect(lostBody.applicationId).toMatch(/^ep[A-Za-z0-9]{20}$/)
     brevoLost = false
     brevoStatus = 400
     const rejected = await sendEntry()
     expect(rejected.status).toBe(502)
-    expect((await rejected.json()).code).toBe('MAIL_FAILED')
+    const rejectedBody = await rejected.json()
+    expect(rejectedBody.code).toBe('MAIL_FAILED')
+    expect(rejectedBody.applicationId).toBeUndefined()
   })
 })
 

@@ -27,8 +27,9 @@ interface Props {
   works: readonly EntryWork[]
   errors: FieldErrors
   listError?: string
+  /** 출품인이 고른 부문 — 둘 이상이면 작품마다 그중 하나를 고른다 */
+  divisions: readonly Choice[]
   sizes: readonly Choice[]
-  framings: readonly Choice[]
   label: (key: string) => string
   onChange: (works: EntryWork[]) => void
   clearErrors: (match: (field: string) => boolean) => void
@@ -100,6 +101,20 @@ export function EntryWorks(props: Props) {
                 </button>
               ) : null}
             </div>
+            {props.divisions.length > 1 ? (
+              <ChoiceField
+                name={workField(i, 'division')}
+                legend={f('workDivision')}
+                hint={f('workDivisionHint')}
+                required
+                compact
+                columns={2}
+                choices={props.divisions}
+                value={work.division}
+                error={errors[workField(i, 'division')]}
+                onChange={value => update(i, 'division', value as string)}
+              />
+            ) : null}
             <div className='af-group af-group--pair'>
               <TextField
                 name={workField(i, 'title')}
@@ -144,17 +159,6 @@ export function EntryWorks(props: Props) {
                 onChange={value => update(i, 'sizeNote', value)}
               />
             ) : null}
-            <ChoiceField
-              name={workField(i, 'framing')}
-              legend={f('workFraming')}
-              required
-              compact
-              columns={3}
-              choices={props.framings}
-              value={work.framing}
-              error={errors[workField(i, 'framing')]}
-              onChange={value => update(i, 'framing', value as string)}
-            />
             <TextAreaField
               name={workField(i, 'source')}
               label={f('workSource')}

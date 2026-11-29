@@ -22,6 +22,10 @@ import {
  *   양식 PDF 의 글자(한글서예·반절지)와 달라도 규정 글자를 쓴다.
  * - 출품 구분은 출품료 표(회원 및 회비 규정 제6조)의 등급에, 양식의 '공모작가'(등급 없음)를 더했다.
  * - 작품은 1~9점(출품료 표가 9번째 작품까지 정한다). 서체는 부문마다 달라 글로 받는다.
+ * - 2점 이상은 부문을 달리할 수 있고 심사는 점마다 한다(공모요강) — 두 부문 이상을 고르면 작품마다
+ *   그중 한 부문을 받고, 한 부문이면 모든 작품을 그 부문으로 채운다.
+ * - 표구는 받지 않는다 — 공모전은 배접 후 미표구 작품만 접수한다(공모요강). 작가가 직접 표구한
+ *   작품은 받지 않으므로 고를 것이 없다. 입선 이상의 표구는 협회가 한다(회원 및 회비 규정 제8조).
  * - 칸 오류는 첫 단계 이름만 남기므로(fieldErrors), 작품 칸 오류는 'works.<번호>.<칸>' 이름으로 따로 낸다.
  */
 
@@ -36,26 +40,25 @@ export const ENTRY_GRADES = [FIRST_ENTRY, ...ENTRY_FEES.map(row => row.cells[0]!
 
 export const OTHER_SIZE = '기타 규격'
 export const ENTRY_SIZES = [...SIZES.map(size => size.name), OTHER_SIZE] as const
-export const FRAMINGS = ['배접', '족자', '액자'] as const
 export const RETURN_METHODS = ['전시장에서 직접 반출', '착불 택배로 반송'] as const
 
 export const MAX_WORKS = 9
 
 export interface EntryWork {
+  division: string
   title: string
   script: string
   size: string
   sizeNote: string
-  framing: string
   source: string
 }
 
 export const blankWork = (): EntryWork => ({
+  division: '',
   title: '',
   script: '',
   size: '',
   sizeNote: '',
-  framing: '',
   source: '',
 })
 
@@ -64,22 +67,31 @@ const SOURCE_TEXT = 1000
 
 /** 작품 칸 길이·값 검사는 entryCrossCheck 가 칸 이름별로 한다(여기서 막으면 'works' 하나로 뭉친다) */
 const work = z.object({
+  division: z.string(),
   title: z.string().trim(),
   script: z.string().trim(),
   size: z.string(),
   sizeNote: z.string().trim(),
-  framing: z.string(),
   source: z.string().trim(),
 })
 
 export const workField = (index: number, field: keyof EntryWork) => `works.${index}.${field}`
 
 /** 작품 칸 검사 — 화면과 접수 라우트가 같이 쓴다. 칸 이름은 workField(번호, 칸) */
-export function entryCrossCheck(value: { works?: unknown }): Record<string, string> {
+export function entryCrossCheck(value: {
+  divisions?: unknown
+  works?: unknown
+}): Record<string, string> {
   const errors: Record<string, string> = {}
+  const divisions = Array.isArray(value.divisions) ? (value.divisions as string[]) : []
   const works = Array.isArray(value.works) ? (value.works as Partial<EntryWork>[]) : []
   works.slice(0, MAX_WORKS).forEach((item, i) => {
     const text = (key: keyof EntryWork) => String(item?.[key] ?? '').trim()
+    // 한 부문이면 transform 이 채운다 — 두 부문 이상일 때만 작품마다 고른다
+    if (divisions.length > 1) {
+      if (!text('division')) errors[workField(i, 'division')] = 'required'
+      else if (!divisions.includes(text('division'))) errors[workField(i, 'division')] = 'invalid'
+    }
     if (!text('title')) errors[workField(i, 'title')] = 'required'
     else if (text('title').length > WORK_TEXT) errors[workField(i, 'title')] = 'invalid'
     if (!text('size')) errors[workField(i, 'size')] = 'required'
@@ -91,9 +103,6 @@ export function entryCrossCheck(value: { works?: unknown }): Record<string, stri
     if (text('script').length > SHORT) errors[workField(i, 'script')] = 'invalid'
     if (text('sizeNote').length > SHORT) errors[workField(i, 'sizeNote')] = 'invalid'
     if (text('source').length > SOURCE_TEXT) errors[workField(i, 'source')] = 'invalid'
-    if (!text('framing')) errors[workField(i, 'framing')] = 'required'
-    else if (!(FRAMINGS as readonly string[]).includes(text('framing')))
-      errors[workField(i, 'framing')] = 'invalid'
   })
   return errors
 }
@@ -128,7 +137,12 @@ export const entrySchema = z
   .transform(value => ({
     ...value,
     // 규격이 정해진 작품은 기타 규격 설명을 버린다
-    works: value.works.map(item => (item.size === OTHER_SIZE ? item : { ...item, sizeNote: '' })),
+    // 한 부문이면 모든 작품이 그 부문이다
+    works: value.works.map(item => ({
+      ...item,
+      division: value.divisions.length === 1 ? value.divisions[0]! : item.division,
+      sizeNote: item.size === OTHER_SIZE ? item.sizeNote : '',
+    })),
   }))
 
 export type EntryInput = z.input<typeof entrySchema>
@@ -137,7 +151,7 @@ export type EntryField = keyof EntryInput
 
 /** 작품 칸 이름 — 단계 검사에서 작품 칸 오류를 그 단계 것으로 본다 */
 export const WORK_FIELDS = Array.from({ length: MAX_WORKS }, (_, i) =>
-  (['title', 'script', 'size', 'sizeNote', 'framing', 'source'] as const).map(field =>
+  (['division', 'title', 'script', 'size', 'sizeNote', 'source'] as const).map(field =>
     workField(i, field)
   )
 ).flat()

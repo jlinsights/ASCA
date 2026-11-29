@@ -214,8 +214,12 @@ const application: Record<string, string> = {
   'ap.form.careerHint':
     'List awards, exhibitions and affiliations with years. Leave blank if none.',
   'ap.form.worksLede': 'Enter your works one at a time. Press "Add a work" below to add another.',
+  'ap.form.worksMounting':
+    'Submit works backed only, without mounting. Works you have framed or mounted as scrolls yourself are not accepted.',
   'ap.form.workHeading': 'Work {n}',
   'ap.form.workRemove': 'Remove work {n}',
+  'ap.form.workDivision': 'Division for this work',
+  'ap.form.workDivisionHint': 'Each work is judged in one of the divisions you chose.',
   'ap.form.workTitle': 'Title of the work',
   'ap.form.workTitleHint': 'The text written in the work, or the title of the painting.',
   'ap.form.workScript': 'Script style',
@@ -226,10 +230,6 @@ const application: Record<string, string> = {
   'ap.form.sizeOtherDetail': 'Seals, carvings, framed works and so on',
   'ap.form.workSizeNote': 'Dimensions',
   'ap.form.workSizeNoteHint': 'Width × height in cm, e.g. 60×40cm',
-  'ap.form.workFraming': 'Mounting',
-  'ap.form.framing0': 'Backed only',
-  'ap.form.framing1': 'Hanging scroll',
-  'ap.form.framing2': 'Framed',
   'ap.form.workSource': 'Source and interpretation',
   'ap.form.workSourceHint':
     'The source and meaning of the text, used for judging and the catalogue.',

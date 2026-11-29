@@ -73,19 +73,19 @@ export const entryInput = {
   career: '',
   works: [
     {
+      division: '한글',
       title: '테스트 명제 하나',
       script: '해서',
       size: '전지',
       sizeNote: '무시될 값',
-      framing: '족자',
       source: '',
     },
     {
+      division: '한문',
       title: '테스트 명제 둘',
       script: '',
       size: '기타 규격',
       sizeNote: '60×40cm',
-      framing: '액자',
       source: '테스트 출처',
     },
   ],

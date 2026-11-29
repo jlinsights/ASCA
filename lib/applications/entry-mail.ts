@@ -22,10 +22,10 @@ export function entrySummary(app: EntryApplication, ctx: EntryReceipt): MailCont
   const works = app.works.map((work, i) => ({
     title: `출품 작품 ${i + 1} — ${work.title}`,
     rows: [
+      ['출품 부문', work.division],
       ['작품명제', work.title],
       ['서체', work.script],
       ['규격', work.size === OTHER_SIZE ? `${OTHER_SIZE}: ${work.sizeNote}` : work.size],
-      ['표구', work.framing],
       ['출처 및 작품 해석', work.source],
     ] as const,
   }))
@@ -43,6 +43,7 @@ export function entrySummary(app: EntryApplication, ctx: EntryReceipt): MailCont
           ['출품 부문', app.divisions.join(', ')],
           ['출품 구분', app.grade],
           ['출품 점수', `${app.works.length}점`],
+          ['제출 상태', '배접 후 미표구 (공모요강 — 직접 표구한 작품은 받지 않음)'],
           ['출품료', feeLine(app.grade, app.works.length)],
           [
             '입금 계좌',

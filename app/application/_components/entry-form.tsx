@@ -19,7 +19,6 @@ import {
   ENTRY_GRADES,
   ENTRY_SIZES,
   ENTRY_STEPS,
-  FRAMINGS,
   OTHER_SIZE,
   RETURN_METHODS,
   blankWork,
@@ -114,15 +113,11 @@ export function EntryForm() {
         ? { value, label: t('ap.form.sizeOther'), detail: t('ap.form.sizeOtherDetail') }
         : { value, label: copy.sizes[i]?.name ?? value, detail: copy.sizes[i]?.size }
     )
-    const framings: Choice[] = FRAMINGS.map((value, i) => ({
-      value,
-      label: t(`ap.form.framing${i}`),
-    }))
     const returns: Choice[] = RETURN_METHODS.map((value, i) => ({
       value,
       label: t(`ap.form.return${i}`),
     }))
-    return { divisions, grades, sizes, framings, returns }
+    return { divisions, grades, sizes, returns }
   }, [copy, t])
 
   const labelOf = (list: readonly Choice[], value: string) =>
@@ -191,7 +186,18 @@ export function EntryForm() {
             choices={options.divisions}
             value={v.divisions}
             error={e.divisions}
-            onChange={value => set('divisions', value as string[])}
+            onChange={value => {
+              const picked = value as string[]
+              set('divisions', picked)
+              // 고른 부문에서 빠진 부문을 단 작품은 다시 고르게 한다
+              if (v.works.some(work => work.division && !picked.includes(work.division)))
+                set(
+                  'works',
+                  v.works.map(work =>
+                    picked.includes(work.division) ? work : { ...work, division: '' }
+                  )
+                )
+            }}
           />
           <ChoiceField
             name='grade'
@@ -308,12 +314,16 @@ export function EntryForm() {
       {form.step === 2 ? (
         <div className='af-group'>
           <p className='af-step-lede'>{f('worksLede')}</p>
+          <p className='af-step-lede'>{f('worksMounting')}</p>
           <EntryWorks
             works={v.works}
             errors={e}
             listError={e.works}
+            divisions={options.divisions
+              .filter(option => v.divisions.includes(String(option.value)))
+              // 작품 카드에서는 이름만 — 부문 설명은 첫 단계에서 이미 읽었다
+              .map(option => ({ value: option.value, label: option.label }))}
             sizes={options.sizes}
-            framings={options.framings}
             label={f}
             onChange={works => set('works', works)}
             clearErrors={form.clearErrors}
@@ -372,12 +382,14 @@ export function EntryForm() {
                   ...v.works.map((work, i) => ({
                     label: f('workHeading').replace('{n}', String(i + 1)),
                     value: [
+                      v.divisions.length > 1 && work.division
+                        ? labelOf(options.divisions, work.division)
+                        : '',
                       work.title,
                       work.script,
                       work.size === OTHER_SIZE
                         ? `${labelOf(options.sizes, work.size)}: ${work.sizeNote}`
                         : work.size && labelOf(options.sizes, work.size),
-                      work.framing && labelOf(options.framings, work.framing),
                     ]
                       .filter(Boolean)
                       .join(' · '),

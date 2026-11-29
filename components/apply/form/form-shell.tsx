@@ -109,7 +109,9 @@ export function FormShell(props: Props) {
           {props.children}
         </div>
 
-        {props.status.state === 'failed' ? <FailedPanel code={props.status.code} /> : null}
+        {props.status.state === 'failed' ? (
+          <FailedPanel code={props.status.code} applicationId={props.status.applicationId} />
+        ) : null}
 
         <div className='af-nav'>
           {props.step > 0 ? (
@@ -173,7 +175,7 @@ function SentPanel({ id }: { id: string | null }) {
   )
 }
 
-function FailedPanel({ code }: { code: string }) {
+function FailedPanel({ code, applicationId }: { code: string; applicationId?: string }) {
   const af = useFormCopy()
   const href = useLocalizedHref()
   const key =
@@ -188,6 +190,11 @@ function FailedPanel({ code }: { code: string }) {
     <div className='af-failed' role='alert'>
       <p className='af-failed__title'>{af('failedTitle')}</p>
       <p>{af(key)}</p>
+      {applicationId ? (
+        <p className='af-result__receipt'>
+          {af('receipt')} <strong>{applicationId}</strong>
+        </p>
+      ) : null}
       <ul className='af-failed__contact'>
         <li>
           <Mail aria-hidden='true' />

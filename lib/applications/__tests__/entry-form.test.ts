@@ -37,9 +37,22 @@ describe('출품원서 스키마', () => {
     expect(errorsOf(withWork({ sizeNote: '' }, 1))).toEqual({
       [workField(1, 'sizeNote')]: 'required',
     })
-    expect(errorsOf(withWork({ framing: '병풍' }))).toEqual({
-      [workField(0, 'framing')]: 'invalid',
+  })
+
+  it('두 부문 이상이면 작품마다 고른 부문 중 하나를 받는다', () => {
+    expect(errorsOf(withWork({ division: '' }))).toEqual({ [workField(0, 'division')]: 'required' })
+    expect(errorsOf(withWork({ division: '문인화' }, 1))).toEqual({
+      [workField(1, 'division')]: 'invalid',
     })
+  })
+
+  it('한 부문이면 작품 부문은 그 부문으로 채운다', () => {
+    const parsed = entrySchema.parse({
+      ...entryInput,
+      divisions: ['한문'],
+      works: entryInput.works.map(work => ({ ...work, division: '' })),
+    })
+    expect(parsed.works.map(work => work.division)).toEqual(['한문', '한문'])
   })
 
   it('길이를 넘긴 작품 칸은 그 칸 오류다', () => {
@@ -74,7 +87,7 @@ describe('출품원서 스키마', () => {
   })
 
   it('화면 검사(crossCheck)와 서버 검사가 같은 작품 오류를 낸다', () => {
-    const bad = withWork({ title: '', framing: '' })
+    const bad = withWork({ title: '', size: '' })
     expect(entryCrossCheck(bad)).toEqual(errorsOf(bad))
   })
 
@@ -82,7 +95,7 @@ describe('출품원서 스키마', () => {
     const shape = Object.keys(entrySchema._def.schema._def.schema.shape)
     const covered = new Set<string>(ENTRY_STEPS.flat())
     expect(shape.filter(key => !covered.has(key))).toEqual(['language', 'nickname'])
-    expect(covered.has(workField(MAX_WORKS - 1, 'framing'))).toBe(true)
+    expect(covered.has(workField(MAX_WORKS - 1, 'division'))).toBe(true)
   })
 })
 
@@ -113,6 +126,10 @@ describe('출품원서 요약 메일', () => {
   it('작품마다 한 칸, 출품료·계좌·작성 언어를 적는다', () => {
     const { text } = content()
     expect(text).toContain('■ 출품 작품 1 — 테스트 명제 하나')
+    expect(text).toContain('- 출품 부문: 한문')
+    // 표구는 고르지 않는다 — 공모전은 배접 후 미표구로만 받는다(공모요강)
+    expect(text).toContain('- 제출 상태: 배접 후 미표구')
+    expect(text).not.toContain('- 표구:')
     expect(text).toContain('- 규격: 기타 규격: 60×40cm')
     expect(text).toContain('- 출품료: 110,000원')
     expect(text).toContain('100-028-611714')
