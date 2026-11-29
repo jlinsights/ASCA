@@ -11,5 +11,5 @@ export const POST = applicationRoute({
   schema: recommendedSchema,
   honeypot: 'website',
   fileField: 'portfolioPath',
-  submit: (db, mail, app) => submitRecommended(db, mail, app),
+  submit: (db, mail, app) => submitRecommended(db(), mail, app),
 })

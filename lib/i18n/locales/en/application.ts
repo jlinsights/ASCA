@@ -204,7 +204,8 @@ const application: Record<string, string> = {
   'ap.form.phone': 'Mobile phone',
   'ap.form.phoneHint': 'e.g. 010-1234-5678 · +81 90-1234-5678',
   'ap.form.email': 'Email',
-  'ap.form.emailHint': 'We send the receipt and judging results to this address.',
+  'ap.form.emailHint':
+    'The office contacts you at this address once it has checked your entry, and sends the judging results here too.',
   'ap.form.country': 'Country of residence',
   'ap.form.countryPlaceholder': 'e.g. Republic of Korea',
   'ap.form.address': 'Address',

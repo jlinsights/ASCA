@@ -465,6 +465,15 @@ describe('POST /api/applications/entry', () => {
     expect(mails[0]!.htmlContent).toContain('테스트 명제 둘')
   })
 
+  it('메일만 보내므로 DB 키가 없어도 접수한다', async () => {
+    jest.mocked(archiveWriter).mockImplementation(() => {
+      throw new Error('Archive service unavailable')
+    })
+    const response = await sendEntry()
+    expect(response.status).toBe(201)
+    expect(mails).toHaveLength(1)
+  })
+
   it('작품 칸 오류를 그 칸 이름으로 돌려준다', async () => {
     const bad = { ...entryInput, works: [{ ...entryInput.works[0], title: '' }] }
     const response = await sendEntry(bad)

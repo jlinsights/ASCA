@@ -11,5 +11,5 @@ export const POST = applicationRoute({
   schema: commissioningSchema,
   honeypot: 'nickname',
   fileField: 'attachmentPath',
-  submit: (db, mail, app) => submitCommissioning(db, mail, app),
+  submit: (db, mail, app) => submitCommissioning(db(), mail, app),
 })

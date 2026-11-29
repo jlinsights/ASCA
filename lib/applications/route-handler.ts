@@ -21,7 +21,12 @@ interface Options<T> {
   honeypot: string
   /** 첨부 파일이 없을 때 오류를 돌려줄 칸 */
   fileField: string
-  submit: (db: ReturnType<typeof archiveWriter>, mail: MailConfig, app: T) => Promise<SubmitResult>
+  /** db 는 부를 때 만든다 — 메일만 보내는 접수(출품원서)가 DB 키 없이도 돌게 */
+  submit: (
+    db: () => ReturnType<typeof archiveWriter>,
+    mail: MailConfig,
+    app: T
+  ) => Promise<SubmitResult>
 }
 
 /**
@@ -61,7 +66,7 @@ export function applicationRoute<T>(options: Options<T>) {
     }
 
     try {
-      const result = await options.submit(archiveWriter(), mail, parsed.data)
+      const result = await options.submit(archiveWriter, mail, parsed.data)
       if (result.ok) return json({ data: { applicationId: result.applicationId } }, 201)
       if (result.code === 'FILE_MISSING')
         return json(

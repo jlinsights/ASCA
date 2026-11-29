@@ -184,7 +184,7 @@ const application: Record<string, string> = {
   'ap.form.phone': '手機',
   'ap.form.phoneHint': '例：010-1234-5678 · +81 90-1234-5678',
   'ap.form.email': '電子郵件',
-  'ap.form.emailHint': '收件確認與評審結果將寄至此信箱。',
+  'ap.form.emailHint': '祕書處確認收件後將以此信箱與您聯繫，評審結果也會寄至此信箱。',
   'ap.form.country': '居住國家',
   'ap.form.countryPlaceholder': '例：韓國',
   'ap.form.address': '地址',

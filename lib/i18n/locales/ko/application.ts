@@ -188,7 +188,8 @@ const application: Record<string, string> = {
   'ap.form.phone': '휴대전화',
   'ap.form.phoneHint': '예: 010-1234-5678 · +81 90-1234-5678',
   'ap.form.email': '이메일',
-  'ap.form.emailHint': '접수 확인과 심사 결과를 이 주소로 보냅니다.',
+  'ap.form.emailHint':
+    '사무국이 접수를 확인하면 이 주소로 연락드리고, 심사 결과도 이 주소로 알려 드립니다.',
   'ap.form.country': '거주 국가',
   'ap.form.countryPlaceholder': '예: 대한민국',
   'ap.form.address': '주소',
