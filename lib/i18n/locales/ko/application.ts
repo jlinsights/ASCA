@@ -193,7 +193,7 @@ const application: Record<string, string> = {
   'ap.form.country': '거주 국가',
   'ap.form.countryPlaceholder': '예: 대한민국',
   'ap.form.address': '주소',
-  'ap.form.addressHint': '상장과 작품을 보낼 주소입니다. 우편번호와 동·호수까지 적어 주세요.',
+  'ap.form.addressHint': '상장 등 우편물을 보낼 주소입니다. 우편번호와 동·호수까지 적어 주세요.',
   'ap.form.career': '주요 경력',
   'ap.form.careerHint':
     '입상 경력·전시·소속 단체 등을 연도와 함께 적어 주세요. 없으면 비워 둡니다.',

@@ -210,7 +210,7 @@ const application: Record<string, string> = {
   'ap.form.countryPlaceholder': 'e.g. Republic of Korea',
   'ap.form.address': 'Address',
   'ap.form.addressHint':
-    'Certificates and works are sent here. Include the postal code and unit number.',
+    'Certificates and other mail are sent here. Include the postal code and unit number.',
   'ap.form.career': 'Main career',
   'ap.form.careerHint':
     'List awards, exhibitions and affiliations with years. Leave blank if none.',

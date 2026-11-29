@@ -197,7 +197,7 @@ const application: Record<string, string> = {
   'ap.form.country': '居住国',
   'ap.form.countryPlaceholder': '例: 韓国',
   'ap.form.address': '住所',
-  'ap.form.addressHint': '賞状や作品の送付先です。郵便番号と部屋番号まで記入してください。',
+  'ap.form.addressHint': '賞状などの郵送先です。郵便番号と部屋番号まで記入してください。',
   'ap.form.career': '主な経歴',
   'ap.form.careerHint':
     '受賞歴・展示・所属団体などを年とともに記入してください。なければ空欄で構いません。',

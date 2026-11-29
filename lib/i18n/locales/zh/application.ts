@@ -188,7 +188,7 @@ const application: Record<string, string> = {
   'ap.form.country': '居住國家',
   'ap.form.countryPlaceholder': '例：韓國',
   'ap.form.address': '地址',
-  'ap.form.addressHint': '獎狀與作品將寄至此地址，請填寫郵遞區號與門牌號碼。',
+  'ap.form.addressHint': '獎狀等郵件將寄至此地址，請填寫郵遞區號與門牌號碼。',
   'ap.form.career': '主要經歷',
   'ap.form.careerHint': '請連同年份填寫得獎、展覽與所屬團體等。若無可留白。',
   'ap.form.worksLede': '請逐件填寫參展作品。如需新增，請按下方「新增作品」。',
