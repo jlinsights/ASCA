@@ -36,8 +36,8 @@ export async function submitCommissioning(
   const stored = claimed ? { ...app, attachmentPath: claimed } : app
 
   const release = async (cause: unknown): Promise<SubmitResult> => {
-    if (claimed && original) await releaseAttachment(db, claimed, original)
-    return { ok: false, code: 'MAIL_FAILED', cause }
+    const back = claimed && original ? await releaseAttachment(db, claimed, original) : true
+    return { ok: false, code: 'MAIL_FAILED', cause, reupload: !back }
   }
 
   let content: Parameters<typeof sendMail>[1]
@@ -67,8 +67,8 @@ export async function submitCommissioning(
   } catch (cause) {
     if (!mailRejected(cause)) {
       // 메일이 이미 갔을 수 있다 — 받은 첨부는 남기고, 다시 보낼 수 있게 사본만 되돌린다
-      if (claimed && original) await restoreUploadCopy(db, claimed, original)
-      return { ok: false, code: 'MAIL_UNCERTAIN', cause, applicationId }
+      const copied = claimed && original ? await restoreUploadCopy(db, claimed, original) : true
+      return { ok: false, code: 'MAIL_UNCERTAIN', cause, applicationId, reupload: !copied }
     }
     return release(cause)
   }

@@ -72,7 +72,14 @@ export function applicationRoute<T>(options: Options<T>) {
         code: result.code,
         applicationId: result.applicationId,
         cause: result.cause,
+        reupload: result.reupload,
       })
+      // 첨부를 올린 자리로 되돌리지 못했다 — 그대로 다시 보내면 '첨부 없음'이 되니 바로 다시 올리게 한다
+      if (result.reupload)
+        return json(
+          { error: 'Attachment lost', code: result.code, fields: { [options.fileField]: 'file' } },
+          422
+        )
       return json({ error: 'Applications unavailable', code: result.code }, 502)
     } catch (error) {
       log.error(`${options.name} application submit crashed`, error)

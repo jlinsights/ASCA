@@ -38,6 +38,9 @@ let deleted: unknown[]
 let insertError: unknown
 let deleteError: unknown
 let signedUrlThrows = false
+let listFails = false
+/** received/ → applications/ 되돌리기가 실패하는 경우 */
+let restoreFails = false
 function fakeDb() {
   return {
     from: (table: string) => {
@@ -65,21 +68,27 @@ function fakeDb() {
       from: (bucket: string) => {
         expect(bucket).toBe('application-files')
         return {
-          list: async (folder: string, options: { search?: string } = {}) => ({
-            data: stored
-              .filter(path =>
-                options.search
-                  ? path === `${folder}/${options.search}`
-                  : path.startsWith(`${folder}/`)
-              )
-              .map(path => ({ name: path.split('/')[1], created_at: uploadedAt[path] })),
-            error: null,
-          }),
+          list: async (folder: string, options: { search?: string } = {}) =>
+            listFails
+              ? { data: null, error: { message: 'storage down' } }
+              : {
+                  data: stored
+                    .filter(path =>
+                      options.search
+                        ? path === `${folder}/${options.search}`
+                        : path.startsWith(`${folder}/`)
+                    )
+                    .map(path => ({ name: path.split('/')[1], created_at: uploadedAt[path] })),
+                  error: null,
+                },
           move: async (from: string, to: string) => {
+            if (restoreFails && from.startsWith('received/'))
+              return { data: null, error: { message: 'move failed' } }
             stored = stored.map(path => (path === from ? to : path))
             return { data: { message: 'ok' }, error: null }
           },
           copy: async (from: string, to: string) => {
+            if (restoreFails) return { data: null, error: { message: 'copy failed' } }
             if (stored.includes(from)) stored = [...stored, to]
             return { data: { path: to }, error: null }
           },
@@ -142,6 +151,8 @@ beforeEach(() => {
   insertError = null
   deleteError = null
   signedUrlThrows = false
+  listFails = false
+  restoreFails = false
   brevoStatus = 201
   brevoLost = false
   mails = []
@@ -264,6 +275,30 @@ describe('POST /api/applications/recommended', () => {
     )
     expect(String(inserted[0]!.awards_text)).toContain(awards)
     expect(String(inserted[0]!.awards_text).endsWith('끝')).toBe(true)
+  })
+
+  it('저장소 조회가 실패하면 첨부 없음이 아니라 503 이다', async () => {
+    listFails = true
+    const response = await sendRecommended()
+    expect(response.status).toBe(503)
+    expect(inserted).toHaveLength(0)
+  })
+
+  it('첨부를 되돌리지 못하면 바로 다시 올리도록 그 칸 오류로 답한다', async () => {
+    brevoStatus = 400
+    restoreFails = true
+    const rejected = await sendRecommended()
+    expect(rejected.status).toBe(422)
+    expect((await rejected.json()).fields).toEqual({ portfolioPath: 'file' })
+
+    stored = [PORTFOLIO_PATH]
+    brevoLost = true
+    const uncertain = await sendRecommended()
+    expect(uncertain.status).toBe(422)
+    expect(await uncertain.json()).toMatchObject({
+      code: 'MAIL_UNCERTAIN',
+      fields: { portfolioPath: 'file' },
+    })
   })
 
   it('저장이 실패해도 첨부를 되돌린다', async () => {

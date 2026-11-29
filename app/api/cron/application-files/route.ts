@@ -13,7 +13,8 @@ import { error as logError, info as logInfo } from '@/lib/logging'
  */
 export const dynamic = 'force-dynamic'
 export const maxDuration = 120
-const SWEEP_BUDGET_MS = 90_000
+/** 정리마다 따로 쓰는 시간 — 미접수 정리가 길어져도 보유기간 정리가 굶지 않게 */
+const SWEEP_BUDGET_MS = 45_000
 
 export async function GET(request: NextRequest) {
   if (!isCronAuthorized(request.headers.get('authorization')))
@@ -21,9 +22,8 @@ export async function GET(request: NextRequest) {
   try {
     const db = archiveWriter()
     const now = new Date()
-    const deadline = Date.now() + SWEEP_BUDGET_MS
-    const removed = await sweepAllStaleUploads(db, now, deadline)
-    const expired = await sweepAllExpiredReceived(db, now, deadline)
+    const removed = await sweepAllStaleUploads(db, now, Date.now() + SWEEP_BUDGET_MS)
+    const expired = await sweepAllExpiredReceived(db, now, Date.now() + SWEEP_BUDGET_MS)
     const records = await deleteExpiredWebApplications(db, now)
     logInfo('[application-files] swept', { removed, expired, records })
     return NextResponse.json({ ok: true, removed, expired, records })

@@ -79,6 +79,8 @@ export type SubmitResult =
       code: 'FILE_MISSING' | 'STORE_FAILED' | 'MAIL_FAILED' | 'MAIL_UNCERTAIN'
       cause?: unknown
       applicationId?: string
+      /** 첨부를 올린 자리로 되돌리지 못했다 — 다시 보내려면 신청인이 파일을 다시 올려야 한다 */
+      reupload?: boolean
     }
 
 export async function submitRecommended(
@@ -101,8 +103,8 @@ export async function submitRecommended(
     .select('id')
     .single()
   if (inserted.error) {
-    await releaseAttachment(db, claimed, app.portfolioPath)
-    return { ok: false, code: 'STORE_FAILED', cause: inserted.error }
+    const back = await releaseAttachment(db, claimed, app.portfolioPath)
+    return { ok: false, code: 'STORE_FAILED', cause: inserted.error, reupload: !back }
   }
 
   // 접수 행을 지우고 첨부를 되돌린다. 행을 못 지우면 행이 가리키는 received/ 첨부를 그대로 둔다
@@ -110,8 +112,8 @@ export async function submitRecommended(
     const removed = await db.from('artist_applications').delete().eq('id', inserted.data.id)
     if (removed.error)
       return { ok: false, code: 'MAIL_FAILED', cause: removed.error, applicationId }
-    await releaseAttachment(db, claimed, app.portfolioPath)
-    return { ok: false, code: 'MAIL_FAILED', cause }
+    const back = await releaseAttachment(db, claimed, app.portfolioPath)
+    return { ok: false, code: 'MAIL_FAILED', cause, reupload: !back }
   }
 
   let content: Parameters<typeof sendMail>[1]
@@ -139,8 +141,8 @@ export async function submitRecommended(
   } catch (cause) {
     if (!mailRejected(cause)) {
       // 메일이 이미 갔을 수 있다 — 접수 행과 받은 첨부는 남기고, 다시 보낼 수 있게 사본만 되돌린다
-      await restoreUploadCopy(db, claimed, app.portfolioPath)
-      return { ok: false, code: 'MAIL_UNCERTAIN', cause, applicationId }
+      const copied = await restoreUploadCopy(db, claimed, app.portfolioPath)
+      return { ok: false, code: 'MAIL_UNCERTAIN', cause, applicationId, reupload: !copied }
     }
     return rollback(cause)
   }

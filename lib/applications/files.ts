@@ -25,13 +25,17 @@ export function receiptId(prefix: 'web' | 'cm'): string {
   return `${prefix}${Array.from(bytes, byte => ALNUM[byte % ALNUM.length]).join('')}`
 }
 
-/** 올린 PDF 가 버킷에 있는지 — 경로 형식은 스키마가 이미 확인했다 */
+/**
+ * 올린 PDF 가 버킷에 있는지 — 경로 형식은 스키마가 이미 확인했다. 조회 오류는 던진다(장애를 '파일
+ * 없음'으로 바꿔 신청인에게 다시 올리라고 하지 않게 — 라우트가 503 으로 답한다).
+ */
 export async function attachmentExists(db: Db, path: string): Promise<boolean> {
   const [folder, name] = path.split('/')
   const { data, error } = await db.storage
     .from(ATTACHMENT_BUCKET)
     .list(folder, { search: name, limit: 1 })
-  return !error && Boolean(data?.some(object => object.name === name))
+  if (error) throw new Error(`attachment lookup failed: ${error.message}`)
+  return Boolean(data?.some(object => object.name === name))
 }
 
 /** 사무국용 기간 한정 다운로드 링크. 실패하면 null(메일에 경로를 대신 적는다) */
@@ -63,17 +67,28 @@ export async function claimAttachment(
   return error ? null : to
 }
 
-/** 접수가 실패하면 첨부를 올린 자리로 되돌린다 — 신청인이 같은 파일로 다시 보낼 수 있게 */
-export async function releaseAttachment(db: Db, claimed: string, original: string): Promise<void> {
-  await db.storage.from(ATTACHMENT_BUCKET).move(claimed, original)
+/** 접수가 실패하면 첨부를 올린 자리로 되돌린다 — 신청인이 같은 파일로 다시 보낼 수 있게. 되돌렸는지 */
+export async function releaseAttachment(
+  db: Db,
+  claimed: string,
+  original: string
+): Promise<boolean> {
+  const { error } = await db.storage.from(ATTACHMENT_BUCKET).move(claimed, original)
+  return !error
 }
 
 /**
  * 메일 결과가 불확실할 때 — received/ 의 파일(이미 보냈을 수 있는 링크)은 두고, 신청인이 다시 보낼 수
  * 있게 올린 자리에 사본을 만든다. 다시 보내면 새 접수 번호로 옮겨지고, 아니면 하루 뒤 정리된다.
+ * 사본을 만들었는지 돌려준다 — 못 만들면 신청인이 다시 올려야 한다.
  */
-export async function restoreUploadCopy(db: Db, claimed: string, original: string): Promise<void> {
-  await db.storage.from(ATTACHMENT_BUCKET).copy(claimed, original)
+export async function restoreUploadCopy(
+  db: Db,
+  claimed: string,
+  original: string
+): Promise<boolean> {
+  const { error } = await db.storage.from(ATTACHMENT_BUCKET).copy(claimed, original)
+  return !error
 }
 
 /**
