@@ -28,6 +28,10 @@
       "schedule": "30 17 * * *"
     },
     {
+      "path": "/api/cron/application-files",
+      "schedule": "0 19 * * *"
+    },
+    {
       "path": "/api/cron/donus-sync",
       "schedule": "0 18 * * *"
     }

@@ -5,8 +5,9 @@
 --   storage.objects 정책을 두지 않는다. 신청인은 서버(/api/applications/upload)가 발급한
 --   일회용 업로드 토큰으로만 올린다. 경로는 서버가 정한 applications/<UUID>.pdf 다.
 -- - 버킷이 PDF·10MB 를 다시 막는다(서버 검사와 별개).
--- - 접수되면 서버가 파일을 received/<UUID>.pdf 로 옮긴다. applications/ 에 하루 넘게 남은 파일은
---   접수되지 않은 것이라 업로드 라우트가 지운다(개인정보가 쌓이지 않게).
+-- - 접수되면 서버가 파일을 received/<접수 번호>.pdf 로 옮긴다(web… 추천·초대작가, cm… 위원).
+--   applications/ 에 하루 넘게 남은 파일은 접수되지 않은 것이라 매일 크론(/api/cron/application-files)이
+--   지운다(개인정보가 쌓이지 않게).
 -- - 사무국은 접수 메일의 기간 한정 다운로드 링크로 받는다(서버가 service_role 로 서명).
 -- - 신청함(artist_applications)의 쓰기 경로에 온라인 신청서(/api/applications/recommended,
 --   tally_form_id='asca-web', 접수 번호 'web…')를 더한다. 옮기는 칸은 Tally 와 같은 허용 목록이다.
@@ -22,7 +23,7 @@ ON CONFLICT (id) DO NOTHING;
 
 ALTER TABLE public.artist_applications
   ADD COLUMN IF NOT EXISTS attachment_path text
-  CHECK (attachment_path IS NULL OR attachment_path ~ '^received/[0-9a-f-]{36}\.pdf$');
+  CHECK (attachment_path IS NULL OR attachment_path ~ '^received/web[A-Za-z0-9]{20}\.pdf$');
 
 COMMENT ON COLUMN public.artist_applications.attachment_path IS
   '온라인 신청서 첨부 PDF 의 비공개 버킷(application-files) 경로. Tally 접수는 NULL.';

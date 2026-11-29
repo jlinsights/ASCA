@@ -88,18 +88,18 @@ export async function submitRecommended(
 ): Promise<SubmitResult> {
   if (!(await attachmentExists(db, app.portfolioPath))) return { ok: false, code: 'FILE_MISSING' }
 
-  const claimed = await claimAttachment(db, app.portfolioPath)
+  const applicationId = receiptId('web')
+  const claimed = await claimAttachment(db, app.portfolioPath, applicationId)
   if (!claimed) return { ok: false, code: 'STORE_FAILED' }
   const stored = { ...app, portfolioPath: claimed }
 
-  const applicationId = receiptId('web')
   const inserted = await db
     .from('artist_applications')
     .insert(applicationRow(app, applicationId, now, claimed))
     .select('id')
     .single()
   if (inserted.error) {
-    await releaseAttachment(db, claimed)
+    await releaseAttachment(db, claimed, app.portfolioPath)
     return { ok: false, code: 'STORE_FAILED', cause: inserted.error }
   }
 
@@ -121,11 +121,11 @@ export async function submitRecommended(
   } catch (cause) {
     if (!mailRejected(cause)) {
       // 메일이 이미 갔을 수 있다 — 접수 행과 받은 첨부는 남기고, 다시 보낼 수 있게 사본만 되돌린다
-      await restoreUploadCopy(db, claimed)
+      await restoreUploadCopy(db, claimed, app.portfolioPath)
       return { ok: false, code: 'MAIL_UNCERTAIN', cause, applicationId }
     }
     await db.from('artist_applications').delete().eq('id', inserted.data.id)
-    await releaseAttachment(db, claimed)
+    await releaseAttachment(db, claimed, app.portfolioPath)
     return { ok: false, code: 'MAIL_FAILED', cause }
   }
   return { ok: true, applicationId }

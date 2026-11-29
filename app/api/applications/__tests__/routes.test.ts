@@ -25,7 +25,10 @@ jest.mock('@/lib/security/rate-limit', () => ({
 }))
 jest.mock('@/lib/utils/logger', () => ({ log: { error: jest.fn(), info: jest.fn() } }))
 
-const RECEIVED = PORTFOLIO_PATH.replace('applications/', 'received/')
+/** 접수된 첨부는 접수 번호로 옮긴다 — 다시 보내도 경로가 겹치지 않는다 */
+const receivedFor = (applicationId: string) => `received/${applicationId}.pdf`
+const RECEIVED_RE = /^received\/(web|cm)[A-Za-z0-9]{20}\.pdf$/
+const receivedFiles = () => stored.filter(path => RECEIVED_RE.test(path))
 
 /** 저장소 가짜 — 버킷의 파일 목록(올린 시각), 넣은 행, 지운 행, 서명 링크 */
 let stored: string[]
@@ -155,8 +158,9 @@ describe('POST /api/applications/recommended', () => {
     expect(response.status).toBe(201)
     const { data } = await response.json()
     expect(data.applicationId).toMatch(/^web[A-Za-z0-9]{20}$/)
+    const received = receivedFor(data.applicationId)
 
-    expect(stored).toEqual([RECEIVED])
+    expect(stored).toEqual([received])
     expect(inserted).toHaveLength(1)
     expect(inserted[0]).toMatchObject({
       tally_response_id: data.applicationId,
@@ -167,7 +171,7 @@ describe('POST /api/applications/recommended', () => {
       route: 'regular',
       track: 'traditional',
       genres: ['한문서예'],
-      attachment_path: RECEIVED,
+      attachment_path: received,
     })
     expect(inserted[0]!.awards_text).toContain('[일반선임 필수 실적]\n3년 연속 출품')
     // 전화·주소는 신청함에 넣지 않는다(메일에만)
@@ -176,9 +180,9 @@ describe('POST /api/applications/recommended', () => {
     expect(mails).toHaveLength(1)
     expect(mails[0]!.subject).toContain(data.applicationId)
     expect(mails[0]!.replyTo).toEqual({ email: 'applicant@example.com', name: '가나다' })
-    expect(mails[0]!.htmlContent).toContain(`https://storage.example/${RECEIVED}`)
+    expect(mails[0]!.htmlContent).toContain(`https://storage.example/${received}`)
     // 링크가 만료돼도 사무국이 새 링크를 만들 수 있게 저장소 경로를 싣는다
-    expect(mails[0]!.htmlContent).toContain(`application-files/${RECEIVED}`)
+    expect(mails[0]!.htmlContent).toContain(`application-files/${received}`)
     expect(mails[0]!.htmlContent).toContain('일본어')
     expect(limitKeys).toEqual(['application:recommended:203.0.113.9'])
   })
@@ -198,7 +202,23 @@ describe('POST /api/applications/recommended', () => {
     expect(response.status).toBe(502)
     expect((await response.json()).code).toBe('MAIL_UNCERTAIN')
     expect(deleted).toEqual([])
-    expect(stored.sort()).toEqual([PORTFOLIO_PATH, RECEIVED].sort())
+    expect(stored).toContain(PORTFOLIO_PATH)
+    expect(receivedFiles()).toHaveLength(1)
+    expect(inserted[0]!.attachment_path).toBe(receivedFiles()[0])
+  })
+
+  it('불확실한 뒤 다시 보내면 새 접수 번호의 경로로 옮겨 먼저 받은 첨부를 덮지 않는다', async () => {
+    brevoLost = true
+    expect((await sendRecommended()).status).toBe(502)
+    const first = receivedFiles()[0]!
+
+    brevoLost = false
+    const again = await sendRecommended()
+    expect(again.status).toBe(201)
+    const second = receivedFor((await again.json()).data.applicationId)
+    expect(second).not.toBe(first)
+    expect(stored.sort()).toEqual([first, second].sort())
+    expect(inserted[1]!.attachment_path).toBe(second)
   })
 
   it('저장이 실패해도 첨부를 되돌린다', async () => {
@@ -260,9 +280,12 @@ describe('POST /api/applications/commissioning', () => {
   })
 
   it('첨부가 있으면 received/ 로 옮겨 링크를 싣고, 올리지 않은 첨부는 그 칸 오류다', async () => {
-    expect((await sendCommissioning(withFile)).status).toBe(201)
-    expect(mails[0]!.htmlContent).toContain(`https://storage.example/${RECEIVED}`)
-    expect(stored).toEqual([RECEIVED])
+    const response = await sendCommissioning(withFile)
+    expect(response.status).toBe(201)
+    const received = receivedFor((await response.json()).data.applicationId)
+    expect(received).toMatch(RECEIVED_RE)
+    expect(mails[0]!.htmlContent).toContain(`https://storage.example/${received}`)
+    expect(stored).toEqual([received])
 
     stored = []
     const missing = await sendCommissioning(withFile)
@@ -275,7 +298,8 @@ describe('POST /api/applications/commissioning', () => {
     const response = await sendCommissioning(withFile)
     expect(response.status).toBe(502)
     expect((await response.json()).code).toBe('MAIL_UNCERTAIN')
-    expect(stored.sort()).toEqual([PORTFOLIO_PATH, RECEIVED].sort())
+    expect(stored).toContain(PORTFOLIO_PATH)
+    expect(receivedFiles()).toHaveLength(1)
   })
 
   it('메일이 실패하면 502 이고 첨부를 되돌린다', async () => {
@@ -305,12 +329,13 @@ describe('POST /api/applications/upload', () => {
   it('업로드 주소를 줄 때 하루 넘게 접수되지 않은 업로드만 지운다', async () => {
     const old = 'applications/00000000-0000-4000-8000-000000000001.pdf'
     const fresh = 'applications/00000000-0000-4000-8000-000000000002.pdf'
-    stored = [old, fresh, RECEIVED]
+    const received = 'received/webAAAAAAAAAAAAAAAAAAAA.pdf'
+    stored = [old, fresh, received]
     uploadedAt = {
       [old]: new Date(Date.now() - 25 * 60 * 60 * 1000).toISOString(),
       [fresh]: new Date(Date.now() - 60 * 1000).toISOString(),
     }
     expect((await ask({ size: 1024, type: 'application/pdf' })).status).toBe(201)
-    expect(stored).toEqual([fresh, RECEIVED])
+    expect(stored).toEqual([fresh, received])
   })
 })

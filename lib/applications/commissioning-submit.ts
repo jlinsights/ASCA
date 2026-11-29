@@ -29,11 +29,12 @@ export async function submitCommissioning(
   if (app.attachmentPath && !(await attachmentExists(db, app.attachmentPath)))
     return { ok: false, code: 'FILE_MISSING' }
 
-  const claimed = app.attachmentPath ? await claimAttachment(db, app.attachmentPath) : null
-  if (app.attachmentPath && !claimed) return { ok: false, code: 'STORE_FAILED' }
+  const applicationId = receiptId('cm')
+  const original = app.attachmentPath
+  const claimed = original ? await claimAttachment(db, original, applicationId) : null
+  if (original && !claimed) return { ok: false, code: 'STORE_FAILED' }
   const stored = claimed ? { ...app, attachmentPath: claimed } : app
 
-  const applicationId = receiptId('cm')
   try {
     const fileUrl = claimed
       ? await attachmentLink(db, claimed, app.attachmentName ?? 'attachment.pdf')
@@ -54,10 +55,10 @@ export async function submitCommissioning(
   } catch (cause) {
     if (!mailRejected(cause)) {
       // 메일이 이미 갔을 수 있다 — 받은 첨부는 남기고, 다시 보낼 수 있게 사본만 되돌린다
-      if (claimed) await restoreUploadCopy(db, claimed)
+      if (claimed && original) await restoreUploadCopy(db, claimed, original)
       return { ok: false, code: 'MAIL_UNCERTAIN', cause, applicationId }
     }
-    if (claimed) await releaseAttachment(db, claimed)
+    if (claimed && original) await releaseAttachment(db, claimed, original)
     return { ok: false, code: 'MAIL_FAILED', cause }
   }
   return { ok: true, applicationId }
