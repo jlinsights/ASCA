@@ -33,7 +33,13 @@ export const birthDate = z
   .regex(/^\d{4}-\d{2}-\d{2}$/, 'date')
   .refine(value => {
     const date = new Date(`${value}T00:00:00Z`)
-    return !Number.isNaN(date.getTime()) && date.getUTCFullYear() >= 1900 && date < new Date()
+    // 2023-02-30 처럼 달력에 없는 날은 Date 가 다음 달로 넘기므로 되돌려 같은지 본다
+    return (
+      !Number.isNaN(date.getTime()) &&
+      date.toISOString().slice(0, 10) === value &&
+      date.getUTCFullYear() >= 1900 &&
+      date < new Date()
+    )
   }, 'date')
 export const attachmentPath = z.string().regex(ATTACHMENT_PATH, 'file')
 export const consent = z.literal(true, { errorMap: () => ({ message: 'consent' }) })

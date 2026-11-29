@@ -62,6 +62,16 @@ describe('추천·초대작가 신청 스키마', () => {
     })
   })
 
+  it('달력에 없는 날짜는 생년월일로 받지 않는다', () => {
+    for (const birthDate of ['2023-02-30', '1999-13-01', '1980-04-31'])
+      expect(errorsOf(recommendedSchema, { ...recommendedInput, birthDate })).toEqual({
+        birthDate: 'date',
+      })
+    expect(errorsOf(recommendedSchema, { ...recommendedInput, birthDate: '2000-02-29' })).toEqual(
+      {}
+    )
+  })
+
   it('숨김 칸에 값이 있으면 bot 오류다', () => {
     expect(errorsOf(recommendedSchema, { ...recommendedInput, website: 'x' })).toEqual({
       website: 'bot',

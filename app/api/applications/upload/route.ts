@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { archiveWriter } from '@/lib/archive/writer'
 import { ATTACHMENT_BUCKET, ATTACHMENT_MAX_BYTES } from '@/lib/applications/form-common'
+import { sweepStaleUploads } from '@/lib/applications/files'
 import { checkOrigin } from '@/lib/security/origin-check'
 import { rateLimit } from '@/lib/security/rate-limit'
 import { log } from '@/lib/utils/logger'
@@ -48,6 +49,10 @@ export async function POST(request: NextRequest) {
       .storage.from(ATTACHMENT_BUCKET)
       .createSignedUploadUrl(path)
     if (error) throw error
+    // 접수되지 않고 하루 지난 업로드를 정리한다 — 실패해도 업로드 주소 발급은 막지 않는다
+    await sweepStaleUploads(archiveWriter()).catch(cause =>
+      log.error('application upload sweep failed', cause)
+    )
     return json({ data: { path: data.path, token: data.token } }, 201)
   } catch (error) {
     log.error('application attachment upload url failed', error)

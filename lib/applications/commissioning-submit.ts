@@ -3,7 +3,14 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Database } from '@/lib/types/database.generated'
 import type { CommissioningApplication } from './commissioning-form'
 import { commissioningSummary } from './commissioning-mail'
-import { FILE_LINK_DAYS, attachmentExists, attachmentLink, receiptId } from './files'
+import {
+  FILE_LINK_DAYS,
+  attachmentExists,
+  attachmentLink,
+  claimAttachment,
+  receiptId,
+  releaseAttachment,
+} from './files'
 import { sendMail, type MailConfig } from './mail'
 import type { SubmitResult } from './recommended-submit'
 
@@ -21,12 +28,16 @@ export async function submitCommissioning(
   if (app.attachmentPath && !(await attachmentExists(db, app.attachmentPath)))
     return { ok: false, code: 'FILE_MISSING' }
 
+  const claimed = app.attachmentPath ? await claimAttachment(db, app.attachmentPath) : null
+  if (app.attachmentPath && !claimed) return { ok: false, code: 'STORE_FAILED' }
+  const stored = claimed ? { ...app, attachmentPath: claimed } : app
+
   const applicationId = receiptId('cm')
   try {
-    const fileUrl = app.attachmentPath
-      ? await attachmentLink(db, app.attachmentPath, app.attachmentName ?? 'attachment.pdf')
+    const fileUrl = claimed
+      ? await attachmentLink(db, claimed, app.attachmentName ?? 'attachment.pdf')
       : null
-    const content = commissioningSummary(app, {
+    const content = commissioningSummary(stored, {
       applicationId,
       receivedAt: now,
       fileUrl,
@@ -40,6 +51,7 @@ export async function submitCommissioning(
       fetchImpl
     )
   } catch (cause) {
+    if (claimed) await releaseAttachment(db, claimed)
     return { ok: false, code: 'MAIL_FAILED', cause }
   }
   return { ok: true, applicationId }

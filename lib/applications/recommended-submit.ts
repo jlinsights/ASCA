@@ -4,7 +4,14 @@ import type { Database } from '@/lib/types/database.generated'
 import type { ApplicationInsert } from './tally'
 import type { RecommendedApplication } from './recommended-form'
 import { recommendedSummary } from './recommended-mail'
-import { FILE_LINK_DAYS, attachmentExists, attachmentLink, receiptId } from './files'
+import {
+  FILE_LINK_DAYS,
+  attachmentExists,
+  attachmentLink,
+  claimAttachment,
+  receiptId,
+  releaseAttachment,
+} from './files'
 import { sendMail, type MailConfig } from './mail'
 
 /**
@@ -13,8 +20,9 @@ import { sendMail, type MailConfig } from './mail'
  * - 신청함의 칸 계약은 Tally 웹훅과 같다(허용 칸만). 전화·생년월일·주소·납부정보·회원 경력은
  *   메일에만 싣는다.
  * - 접수 번호는 tally_response_id 칸에 'web…' 로, 출처는 tally_form_id='asca-web' 로 둔다.
+ * - 첨부는 접수할 때 received/ 로 옮기고, 실패하면 되돌린다.
  * - 메일이 실패하면 넣은 행을 지운다. 사무국이 받지 못한 신청을 '접수됨'으로 남기지 않고,
- *   신청인은 같은 내용으로 다시 보낼 수 있다(첨부 파일은 그대로 둔다).
+ *   신청인은 같은 내용으로 다시 보낼 수 있다(첨부는 올린 자리로 되돌린다).
  */
 
 export const WEB_FORM_ID = 'asca-web'
@@ -24,7 +32,8 @@ type Db = SupabaseClient<Database>
 export function applicationRow(
   app: RecommendedApplication,
   id: string,
-  now: Date
+  now: Date,
+  attachmentPath: string = app.portfolioPath
 ): ApplicationInsert {
   const awards = [
     app.awards,
@@ -53,7 +62,7 @@ export function applicationRow(
     membership_raw: app.membership,
     special_basis_raw: app.route === '특별선임' ? (app.specialReason ?? null) : null,
     awards_text: awards.slice(0, 8000),
-    attachment_path: app.portfolioPath,
+    attachment_path: attachmentPath,
   }
 }
 
@@ -70,17 +79,24 @@ export async function submitRecommended(
 ): Promise<SubmitResult> {
   if (!(await attachmentExists(db, app.portfolioPath))) return { ok: false, code: 'FILE_MISSING' }
 
+  const claimed = await claimAttachment(db, app.portfolioPath)
+  if (!claimed) return { ok: false, code: 'STORE_FAILED' }
+  const stored = { ...app, portfolioPath: claimed }
+
   const applicationId = receiptId('web')
   const inserted = await db
     .from('artist_applications')
-    .insert(applicationRow(app, applicationId, now))
+    .insert(applicationRow(app, applicationId, now, claimed))
     .select('id')
     .single()
-  if (inserted.error) return { ok: false, code: 'STORE_FAILED', cause: inserted.error }
+  if (inserted.error) {
+    await releaseAttachment(db, claimed)
+    return { ok: false, code: 'STORE_FAILED', cause: inserted.error }
+  }
 
   try {
-    const fileUrl = await attachmentLink(db, app.portfolioPath, app.portfolioName)
-    const content = recommendedSummary(app, {
+    const fileUrl = await attachmentLink(db, claimed, app.portfolioName)
+    const content = recommendedSummary(stored, {
       applicationId,
       receivedAt: now,
       fileUrl,
@@ -95,6 +111,7 @@ export async function submitRecommended(
     )
   } catch (cause) {
     await db.from('artist_applications').delete().eq('id', inserted.data.id)
+    await releaseAttachment(db, claimed)
     return { ok: false, code: 'MAIL_FAILED', cause }
   }
   return { ok: true, applicationId }
