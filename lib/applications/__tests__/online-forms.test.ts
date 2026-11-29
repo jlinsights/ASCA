@@ -110,6 +110,10 @@ describe('위원 위촉 지원 스키마', () => {
       qualifications: 'perRole',
     })
     expect(commissioningCrossCheck({ roles, qualifications: [judge, recruiter] })).toEqual({})
+    // 스키마를 거쳐도 일반 'invalid' 로 바뀌지 않고 위원별 안내가 나간다
+    expect(
+      errorsOf(commissioningSchema, { ...commissioningInput, roles, qualifications: [judge] })
+    ).toEqual({ qualifications: 'perRole' })
   })
 
   it('서약과 동의가 모두 있어야 한다', () => {

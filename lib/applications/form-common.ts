@@ -5,7 +5,7 @@ import { z } from 'zod'
  *
  * - 해외 신청인을 위해 이름은 문자 종류를 묻지 않고, 전화는 국제 형식(+81 …)을 받으며,
  *   주소는 나라와 관계없이 한 칸으로 받는다.
- * - 오류는 코드(required·email·phone·date·consent·file·invalid)로 돌려주고, 화면이 언어별 문장으로 바꾼다.
+ * - 오류는 코드(required·email·phone·date·consent·file·invalid·perRole)로 돌려주고, 화면이 언어별 문장으로 바꾼다.
  */
 
 export const SHORT = 120
@@ -58,7 +58,7 @@ export const choices = (allowed: readonly string[]) =>
 
 export type FieldErrors<K extends string = string> = Partial<Record<K, string>>
 
-const KNOWN = new Set(['required', 'email', 'phone', 'date', 'consent', 'file', 'bot'])
+const KNOWN = new Set(['required', 'email', 'phone', 'date', 'consent', 'file', 'bot', 'perRole'])
 
 /** zod 오류 → 칸별 첫 오류 코드 */
 export function fieldErrors<K extends string = string>(error: z.ZodError): FieldErrors<K> {
