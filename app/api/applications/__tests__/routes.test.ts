@@ -256,6 +256,16 @@ describe('POST /api/applications/recommended', () => {
     expect(receivedFiles()).toEqual([inserted[0]!.attachment_path])
   })
 
+  it('수상 실적과 필수 실적이 모두 최대 길이여도 자르지 않고 저장한다', async () => {
+    const awards = '가'.repeat(4000)
+    const requiredRecord = `${'나'.repeat(3999)}끝`
+    expect((await sendRecommended({ ...recommendedInput, awards, requiredRecord })).status).toBe(
+      201
+    )
+    expect(String(inserted[0]!.awards_text)).toContain(awards)
+    expect(String(inserted[0]!.awards_text).endsWith('끝')).toBe(true)
+  })
+
   it('저장이 실패해도 첨부를 되돌린다', async () => {
     insertError = { message: 'denied' }
     expect((await sendRecommended()).status).toBe(502)

@@ -65,7 +65,8 @@ export function applicationRow(
     route_raw: app.route,
     membership_raw: app.membership,
     special_basis_raw: app.route === '특별선임' ? (app.specialReason ?? null) : null,
-    awards_text: awards.slice(0, 8000),
+    // 두 칸 모두 스키마가 LONG 으로 막는다 — 합친 값을 자르지 않는다(신청함 기록이 메일과 같아야 한다)
+    awards_text: awards,
     attachment_path: attachmentPath,
   }
 }
