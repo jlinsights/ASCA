@@ -129,13 +129,13 @@ export default function MyApplicationsPage() {
 
   if (authError)
     return (
-      <main className='container py-12 space-y-6 [--shell-max:56rem]'>
+      <div className='container py-12 space-y-6 [--shell-max:56rem]'>
         <p role='alert'>{t('authNativeSessionError')}</p>
         <Button className='min-h-12' onClick={() => void refresh()}>
           {t('authNativeRetry')}
         </Button>
         <MemberHelp />
-      </main>
+      </div>
     )
 
   // 인증 확인·로그인 이동 중에는 신청 통계(빈 0건 포함)를 그리지 않는다
@@ -155,7 +155,7 @@ export default function MyApplicationsPage() {
   if (error)
     return (
       <div className='min-h-screen flex flex-col'>
-        <main className='container flex-1 py-12 space-y-6 [--shell-max:56rem]'>
+        <div className='container flex-1 py-12 space-y-6 [--shell-max:56rem]'>
           <h1 className='font-serif text-3xl'>{t('siteContestMine')}</h1>
           <Alert variant='destructive'>
             <AlertDescription>{error}</AlertDescription>
@@ -164,7 +164,7 @@ export default function MyApplicationsPage() {
             {t('authNativeRetry')}
           </Button>
           <MemberHelp />
-        </main>
+        </div>
         <LayoutFooter />
       </div>
     )
@@ -172,14 +172,14 @@ export default function MyApplicationsPage() {
   if (!account?.artistIds.length)
     return (
       <div className='min-h-screen flex flex-col'>
-        <main className='container flex-1 py-12 space-y-6 [--shell-max:56rem]'>
+        <div className='container flex-1 py-12 space-y-6 [--shell-max:56rem]'>
           <h1 className='font-serif text-3xl'>{t('siteContestMine')}</h1>
           <p className='text-lg leading-relaxed'>{t('authNativeUnlinked')}</p>
           <Button asChild className='min-h-12 text-lg'>
             <Link href='/profile'>{t('claimTitle')}</Link>
           </Button>
           <MemberHelp />
-        </main>
+        </div>
         <LayoutFooter />
       </div>
     )
