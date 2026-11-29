@@ -1,1 +1,1 @@
-📧 Brevo 도메인·발신자 인증과 Supabase SMTP 연결·전환 준비 기록
+🔐 검증된 이메일의 작가 자동 연결과 Super User 수동 연결·RLS 권한 구현

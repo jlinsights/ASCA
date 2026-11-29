@@ -55,6 +55,13 @@ async function ok(result) {
   return result.data
 }
 try {
+  const nativeFixture = await admin.auth.admin.createUser({
+    email: `service-fixture-${randomUUID()}@example.test`,
+    password: `Fixture-${randomUUID()}!`, email_confirm: true,
+  })
+  assert.equal(nativeFixture.error, null)
+  const serviceOwnerId = nativeFixture.data.user.id
+  authUserIds.push(serviceOwnerId)
   // membership_type 기본값이 '준회원' 이고 트리거가 준회원을 hidden 으로 바꾸므로 공개 등급을 명시한다
   await db.query(
     `insert into artists(id,name,visibility,membership_type) values ($1,'archive public','public','초대작가'),($2,'archive hidden','hidden','초대작가'),($3,'archive member','members','초대작가')`,
@@ -158,13 +165,13 @@ try {
   }
   await db.query('set role service_role')
   await db.query('update artists set claimed_by_user_id=$1 where id=$2', [
-    'user_service_only',
+    serviceOwnerId,
     publicArtist,
   ])
   assert.equal(
     (await rows('select claimed_by_user_id from artists where id=$1', [publicArtist]))[0]
       .claimed_by_user_id,
-    'user_service_only'
+    serviceOwnerId
   )
   checks++
   await db.query(`update artworks set status='published' where id=$1`, [pending])
@@ -290,8 +297,8 @@ try {
       await rows("select * from artists where airtable_id='archive-integration-record'")
     )[0]
     await db.query(
-      "update artists set archive_bio='owned', visibility='hidden', claimed_by_user_id='user_archive', certification_grade='verified', profile_image_path='profile/web.webp' where id=$1",
-      [first.id]
+      "update artists set archive_bio='owned', visibility='hidden', claimed_by_user_id=$2, certification_grade='verified', profile_image_path='profile/web.webp' where id=$1",
+      [first.id, serviceOwnerId]
     )
     fields = {
       'Name (Korean)': 'sync second',
@@ -309,7 +316,7 @@ try {
     assert.equal(updated.name, 'sync second')
     assert.equal(updated.archive_bio, 'owned')
     assert.equal(updated.visibility, 'hidden')
-    assert.equal(updated.claimed_by_user_id, 'user_archive')
+    assert.equal(updated.claimed_by_user_id, serviceOwnerId)
     assert.equal(updated.certification_grade, 'verified')
     assert.equal(updated.profile_image_path, 'profile/web.webp')
     const contact = (await rows('select * from artist_contacts where artist_id=$1', [first.id]))[0]
@@ -374,11 +381,11 @@ try {
     if (index === 0) ownerEmail = email
   }
   await db.query('update artists set claimed_by_user_id=$1 where id=any($2::uuid[])', [
-    authUserIds[0],
+    authUserIds[1],
     [rpcPublicArtist, rpcHiddenArtist],
   ])
   await db.query('update artists set claimed_by_user_id=$1 where id=$2', [
-    authUserIds[1],
+    authUserIds[2],
     rpcOtherArtist,
   ])
   const owner = createClient(local.API_URL, local.ANON_KEY, {
@@ -398,7 +405,7 @@ try {
     auth: { persistSession: false, autoRefreshToken: false },
   })
   // Use the second fixture identity to prove the first identity/ownership is not exposed.
-  const listed = await admin.auth.admin.getUserById(authUserIds[1])
+  const listed = await admin.auth.admin.getUserById(authUserIds[2])
   assert.equal(listed.error, null)
   await ok(await other.auth.signInWithPassword({ email: listed.data.user.email, password }))
   const otherOwned = await ok(await other.rpc('get_my_artist_ids'))

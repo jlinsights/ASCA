@@ -4,6 +4,7 @@ import {
 } from '@/lib/db/archive-access'
 import { publicArtistCondition, publicArtworkCondition } from '@/lib/db/archive-access'
 import { auth } from '@/lib/auth/server'
+import { isAdminRole } from '@/lib/auth/supabase/roles'
 import { db } from '@/lib/db'
 import { createIdLoader, DataLoader } from '@/lib/optimization/dataloader'
 import { and, eq, inArray } from 'drizzle-orm'
@@ -105,7 +106,7 @@ async function authenticateUser() {
   const { account } = await auth()
   if (!account) return { user: null, userId: null, artistIds: [] }
   const role: User['role'] =
-    account.role === 'admin' && account.assuranceLevel === 'aal2'
+    isAdminRole(account.role) && account.assuranceLevel === 'aal2'
       ? 'admin'
       : account.artistIds.length
         ? 'artist'

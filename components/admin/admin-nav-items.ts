@@ -18,6 +18,12 @@ export const ADMIN_NAV_ITEMS: readonly AdminNavItem[] = [
     icon: Users,
     label: { ko: '작가 회비 관리', en: 'Artist dues' },
   },
+  {
+    key: 'artist-links',
+    href: '/admin/artist-links',
+    icon: Users,
+    label: { ko: '계정–작가 연결', en: 'Artist accounts' },
+  },
 ]
 
 /** /admin 으로 들어오면 보낼 곳 */

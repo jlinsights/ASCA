@@ -4,7 +4,7 @@ export interface SupabaseAccount {
   email: string
   displayName: string
   locale: 'ko' | 'en' | 'ja' | 'zh'
-  role: 'member' | 'admin'
+  role: 'member' | 'admin' | 'super_admin'
   assuranceLevel: 'aal1' | 'aal2'
   artistIds: string[]
   createdAt: string

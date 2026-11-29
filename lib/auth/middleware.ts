@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getAccount } from '@/lib/auth/server'
+import { isAdminRole, isSuperUser } from '@/lib/auth/supabase/roles'
 import { AccountAuthError } from '@/lib/auth/supabase/account'
 import { RolePermissions, Permission } from '@/lib/auth/permissions'
 
@@ -12,17 +13,19 @@ export interface AuthUser {
   assuranceLevel?: 'aal1' | 'aal2'
   artistIds?: string[]
   permissions?: string[]
+  superAdmin?: boolean
 }
 
 export async function getAuthUser(): Promise<AuthUser | null> {
   const account = await getAccount()
   if (!account) return null
-  const admin = account.role === 'admin' && account.assuranceLevel === 'aal2'
+  const admin = isAdminRole(account.role) && account.assuranceLevel === 'aal2'
   return {
     id: account.id,
     email: account.email,
     firstName: account.displayName,
     role: admin ? 'admin' : 'member',
+    superAdmin: isSuperUser(account),
     assuranceLevel: account.assuranceLevel,
     artistIds: account.artistIds,
     permissions: admin ? RolePermissions.admin : [Permission.READ],

@@ -1,6 +1,7 @@
 import 'server-only'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { SupabaseAccount } from './types'
+import { isAdminRole, isSuperUser } from './roles'
 export type { SupabaseAccount } from './types'
 
 import { AccountAuthError, isInvalidSession } from './errors'
@@ -31,7 +32,7 @@ export async function loadSupabaseAccount(client: SupabaseClient): Promise<Supab
     !profile ||
     profile.id !== user.id ||
     profile.disabled_at ||
-    !['member', 'admin'].includes(profile.role)
+    !['member', 'admin', 'super_admin'].includes(profile.role)
   ) {
     return null
   }
@@ -45,6 +46,8 @@ export async function loadSupabaseAccount(client: SupabaseClient): Promise<Supab
     throw new AccountAuthError('AUTH_UNAVAILABLE', 503)
   }
 
+  const { error: linkError } = await client.rpc('ensure_my_artist_link')
+  if (linkError) throw new AccountAuthError('AUTH_UNAVAILABLE', 503)
   const { data: artists, error: artistError } = await client.rpc('get_my_artist_ids')
   if (artistError || !Array.isArray(artists)) {
     throw new AccountAuthError('AUTH_UNAVAILABLE', 503)
@@ -71,13 +74,13 @@ export async function requireSupabaseAccount(client: SupabaseClient): Promise<Su
 
 export async function requireSupabaseAdmin(client: SupabaseClient): Promise<SupabaseAccount> {
   const account = await requireSupabaseAccount(client)
-  if (account.role !== 'admin') throw new AccountAuthError('FORBIDDEN', 403)
+  if (!isAdminRole(account.role)) throw new AccountAuthError('FORBIDDEN', 403)
   if (account.assuranceLevel !== 'aal2') throw new AccountAuthError('MFA_REQUIRED', 403)
   return account
 }
 
 /** Use only with an account freshly loaded by loadSupabaseAccount on the server. */
 export function canManageArtist(account: SupabaseAccount, artistId: string): boolean {
-  if (account.role === 'admin') return account.assuranceLevel === 'aal2'
+  if (isSuperUser(account)) return true
   return account.artistIds.includes(artistId)
 }

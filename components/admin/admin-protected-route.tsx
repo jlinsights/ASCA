@@ -1,6 +1,7 @@
 'use client'
 
 import { useAccount } from '@/components/auth/session-provider'
+import { isAdminRole } from '@/lib/auth/supabase/roles'
 import { useRouter } from 'next/navigation'
 
 interface AdminProtectedRouteProps {
@@ -23,7 +24,7 @@ export default function AdminProtectedRoute({ children }: AdminProtectedRoutePro
     )
   }
 
-  if (!isSignedIn || user?.role !== 'admin' || user.assuranceLevel !== 'aal2') {
+  if (!isSignedIn || !user || !isAdminRole(user.role) || user.assuranceLevel !== 'aal2') {
     return (
       <div className='flex items-center justify-center min-h-screen'>
         <div className='text-center space-y-4'>

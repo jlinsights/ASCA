@@ -145,7 +145,7 @@ describe('Supabase account authority', () => {
     expect(f.from).not.toHaveBeenCalled()
   })
 
-  it('requires MFA for admin access, including other artists', async () => {
+  it('requires MFA for admin access and reserves all-artist access for Super User', async () => {
     const f = fixture()
     f.maybeSingle.mockResolvedValue({
       data: { id: userId, role: 'admin', display_name: '관리자', locale: 'ko', disabled_at: null },
@@ -159,7 +159,8 @@ describe('Supabase account authority', () => {
     })
     f.getClaims.mockResolvedValue({ data: { claims: { sub: userId, aal: 'aal2' } }, error: null })
     const admin = await requireSupabaseAdmin(f.client)
-    expect(canManageArtist(admin, userId)).toBe(true)
+    expect(canManageArtist(admin, userId)).toBe(false)
+    expect(canManageArtist({ ...admin, role: 'super_admin' }, userId)).toBe(true)
   })
 
   it.each([

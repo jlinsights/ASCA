@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useState, type FormEvent } from 'react'
 import { useAccount } from './session-provider'
+import { isAdminRole } from '@/lib/auth/supabase/roles'
 import { useLanguage } from '@/contexts/language-context'
 import { createAuthBrowserClient } from '@/lib/auth/supabase/browser'
 import { Button } from '@/components/ui/button'
@@ -72,7 +73,7 @@ export function AccountPanel() {
           <Link href='/archive/submit'>{t('authNativeArchive')}</Link>
         </Button>
       )}
-      {user.role === 'admin' && (
+      {isAdminRole(user.role) && (
         <Button asChild variant='outline'>
           <Link href={user.assuranceLevel === 'aal2' ? '/admin' : '/auth/mfa?next=/admin'}>
             {t('authNativeMfaTitle')}

@@ -48,8 +48,8 @@ export async function getAuthContext(_request: NextRequest): Promise<AuthContext
   if (!authUser?.id) return null
   const userId = authUser.id
   const isAdmin = authUser.role === 'admin' && authUser.assuranceLevel === 'aal2'
-  const roles = isAdmin ? [Role.ADMIN] : [Role.MEMBER]
-  const permissions = getPermissionsForRole(isAdmin ? Role.ADMIN : Role.MEMBER)
+  const roles = authUser.superAdmin ? [Role.SUPER_ADMIN, Role.ADMIN] : isAdmin ? [Role.ADMIN] : [Role.MEMBER]
+  const permissions = getPermissionsForRole(authUser.superAdmin ? Role.SUPER_ADMIN : isAdmin ? Role.ADMIN : Role.MEMBER)
 
   return {
     userId,

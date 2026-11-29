@@ -5,6 +5,7 @@ export type Database = {
     Tables: {
       account_profiles: {
         Row: {
+          auto_link_disabled: boolean
           created_at: string
           disabled_at: string | null
           display_name: string
@@ -14,6 +15,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          auto_link_disabled?: boolean
           created_at?: string
           disabled_at?: string | null
           display_name?: string
@@ -23,6 +25,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          auto_link_disabled?: boolean
           created_at?: string
           disabled_at?: string | null
           display_name?: string
@@ -1142,6 +1145,30 @@ export type Database = {
       }
     }
     Functions: {
+      admin_artist_link: {
+        Args: { p_artist_id: string }
+        Returns: {
+          account_id: string
+        }[]
+      }
+      admin_find_accounts: {
+        Args: { p_email: string }
+        Returns: {
+          account_id: string
+          display_name: string
+          email: string
+        }[]
+      }
+      admin_set_artist_link: {
+        Args: {
+          p_account_id: string
+          p_artist_id: string
+          p_expected_account_id: string
+        }
+        Returns: boolean
+      }
+      can_edit_artist: { Args: { p_artist_id: string }; Returns: boolean }
+      ensure_my_artist_link: { Args: never; Returns: boolean }
       get_my_artist_ids: {
         Args: never
         Returns: {
@@ -1161,6 +1188,7 @@ export type Database = {
         Returns: undefined
       }
       is_archive_path: { Args: { value: string }; Returns: boolean }
+      is_super_user: { Args: never; Returns: boolean }
     }
     Enums: {
       artwork_category:
