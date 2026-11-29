@@ -58,3 +58,40 @@ export const commissioningInput = {
   language: 'ko',
   nickname: '',
 }
+
+export const entryInput = {
+  divisions: ['한글', '한문'],
+  grade: '일반작가',
+  name: '사아자',
+  nameHanja: '',
+  penName: '테스트호',
+  birthDate: '1980-03-03',
+  phone: '010-0000-0001',
+  email: 'Entrant@Example.com',
+  country: '대한민국',
+  address: '테스트 주소 3',
+  career: '',
+  works: [
+    {
+      title: '테스트 명제 하나',
+      script: '해서',
+      size: '전지',
+      sizeNote: '무시될 값',
+      framing: '족자',
+      source: '',
+    },
+    {
+      title: '테스트 명제 둘',
+      script: '',
+      size: '기타 규격',
+      sizeNote: '60×40cm',
+      framing: '액자',
+      source: '테스트 출처',
+    },
+  ],
+  returnMethod: '착불 택배로 반송',
+  pledge: true,
+  consent: true,
+  language: 'en',
+  nickname: '',
+}

@@ -23,6 +23,8 @@ describe('privacy policy — processing entrustment', () => {
     render(<PrivacyPolicyPage />)
     expect(screen.getByText(/수탁자: Brevo SAS\(프랑스/)).toBeInTheDocument()
     expect(screen.getByText(/이전되는 국가: 프랑스/)).toBeInTheDocument()
-    expect(screen.getByText(/추천·초대작가 신청 및 위원 위촉 지원:/)).toBeInTheDocument()
+    expect(
+      screen.getByText(/추천·초대작가 신청, 위원 위촉 지원 및 공모전 출품원서:/)
+    ).toBeInTheDocument()
   })
 })

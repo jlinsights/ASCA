@@ -5,10 +5,12 @@ import { checkOrigin } from '@/lib/security/origin-check'
 import {
   PORTFOLIO_PATH,
   commissioningInput,
+  entryInput,
   recommendedInput,
 } from '@/lib/applications/__fixtures__/online-forms'
 import { POST as recommended } from '../recommended/route'
 import { POST as commissioning } from '../commissioning/route'
+import { POST as entry } from '../entry/route'
 import { POST as upload } from '../upload/route'
 
 jest.mock('@/lib/archive/writer', () => ({ archiveWriter: jest.fn() }))
@@ -445,6 +447,41 @@ describe('POST /api/applications/commissioning', () => {
     brevoStatus = 400
     expect((await sendCommissioning(withFile)).status).toBe(502)
     expect(stored).toEqual([PORTFOLIO_PATH])
+  })
+})
+
+describe('POST /api/applications/entry', () => {
+  const sendEntry = (body: unknown = entryInput) => post(entry, '/api/applications/entry', body)
+
+  it('요약 메일 한 통으로 접수한다(저장·첨부 없음)', async () => {
+    const response = await sendEntry()
+    expect(response.status).toBe(201)
+    const { data } = await response.json()
+    expect(data.applicationId).toMatch(/^ep[A-Za-z0-9]{20}$/)
+    expect(inserted).toHaveLength(0)
+    expect(mails).toHaveLength(1)
+    expect(mails[0]!.tags).toEqual(['entry-application'])
+    expect(mails[0]!.htmlContent).toContain('테스트 명제 둘')
+  })
+
+  it('작품 칸 오류를 그 칸 이름으로 돌려준다', async () => {
+    const bad = { ...entryInput, works: [{ ...entryInput.works[0], title: '' }] }
+    const response = await sendEntry(bad)
+    expect(response.status).toBe(422)
+    expect((await response.json()).fields).toEqual({ 'works.0.title': 'required' })
+    expect(mails).toHaveLength(0)
+  })
+
+  it('메일 결과가 불확실하면 MAIL_UNCERTAIN, 거절되면 MAIL_FAILED 다', async () => {
+    brevoLost = true
+    const lost = await sendEntry()
+    expect(lost.status).toBe(502)
+    expect((await lost.json()).code).toBe('MAIL_UNCERTAIN')
+    brevoLost = false
+    brevoStatus = 400
+    const rejected = await sendEntry()
+    expect(rejected.status).toBe(502)
+    expect((await rejected.json()).code).toBe('MAIL_FAILED')
   })
 })
 

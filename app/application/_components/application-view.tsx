@@ -14,14 +14,14 @@ import {
   LedgerTable,
   RegCite,
 } from '@/components/apply/apply-parts'
-import { TallyEmbed } from '@/components/apply/tally-embed'
 import { CONTACT_LABELS } from '@/app/contests/_components/contest-i18n'
 import { useLanguage } from '@/contexts/language-context'
 import { OFFICE, formatAddress } from '@/lib/content/contact-info'
 import type { Language } from '@/lib/i18n/types'
-import { ENTRY_FAQ_IDS, ENTRY_TALLY_FORM_ID, PODCAST_EMBED } from './application-data'
+import { ENTRY_FAQ_IDS, PODCAST_EMBED } from './application-data'
 import { localizeApplication } from './application-copy'
 import { localizeAwards } from './award-copy'
+import { EntryForm } from './entry-form'
 
 const heroAction =
   'inline-flex min-h-11 items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-medium transition-colors'
@@ -94,28 +94,7 @@ export function ApplicationView() {
             title={ui('applyTitle')}
             lede={ui('applyLede')}
           />
-          <div className='asca-apply__form'>
-            <div className='asca-apply__form-head'>
-              <h3 className='asca-apply__form-title'>
-                {ui('formTitle')}
-                <small>{ui('formRecommended')}</small>
-              </h3>
-              <p className='asca-apply__form-hint'>
-                <span lang='ko'>한국어</span> · <span lang='zh-Hant'>中文</span> ·{' '}
-                <span lang='ja'>日本語</span> · <span lang='en'>English</span>
-              </p>
-            </div>
-            <TallyEmbed
-              formId={ENTRY_TALLY_FORM_ID}
-              title={ui('formFrameTitle')}
-              initialHeight={720}
-              labels={{
-                fallback: ui('formFallback'),
-                openNew: ui('formOpenNew'),
-                newWindow: ui('newWindow'),
-              }}
-            />
-          </div>
+          <EntryForm />
           <DownloadList items={copy.downloads} newWindow={ui('newWindow')} />
           {/* 공모요강 플립북 5~7쪽에 출품원서 양식이 들어 있다 — 플립북에서 내려받거나 바로 인쇄할 수 있다 (2026-10-31) */}
           <p className='asca-apply__flipnote'>

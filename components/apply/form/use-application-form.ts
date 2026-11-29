@@ -42,6 +42,17 @@ export function useApplicationForm<V extends Record<string, unknown>>(options: O
     })
   }, [])
 
+  /** 조건에 맞는 칸 오류를 지운다 — 칸 이름이 번호로 바뀌는 반복 칸(출품 작품)에 쓴다 */
+  const clearErrors = useCallback((match: (field: string) => boolean) => {
+    setErrors(current => {
+      const keys = Object.keys(current).filter(match)
+      if (keys.length === 0) return current
+      const next = { ...current }
+      for (const key of keys) delete next[key]
+      return next
+    })
+  }, [])
+
   const errorsFor = useCallback(
     (fields: readonly string[], candidate: V): FieldErrors => {
       const parsed = schema.safeParse(candidate)
@@ -130,7 +141,7 @@ export function useApplicationForm<V extends Record<string, unknown>>(options: O
     return null
   }, [endpoint, errorsFor, steps, values])
 
-  return { values, set, errors, step, goTo, checkStep, submit, status }
+  return { values, set, errors, clearErrors, step, goTo, checkStep, submit, status }
 }
 
 export type ApplicationForm<V extends Record<string, unknown>> = ReturnType<
