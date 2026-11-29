@@ -1,4 +1,4 @@
-import { CONTEST_23 } from '@/app/contests/_components/contest-23-data'
+import { CONTEST_23, koDate } from '@/app/contests/_components/contest-23-data'
 import { OTHER_SIZE, entryFee, type EntryApplication } from './entry-form'
 import { LANGUAGE_NAME, buildSummary, kst, type MailContent } from './mail'
 
@@ -49,7 +49,10 @@ export function entrySummary(app: EntryApplication, ctx: EntryReceipt): MailCont
             '입금 계좌',
             `${CONTEST_23.account.bank} ${CONTEST_23.account.number} ${CONTEST_23.account.holder}`,
           ],
-          ['작품 반환', app.returnMethod],
+          [
+            '작품 반출',
+            `${koDate(CONTEST_23.exhibitionEnd)} 철수 시간, 전시장 현장 (공모요강 — 택배 반송 없음)`,
+          ],
           ['작품명제 목록', titles.join('\n')],
         ],
       },

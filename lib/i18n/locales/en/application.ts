@@ -217,6 +217,8 @@ const application: Record<string, string> = {
   'ap.form.worksLede': 'Enter your works one at a time. Press "Add a work" below to add another.',
   'ap.form.worksMounting':
     'Submit works backed only, without mounting. Works you have framed or mounted as scrolls yourself are not accepted.',
+  'ap.form.worksPickup':
+    'Collect your works at the venue during take-down on the last day of the exhibition. Works are not shipped back, and the association is not responsible for works left uncollected.',
   'ap.form.workHeading': 'Work {n}',
   'ap.form.workRemove': 'Remove work {n}',
   'ap.form.workDivision': 'Division for this work',
@@ -238,10 +240,6 @@ const application: Record<string, string> = {
   'ap.form.workCount': '{n} / {max}',
   'ap.form.workMax': 'This form takes up to {max} works. Contact the secretariat to enter more.',
   'ap.form.worksError': 'Enter at least one work.',
-  'ap.form.returnMethod': 'Return of works',
-  'ap.form.returnMethodHint': 'How you will get your works back after the exhibition.',
-  'ap.form.return0': 'Collect at the venue',
-  'ap.form.return1': 'Ship back, paid on delivery',
   'ap.form.pledge':
     'I pledge to follow the regulations of the Asian Society of Calligraphic Arts and agree to the following regarding this entry.',
   'ap.form.pledge1':

@@ -201,6 +201,8 @@ const application: Record<string, string> = {
     '낼 작품을 한 점씩 적어 주세요. 작품을 더하려면 아래 "작품 더하기"를 누릅니다.',
   'ap.form.worksMounting':
     '작품은 배접만 한 상태(미표구)로 냅니다. 액자·족자 등 직접 표구한 작품은 공모전에 접수하지 않습니다.',
+  'ap.form.worksPickup':
+    '작품은 전시 종료일 철수 시간에 전시장에서 찾아가 주세요. 택배로 돌려보내지 않으며, 찾아가지 않은 작품은 협회가 보관 책임을 지지 않습니다.',
   'ap.form.workHeading': '작품 {n}',
   'ap.form.workRemove': '작품 {n} 빼기',
   'ap.form.workDivision': '이 작품의 부문',
@@ -220,10 +222,6 @@ const application: Record<string, string> = {
   'ap.form.workCount': '{n} / {max}점',
   'ap.form.workMax': '이 양식에는 {max}점까지 적을 수 있습니다. 더 내려면 사무국에 문의해 주세요.',
   'ap.form.worksError': '작품을 한 점 이상 적어 주세요.',
-  'ap.form.returnMethod': '작품 반환',
-  'ap.form.returnMethodHint': '전시가 끝난 뒤 작품을 돌려받는 방법입니다.',
-  'ap.form.return0': '전시장에서 직접 반출',
-  'ap.form.return1': '착불 택배로 반송',
   'ap.form.pledge':
     '본인은 동양서예협회 제반 규정을 준수할 것을 서약하며 출품에 관하여 다음 사항에 동의합니다.',
   'ap.form.pledge1':

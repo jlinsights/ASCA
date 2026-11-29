@@ -89,7 +89,6 @@ export const entryInput = {
       source: '테스트 출처',
     },
   ],
-  returnMethod: '착불 택배로 반송',
   pledge: true,
   consent: true,
   language: 'en',

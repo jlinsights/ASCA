@@ -26,6 +26,7 @@ import {
  *   그중 한 부문을 받고, 한 부문이면 모든 작품을 그 부문으로 채운다.
  * - 표구는 받지 않는다 — 공모전은 배접 후 미표구 작품만 접수한다(공모요강). 작가가 직접 표구한
  *   작품은 받지 않으므로 고를 것이 없다. 입선 이상의 표구는 협회가 한다(회원 및 회비 규정 제8조).
+ * - 작품 반출도 받지 않는다 — 전시 종료일 철수 시간에 현장에서 찾아가는 것뿐이다(공모요강).
  * - 칸 오류는 첫 단계 이름만 남기므로(fieldErrors), 작품 칸 오류는 'works.<번호>.<칸>' 이름으로 따로 낸다.
  */
 
@@ -40,7 +41,6 @@ export const ENTRY_GRADES = [FIRST_ENTRY, ...ENTRY_FEES.map(row => row.cells[0]!
 
 export const OTHER_SIZE = '기타 규격'
 export const ENTRY_SIZES = [...SIZES.map(size => size.name), OTHER_SIZE] as const
-export const RETURN_METHODS = ['전시장에서 직접 반출', '착불 택배로 반송'] as const
 
 export const MAX_WORKS = 9
 
@@ -123,7 +123,6 @@ export const entrySchema = z
     career: optional(LONG),
 
     works: z.array(work).min(1, 'required').max(MAX_WORKS, 'invalid'),
-    returnMethod: z.enum(RETURN_METHODS, { errorMap: () => ({ message: 'required' }) }),
 
     pledge: consent,
     consent,
@@ -159,7 +158,7 @@ export const WORK_FIELDS = Array.from({ length: MAX_WORKS }, (_, i) =>
 export const ENTRY_STEPS = [
   ['divisions', 'grade'],
   ['name', 'nameHanja', 'penName', 'birthDate', 'phone', 'email', 'country', 'address', 'career'],
-  ['works', 'returnMethod', ...WORK_FIELDS],
+  ['works', ...WORK_FIELDS],
   ['pledge', 'consent'],
 ] as const
 

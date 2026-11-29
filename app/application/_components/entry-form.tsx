@@ -20,7 +20,6 @@ import {
   ENTRY_SIZES,
   ENTRY_STEPS,
   OTHER_SIZE,
-  RETURN_METHODS,
   blankWork,
   entryCrossCheck,
   entryFee,
@@ -53,7 +52,6 @@ interface Values extends Record<string, unknown> {
   address: string
   career: string
   works: EntryWork[]
-  returnMethod: string
   pledge: boolean
   consent: boolean
   language: Language
@@ -73,7 +71,6 @@ const blank = (language: Language): Values => ({
   address: '',
   career: '',
   works: [blankWork()],
-  returnMethod: '',
   pledge: false,
   consent: false,
   language,
@@ -113,11 +110,7 @@ export function EntryForm() {
         ? { value, label: t('ap.form.sizeOther'), detail: t('ap.form.sizeOtherDetail') }
         : { value, label: copy.sizes[i]?.name ?? value, detail: copy.sizes[i]?.size }
     )
-    const returns: Choice[] = RETURN_METHODS.map((value, i) => ({
-      value,
-      label: t(`ap.form.return${i}`),
-    }))
-    return { divisions, grades, sizes, returns }
+    return { divisions, grades, sizes }
   }, [copy, t])
 
   const labelOf = (list: readonly Choice[], value: string) =>
@@ -315,6 +308,7 @@ export function EntryForm() {
         <div className='af-group'>
           <p className='af-step-lede'>{f('worksLede')}</p>
           <p className='af-step-lede'>{f('worksMounting')}</p>
+          <p className='af-step-lede'>{f('worksPickup')}</p>
           <EntryWorks
             works={v.works}
             errors={e}
@@ -327,17 +321,6 @@ export function EntryForm() {
             label={f}
             onChange={works => set('works', works)}
             clearErrors={form.clearErrors}
-          />
-          <ChoiceField
-            name='returnMethod'
-            legend={f('returnMethod')}
-            hint={f('returnMethodHint')}
-            required
-            columns={2}
-            choices={options.returns}
-            value={v.returnMethod}
-            error={e.returnMethod}
-            onChange={value => set('returnMethod', value as string)}
           />
         </div>
       ) : null}
@@ -394,10 +377,6 @@ export function EntryForm() {
                       .filter(Boolean)
                       .join(' · '),
                   })),
-                  {
-                    label: f('returnMethod'),
-                    value: v.returnMethod && labelOf(options.returns, v.returnMethod),
-                  },
                 ],
               },
             ]}

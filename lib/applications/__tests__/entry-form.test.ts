@@ -67,20 +67,18 @@ describe('출품원서 스키마', () => {
     expect(errorsOf({ ...entryInput, works: many })).toEqual({ works: 'invalid' })
   })
 
-  it('부문·구분·반환·서약·동의가 없으면 그 칸 오류다', () => {
+  it('부문·구분·서약·동의가 없으면 그 칸 오류다', () => {
     expect(
       errorsOf({
         ...entryInput,
         divisions: ['서양화'],
         grade: '명예작가',
-        returnMethod: '',
         pledge: false,
         consent: false,
       })
     ).toEqual({
       divisions: 'invalid',
       grade: 'required',
-      returnMethod: 'required',
       pledge: 'consent',
       consent: 'consent',
     })
@@ -130,6 +128,9 @@ describe('출품원서 요약 메일', () => {
     // 표구는 고르지 않는다 — 공모전은 배접 후 미표구로만 받는다(공모요강)
     expect(text).toContain('- 제출 상태: 배접 후 미표구')
     expect(text).not.toContain('- 표구:')
+    // 반출은 고르지 않는다 — 전시 종료일 현장 반출뿐이다(공모요강)
+    expect(text).toContain('- 작품 반출: 2027년 4월 30일')
+    expect(text).not.toContain('작품 반환')
     expect(text).toContain('- 규격: 기타 규격: 60×40cm')
     expect(text).toContain('- 출품료: 110,000원')
     expect(text).toContain('100-028-611714')

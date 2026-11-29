@@ -205,6 +205,8 @@ const application: Record<string, string> = {
     '出品する作品を1点ずつ記入してください。作品を追加するには下の「作品を追加」を押します。',
   'ap.form.worksMounting':
     '作品は裏打ちのみ（未表装）で出品してください。額装・掛軸など自分で表装した作品は受け付けません。',
+  'ap.form.worksPickup':
+    '作品は展示最終日の撤収時間に会場で引き取ってください。宅配での返送はなく、引き取られなかった作品の保管について協会は責任を負いません。',
   'ap.form.workHeading': '作品 {n}',
   'ap.form.workRemove': '作品 {n} を削除',
   'ap.form.workDivision': 'この作品の部門',
@@ -225,10 +227,6 @@ const application: Record<string, string> = {
   'ap.form.workMax':
     'このフォームには{max}点まで記入できます。さらに出品する場合は事務局にお問い合わせください。',
   'ap.form.worksError': '作品を1点以上記入してください。',
-  'ap.form.returnMethod': '作品の返却',
-  'ap.form.returnMethodHint': '展示終了後に作品を受け取る方法です。',
-  'ap.form.return0': '会場で直接引き取り',
-  'ap.form.return1': '着払い宅配で返送',
   'ap.form.pledge':
     '私は東洋書芸協会の諸規定を遵守することを誓約し、出品に関して次の事項に同意します。',
   'ap.form.pledge1': '出品作は本人が自ら臨書または創作した作品であり、他人の著作権を侵害しません。',
