@@ -33,7 +33,7 @@ SELECT grant하지 않는다. 감사 기록에는 Supabase 계정 ID, 작가 ID�
 
 | 화면 입력                  | DB 열                                                   |
 | -------------------------- | ------------------------------------------------------- |
-| 이름 / 영문 / 한자         | name / name_en / name_zh                                |
+| 이름 / 영문 / 한자         | name / name_en / 일본 작가 name_ja, 그 외 name_zh       |
 | 호                         | art_name_ko 또는 art_name_hanja                         |
 | 소개 / 영문 소개           | bio / bio_en                                            |
 | 출생연도 / 전문 분야       | birth_year / specialties                                |
@@ -43,13 +43,17 @@ SELECT grant하지 않는다. 감사 기록에는 Supabase 계정 ID, 작가 ID�
 | 대표 작품                  | featured_artwork_id                                     |
 | 사진                       | profile_image_path (서버 생성 경로), profile_image=NULL |
 
-이름 편집은 2026-10-25 사용자 요청으로 허용했다. 이름이 바뀌어도 slug는 자동
-변경하지 않는다. 본인이 주소를 명시적으로 바꾸면 기존 주소를 slug_aliases에
-보존한다. 현재 주소와 옛 주소를 포함해 다른 작가의 주소를 가져올 수 없으며, DB
-잠금으로 동시 중복을 막는다. 호는 한자 우선으로 표시하되, 호를 고치지 않은
-저장은 기존 한글·한자 두 열을 유지한다. SNS는 플랫폼별 ID/전체 HTTPS 주소를
-정규화하고, 임의 주소를 서버에서 가져오지 않는다. 사용자 글은 HTML로 해석하지
-않는다.
+이름 편집은 2026-10-25 사용자 요청으로 허용했다. 한자 이름은 서버가 읽은 국적에
+따라 일본 작가의 원어 이름(name_ja) 또는 name_zh에 저장한다. 국적이나 DB 열
+이름을 요청으로 지정할 수 없다. 고치지 않은 한자 이름은 보내지 않아 기존 번역을
+유지한다. 일본 작가가 한자 이름을 명시적으로 지우면 name_ja와 예전 대체값
+name_zh를 함께 비워 다른 이름이 되살아나지 않게 한다. 이전 값은 수정 이력에서
+확인하고 되돌릴 수 있다. 이름이 바뀌어도 slug는 자동 변경하지 않는다. 본인이
+주소를 명시적으로 바꾸면 기존 주소를 slug_aliases에 보존한다. 현재 주소와 옛
+주소를 포함해 다른 작가의 주소를 가져올 수 없으며, DB 잠금으로 동시 중복을
+막는다. 호는 한자 우선으로 표시하되, 호를 고치지 않은 저장은 기존 한글·한자 두
+열을 유지한다. SNS는 플랫폼별 ID/전체 HTTPS 주소를 정규화하고, 임의 주소를
+서버에서 가져오지 않는다. 사용자 글은 HTML로 해석하지 않는다.
 
 `career_entries=NULL`이면 기존 소개·수상·전시에서 경력을 추출한다. 새 구조가
 있으면 해당 경력을 우선한다. `[]`는 경력을 지웠다는 뜻이다. 대표 작품은 본인의
@@ -100,12 +104,12 @@ published 작품 중에서만 대표 작품을 찾는다. 작품이 비공개가
 
 1. 운영 DB 변경 전 `~/Developer/Archive/`에 기존 스키마·권한·Storage 설정을
    비공개로 백업한다. 기존 값 갱신이 필요하면 이전 값을 WHERE 조건에 건다.
-2. `20261025210000_member_artist_profiles.sql` →
-   `20261025210100_member_portrait_bucket.sql` →
-   `20261025210200_artist_message_featured_work.sql` →
-   `20261025210300_member_profile_revision_fields.sql` →
-   `20261025210400_member_artist_page_slug.sql` →
-   `20261025210500_featured_work_visibility_guard.sql` 순서로 적용한다. 기존
+2. `20261025220000_member_artist_profiles.sql` →
+   `20261025220100_member_portrait_bucket.sql` →
+   `20261025220200_artist_message_featured_work.sql` →
+   `20261025220300_member_profile_revision_fields.sql` →
+   `20261025220400_member_artist_page_slug.sql` →
+   `20261025220500_featured_work_visibility_guard.sql` 순서로 적용한다. 기존
    마이그레이션 재실행이나 db:push는 하지 않는다.
 3. 새 공개 열 SELECT grant, 비공개 버킷·정책과 생성 타입을 확인한 다음 배포한다.
 4. 연결된 가짜 계정으로 업로드→저장→공개 페이지와 숨김 후 사진 404를 확인한다.

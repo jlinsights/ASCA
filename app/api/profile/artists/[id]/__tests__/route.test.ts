@@ -151,6 +151,40 @@ it('reads the owned hidden artist with a safe response projection and private ca
   expect(auditTrail.trackDataChange).not.toHaveBeenCalled()
 })
 
+it('reads and updates the Japanese native name using the stored nationality', async () => {
+  query.maybeSingle.mockResolvedValue({
+    data: { ...row, nationality: '日本', name_ja: '書家一', name_zh: '書家舊' },
+    error: null,
+  })
+  expect((await (await read()).json()).data.nameHanja).toBe('書家一')
+  expect((await patch({ nameHanja: '書家二' })).status).toBe(200)
+  expect(query.rpc).toHaveBeenCalledWith(
+    'apply_member_artist_profile_edit',
+    expect.objectContaining({ p_patch: { name_ja: '書家二' } })
+  )
+})
+
+it('keeps the Chinese Han name in name_zh', async () => {
+  query.maybeSingle.mockResolvedValue({ data: { ...row, nationality: '中國' }, error: null })
+  expect((await patch({ nameHanja: '書家二' })).status).toBe(200)
+  expect(query.rpc).toHaveBeenCalledWith(
+    'apply_member_artist_profile_edit',
+    expect.objectContaining({ p_patch: { name_zh: '書家二' } })
+  )
+})
+
+it.each(['', null])('clears both Japanese native-name sources for an explicit %p', async name => {
+  query.maybeSingle.mockResolvedValue({
+    data: { ...row, nationality: '日本', name_ja: '書家一', name_zh: '書家舊' },
+    error: null,
+  })
+  expect((await patch({ nameHanja: name })).status).toBe(200)
+  expect(query.rpc).toHaveBeenCalledWith(
+    'apply_member_artist_profile_edit',
+    expect.objectContaining({ p_patch: { name_ja: name, name_zh: name } })
+  )
+})
+
 it.each([
   'membership_type',
   'membershipType',
@@ -169,6 +203,9 @@ it.each([
   'location',
   'yearsActive',
   'bio_en',
+  'nationality',
+  'name_ja',
+  'nameJa',
 ])('rejects the unsupported or protected field %s without opening the writer', async key => {
   expect((await patch({ bio: 'new', [key]: 'unauthorized' })).status).toBe(400)
   expect(archiveWriter).not.toHaveBeenCalled()
@@ -232,6 +269,13 @@ it('removes only the new upload when the DB definitively reports a conflict', as
   expect(remove).toHaveBeenCalledWith([
     expect.stringMatching(new RegExp(`^member-portraits/${id}/`)),
   ])
+})
+
+it('maps the explicit database HTTP conflict without turning it into an unavailable error', async () => {
+  query.rpc.mockResolvedValueOnce({ data: null, error: { code: 'PT409' } })
+  const response = await patch({ bio: 'stale fixture', expectedUpdatedAt: null })
+  expect(response.status).toBe(409)
+  expect((await response.json()).code).toBe('PROFILE_CONFLICT')
 })
 it('accepts the explicitly authorized names/message while keeping ownership immutable', async () => {
   expect(

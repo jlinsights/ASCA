@@ -125,7 +125,36 @@ try {
     await service.from('artist_profile_revisions').select('changes').eq('id', revision).single()
   )
   assert.deepEqual(Object.keys(history.changes), ['artist_message'])
-  denied(await service.rpc('apply_member_artist_profile_edit', editArgs))
+  const nativeRevision = ok(
+    await service.rpc('apply_member_artist_profile_edit', {
+      ...editArgs,
+      p_patch: { name_ja: '試驗書家' },
+      p_check_version: false,
+    })
+  )
+  assert.equal(
+    ok(await anon.from('artists').select('name_ja').eq('id', artist).single()).name_ja,
+    '試驗書家'
+  )
+  assert.deepEqual(
+    Object.keys(
+      ok(
+        await service
+          .from('artist_profile_revisions')
+          .select('changes')
+          .eq('id', nativeRevision)
+          .single()
+      ).changes
+    ),
+    ['name_ja']
+  )
+  const staleEdit = await service.rpc('apply_member_artist_profile_edit', editArgs)
+  denied(staleEdit)
+  assert.equal(
+    staleEdit.error.code,
+    'PT409',
+    JSON.stringify({ status: staleEdit.status, error: staleEdit.error })
+  )
   denied(
     await service.rpc('apply_member_artist_profile_edit', {
       ...editArgs,

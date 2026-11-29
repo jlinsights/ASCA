@@ -11,14 +11,16 @@ const CHINA = new Set(['中國', '中国', '중국', 'china', 'cn', 'chn'])
 const HAN = /\p{Script=Han}/u
 const HANGUL = /\p{Script=Hangul}/u
 
+export function artistNativeCountry(nationality: string | null | undefined): 'ja' | 'zh' | null {
+  const country = nationality?.trim().toLowerCase() ?? ''
+  return JAPAN.has(country) ? 'ja' : CHINA.has(country) ? 'zh' : null
+}
+
 /** A recorded native Han name for Japan/China; null when no suitable name is stored. */
 export function artistNativeHanName(artist: ArtistNames): string | null {
-  const country = artist.nationality?.trim().toLowerCase() ?? ''
-  const candidates = JAPAN.has(country)
-    ? [artist.nameJa, artist.nameZh]
-    : CHINA.has(country)
-      ? [artist.nameZh]
-      : []
+  const country = artistNativeCountry(artist.nationality)
+  const candidates =
+    country === 'ja' ? [artist.nameJa, artist.nameZh] : country === 'zh' ? [artist.nameZh] : []
   return (
     candidates
       .map(value => value?.trim())

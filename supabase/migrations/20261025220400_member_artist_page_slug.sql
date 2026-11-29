@@ -34,7 +34,7 @@ DECLARE
 BEGIN
   IF jsonb_typeof(p_values) <> 'object' OR EXISTS (
     SELECT 1 FROM jsonb_object_keys(p_values) AS k(key)
-    WHERE k.key NOT IN ('slug', 'name', 'name_en', 'name_zh', 'art_name_ko', 'art_name_hanja', 'bio', 'bio_en', 'birth_year', 'specialties', 'career_entries', 'social_links', 'profile_image', 'profile_image_path', 'artist_message', 'featured_artwork_id')
+    WHERE k.key NOT IN ('slug', 'name', 'name_en', 'name_ja', 'name_zh', 'art_name_ko', 'art_name_hanja', 'bio', 'bio_en', 'birth_year', 'specialties', 'career_entries', 'social_links', 'profile_image', 'profile_image_path', 'artist_message', 'featured_artwork_id')
   ) THEN
     RAISE EXCEPTION 'unsupported profile field' USING ERRCODE = '22023';
   END IF;
@@ -42,6 +42,7 @@ BEGIN
   UPDATE public.artists AS a SET
     slug = CASE WHEN p_values ? 'slug' THEN p_values->>'slug' ELSE a.slug END,
     name = CASE WHEN p_values ? 'name' THEN p_values->>'name' ELSE a.name END,
+    name_ja = CASE WHEN p_values ? 'name_ja' THEN p_values->>'name_ja' ELSE a.name_ja END,
     name_zh = CASE WHEN p_values ? 'name_zh' THEN p_values->>'name_zh' ELSE a.name_zh END,
     art_name_ko = CASE WHEN p_values ? 'art_name_ko' THEN p_values->>'art_name_ko' ELSE a.art_name_ko END,
     art_name_hanja = CASE WHEN p_values ? 'art_name_hanja' THEN p_values->>'art_name_hanja' ELSE a.art_name_hanja END,

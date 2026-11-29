@@ -7,13 +7,14 @@ DECLARE
 BEGIN
   IF jsonb_typeof(p_values) <> 'object' OR EXISTS (
     SELECT 1 FROM jsonb_object_keys(p_values) AS k(key)
-    WHERE k.key NOT IN ('name', 'name_en', 'name_zh', 'art_name_ko', 'art_name_hanja', 'bio', 'bio_en', 'birth_year', 'specialties', 'career_entries', 'social_links', 'profile_image', 'profile_image_path', 'artist_message', 'featured_artwork_id')
+    WHERE k.key NOT IN ('name', 'name_en', 'name_ja', 'name_zh', 'art_name_ko', 'art_name_hanja', 'bio', 'bio_en', 'birth_year', 'specialties', 'career_entries', 'social_links', 'profile_image', 'profile_image_path', 'artist_message', 'featured_artwork_id')
   ) THEN
     RAISE EXCEPTION 'unsupported profile field' USING ERRCODE = '22023';
   END IF;
 
   UPDATE public.artists AS a SET
     name = CASE WHEN p_values ? 'name' THEN p_values->>'name' ELSE a.name END,
+    name_ja = CASE WHEN p_values ? 'name_ja' THEN p_values->>'name_ja' ELSE a.name_ja END,
     name_zh = CASE WHEN p_values ? 'name_zh' THEN p_values->>'name_zh' ELSE a.name_zh END,
     art_name_ko = CASE WHEN p_values ? 'art_name_ko' THEN p_values->>'art_name_ko' ELSE a.art_name_ko END,
     art_name_hanja = CASE WHEN p_values ? 'art_name_hanja' THEN p_values->>'art_name_hanja' ELSE a.art_name_hanja END,
@@ -52,7 +53,7 @@ BEGIN
     WHERE a.id = p_artist AND a.claimed_by_user_id = p_account::text FOR UPDATE OF a;
   IF NOT FOUND THEN RAISE EXCEPTION 'artist is not linked' USING ERRCODE = 'P0002'; END IF;
   IF p_check_version IS NULL OR (p_check_version AND current_version IS DISTINCT FROM p_expected_updated_at)
-    THEN RAISE EXCEPTION 'profile changed' USING ERRCODE = '40001'; END IF;
+    THEN RAISE EXCEPTION 'profile changed' USING ERRCODE = 'PT409'; END IF;
   IF p_patch ? 'profile_image_path' AND p_patch->>'profile_image_path' IS NOT NULL
     AND p_patch->>'profile_image_path' !~ ('^member-portraits/' || p_artist::text || '/[a-f0-9-]{36}\.webp$')
     THEN RAISE EXCEPTION 'invalid portrait path' USING ERRCODE = '22023'; END IF;

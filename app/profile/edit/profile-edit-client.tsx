@@ -216,6 +216,7 @@ export function ProfileEditClient() {
       expectedUpdatedAt: profile.updatedAt,
     }
     if ((form.slug ?? '') === (profile.slug ?? '')) delete updates.slug
+    if ((form.nameHanja ?? '') === (profile.nameHanja ?? '')) delete updates.nameHanja
     const parsed = artistProfileUpdateSchema.safeParse(updates)
     if (!parsed.success) {
       setInvalidFields([...new Set(parsed.error.issues.map(issue => String(issue.path[0])))])

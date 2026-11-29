@@ -15,6 +15,7 @@ export const revisionQuerySchema = z.object({
 export const PROFILE_FIELD_LABELS: Record<string, string> = {
   name: '이름',
   name_zh: '한자 이름',
+  name_ja: '일본어 이름',
   art_name_ko: '한글 호',
   art_name_hanja: '한자 호',
   career_entries: '경력',

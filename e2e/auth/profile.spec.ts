@@ -1,10 +1,41 @@
-import { test, expect } from '@playwright/test'
+import { test, expect, type Route, type Page } from '@playwright/test'
 import { createClient } from '@supabase/supabase-js'
 import { randomUUID } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import sharp from 'sharp'
 
 const axeSource = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8')
+// Keep native UI/Auth/DB/Storage real; third-party widgets are outside this local fixture.
+const withoutExternalWidgets = async (route: Route) => {
+  const url = new URL(route.request().url())
+  const local = ['localhost', '127.0.0.1'].includes(url.hostname)
+  if (
+    !local &&
+    ['document', 'script', 'xhr', 'fetch', 'media', 'websocket', 'eventsource'].includes(
+      route.request().resourceType()
+    )
+  )
+    await route.abort()
+  else await route.continue()
+}
+
+async function signInMember(page: Page, email: string, password: string) {
+  const hydratedSession = page.waitForResponse(
+    response => new URL(response.url()).pathname === '/api/auth/session'
+  )
+  await page.goto('/sign-in', { waitUntil: 'domcontentloaded' })
+  await hydratedSession
+  await page.getByLabel('이메일', { exact: true }).fill(email)
+  await page.getByLabel('비밀번호', { exact: true }).fill(password)
+  const signedIn = page.waitForResponse(
+    response =>
+      response.request().method() === 'POST' &&
+      new URL(response.url()).pathname === '/auth/v1/token'
+  )
+  await page.getByRole('button', { name: '로그인', exact: true }).click()
+  expect((await signedIn).status()).toBe(200)
+  await page.waitForURL(/\/profile$/, { waitUntil: 'domcontentloaded' })
+}
 test('내 공간 → 프로필·사진 저장 → 공개 페이지, 소유권·비공개 전환 검증', async ({
   page,
   browser,
@@ -26,6 +57,8 @@ test('내 공간 → 프로필·사진 저장 → 공개 페이지, 소유권·�
   const oldSlug = `fixture-old-${id.slice(0, 8)}`
   const newSlug = `fixture-new-${id.slice(0, 8)}`
   const publicContext = await browser.newContext()
+  await page.context().route('**/*', withoutExternalWidgets)
+  await publicContext.route('**/*', withoutExternalWidgets)
   let uploadedPath: string | null = null
   try {
     expect(
@@ -35,6 +68,9 @@ test('내 공간 → 프로필·사진 저장 → 공개 페이지, 소유권·�
             id,
             name: 'Profile fixture',
             membership_type: '초대작가',
+            nationality: '日本',
+            name_ja: '試驗前',
+            name_zh: '試驗舊',
             claimed_by_user_id: account,
             bio: 'Before',
             slug: oldSlug,
@@ -61,13 +97,10 @@ test('내 공간 → 프로필·사진 저장 → 공개 페이지, 소유권·�
     ).toBeNull()
     await page.addInitScript(() => localStorage.setItem('asca-language', 'ko'))
     await page.setViewportSize({ width: 390, height: 844 })
-    await page.goto('/sign-in')
-    await page.getByLabel('이메일', { exact: true }).fill(email)
-    await page.getByLabel('비밀번호', { exact: true }).fill(password)
-    await page.getByRole('button', { name: '로그인', exact: true }).click()
-    await expect(page).toHaveURL(/\/profile$/)
+    await signInMember(page, email, password)
     await page.getByRole('link', { name: '프로필 고치기', exact: true }).first().click()
     await expect(page.getByLabel('이름', { exact: true })).toHaveValue('Profile fixture')
+    await expect(page.getByLabel('이름 (한자)', { exact: true })).toHaveValue('試驗前')
     await expect(page.getByRole('button', { name: '프로필 저장', exact: true })).toBeDisabled()
     await page.getByLabel('이름', { exact: true }).fill('Edited fixture')
     await page.getByLabel('이름 (한자)', { exact: true }).fill('試驗')
@@ -131,11 +164,24 @@ test('내 공간 → 프로필·사진 저장 → 공개 페이지, 소유권·�
     })
     await page.getByRole('button', { name: '프로필 저장', exact: true }).click()
     await expect(page.locator('#profile-errors')).toContainText('프로필을 저장했습니다.')
-    await page.goto('/profile')
+    await page.goto('/profile', { waitUntil: 'domcontentloaded' })
     await expect(
       page.getByRole('heading', { name: 'Edited fixture', exact: true }).first()
     ).toBeVisible()
     await page.setViewportSize({ width: 1440, height: 1000 })
+    const clearHeader = await page.evaluate(() => {
+      const heading = document.querySelector('h1')!.getBoundingClientRect()
+      const header = document.querySelector('header')!.getBoundingClientRect()
+      return heading.top >= header.bottom
+    })
+    expect(clearHeader).toBe(true)
+    await expect
+      .poll(() =>
+        page
+          .locator('.member-dashboard__welcome img')
+          .evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)
+      )
+      .toBe(true)
     await page.screenshot({ path: test.info().outputPath('dashboard-desktop.png'), fullPage: true })
     await page.setViewportSize({ width: 390, height: 844 })
     await page.evaluate(() => {
@@ -175,19 +221,28 @@ test('내 공간 → 프로필·사진 저장 → 공개 페이지, 소유권·�
     await expect(page.getByLabel('이름', { exact: true })).toHaveValue('Edited fixture')
     const stored = await service
       .from('artists')
-      .select('profile_image_path,updated_at')
+      .select('profile_image_path,updated_at,name_ja,name_zh')
       .eq('id', id)
       .single()
     expect(stored.error).toBeNull()
+    expect(stored.data!.name_ja).toBe('試驗')
+    expect(stored.data!.name_zh).toBe('試驗舊')
     uploadedPath = stored.data!.profile_image_path
     expect(uploadedPath).toMatch(new RegExp(`^member-portraits/${id}/`))
     const visitor = await publicContext.newPage()
-    await visitor.goto(`/artists/${id}`)
-    expect((await visitor.request.get(`/artists/${oldSlug}`)).status()).toBe(200)
-    expect((await visitor.request.get(`/artists/${newSlug}`)).status()).toBe(200)
-    await expect(
-      visitor.getByRole('heading', { name: 'Edited fixture', exact: true })
-    ).toBeVisible()
+    await test.step('공개: 저장한 원어 이름과 프로필', async () => {
+      // Readiness is the actual profile, independent of third-party widget load events.
+      await visitor.goto(`/artists/${id}`, { waitUntil: 'domcontentloaded' })
+      await expect(visitor.getByRole('heading', { name: '試驗', exact: true })).toBeVisible()
+    })
+    await test.step('공개: 이전 주소와 새 주소 유지', async () => {
+      expect((await visitor.request.get(`/artists/${oldSlug}`, { maxRetries: 1 })).status()).toBe(
+        200
+      )
+      expect((await visitor.request.get(`/artists/${newSlug}`, { maxRetries: 1 })).status()).toBe(
+        200
+      )
+    })
     await expect(visitor.getByText('A new public biography', { exact: true })).toBeVisible()
     await expect(visitor.getByText('Fixture exhibition', { exact: true })).toBeVisible()
     await expect(visitor.getByText('My creative message', { exact: true })).toBeVisible()
@@ -198,10 +253,10 @@ test('내 공간 → 프로필·사진 저장 → 공개 페이지, 소유권·�
     )
     const image = visitor.locator('.ap-portrait img')
     await expect(image).toHaveAttribute('src', new RegExp(`/api/artists/${id}/portrait`))
-    expect(await image.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(
-      true
-    )
-    const photo = await visitor.request.get(`/api/artists/${id}/portrait`)
+    await expect
+      .poll(() => image.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0))
+      .toBe(true)
+    const photo = await visitor.request.get(`/api/artists/${id}/portrait`, { maxRetries: 1 })
     expect(photo.status()).toBe(200)
     const metadata = await sharp(await photo.body()).metadata()
     expect([metadata.width, metadata.height, metadata.format]).toEqual([900, 1200, 'webp'])
@@ -213,7 +268,9 @@ test('내 공간 → 프로필·사진 저장 → 공개 페이지, 소유권·�
     ]) {
       expect(
         (
-          await visitor.request.get(`/_next/image?url=${encodeURIComponent(target)}&w=640&q=75`)
+          await visitor.request.get(`/_next/image?url=${encodeURIComponent(target)}&w=640&q=75`, {
+            maxRetries: 1,
+          })
         ).status()
       ).toBe(400)
     }
@@ -261,9 +318,13 @@ test('내 공간 → 프로필·사진 저장 → 공개 페이지, 소유권·�
           .eq('claimed_by_user_id', account)
       ).error
     ).toBeNull()
-    expect((await visitor.request.get(`/api/artists/${id}/portrait`)).status()).toBe(404)
-    expect((await visitor.request.get(`/artists/${id}`)).status()).toBe(404)
-    expect((await page.request.get(`/api/profile/artists/${id}/portrait`)).status()).toBe(200)
+    expect(
+      (await visitor.request.get(`/api/artists/${id}/portrait`, { maxRetries: 1 })).status()
+    ).toBe(404)
+    expect((await visitor.request.get(`/artists/${id}`, { maxRetries: 1 })).status()).toBe(404)
+    expect(
+      (await page.request.get(`/api/profile/artists/${id}/portrait`, { maxRetries: 1 })).status()
+    ).toBe(200)
     // Stale saves preserve the form rather than overwriting another update.
     await page.route(`**/api/profile/artists/${id}`, async route => {
       if (route.request().method() === 'PATCH') {
@@ -311,7 +372,9 @@ test('내 공간 → 프로필·사진 저장 → 공개 페이지, 소유권·�
         })
       ).status()
     ).toBe(403)
-    expect((await page.request.get(`/api/profile/artists/${id}/portrait`)).status()).toBe(403)
+    expect(
+      (await page.request.get(`/api/profile/artists/${id}/portrait`, { maxRetries: 1 })).status()
+    ).toBe(403)
   } finally {
     await publicContext.close()
     const current = await service
@@ -324,6 +387,69 @@ test('내 공간 → 프로필·사진 저장 → 공개 페이지, 소유권·�
     if (uploadedPath) await service.storage.from('artist-profile-images').remove([uploadedPath])
     await service.from('artworks').delete().eq('id', work)
     await service.from('artists').delete().in('id', [id, foreign])
+    await service.auth.admin.deleteUser(account)
+  }
+})
+
+test('일본 작가의 원어 이름을 지우고 복원하면 공개 이름도 바뀐다', async ({ page, browser }) => {
+  const api = process.env.AUTH_E2E_API_URL!
+  expect(new URL(api).hostname).toBe('127.0.0.1')
+  const service = createClient(api, process.env.AUTH_E2E_SERVICE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  })
+  const id = randomUUID()
+  const email = `name-${randomUUID()}@example.test`,
+    password = `Fixture-${randomUUID()}!`
+  const created = await service.auth.admin.createUser({ email, password, email_confirm: true })
+  expect(created.error).toBeNull()
+  const account = created.data.user!.id
+  const publicContext = await browser.newContext()
+  await page.context().route('**/*', withoutExternalWidgets)
+  await publicContext.route('**/*', withoutExternalWidgets)
+  try {
+    expect(
+      (
+        await service.from('artists').insert({
+          id,
+          name: 'Native name fixture',
+          name_ja: '書家一',
+          name_zh: '書家舊',
+          nationality: '日本',
+          membership_type: '초대작가',
+          claimed_by_user_id: account,
+        })
+      ).error
+    ).toBeNull()
+    await signInMember(page, email, password)
+    await page.getByRole('link', { name: '프로필 고치기', exact: true }).first().click()
+    await expect(page.getByLabel('이름 (한자)', { exact: true })).toHaveValue('書家一')
+    const visitor = await publicContext.newPage()
+    for (const [input, shown] of [
+      ['', 'Native name fixture'],
+      ['書家二', '書家二'],
+    ]) {
+      const saved = page.waitForResponse(
+        response =>
+          response.request().method() === 'PATCH' &&
+          new URL(response.url()).pathname === `/api/profile/artists/${id}`,
+        { timeout: 15_000 }
+      )
+      await page.getByLabel('이름 (한자)', { exact: true }).fill(input)
+      await page.getByRole('button', { name: '프로필 저장', exact: true }).click()
+      expect((await saved).status()).toBe(200)
+      await expect(page.getByLabel('이름 (한자)', { exact: true })).toHaveValue(input)
+      const row = await service.from('artists').select('name_ja,name_zh').eq('id', id).single()
+      expect(row.error).toBeNull()
+      expect(row.data!.name_ja).toBe(input)
+      expect(row.data!.name_zh).toBe('')
+      await visitor.goto(`/artists/${id}?name=${encodeURIComponent(input)}`, {
+        waitUntil: 'domcontentloaded',
+      })
+      await expect(visitor.getByRole('heading', { name: shown, exact: true })).toBeVisible()
+    }
+  } finally {
+    await publicContext.close()
+    await service.from('artists').delete().eq('id', id)
     await service.auth.admin.deleteUser(account)
   }
 })

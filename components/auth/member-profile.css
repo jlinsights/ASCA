@@ -1,7 +1,16 @@
+.member-workspace-shell {
+  min-height: 100svh;
+  padding-top: 4rem;
+  background: var(--background);
+}
 .member-profile {
   font-size: 1.0625rem;
   line-height: 1.75;
   overflow-wrap: anywhere;
+}
+.member-profile .text-sm,
+.member-profile .text-xs {
+  font-size: 1em;
 }
 .member-profile .asca-member-help > * {
   min-width: 0;

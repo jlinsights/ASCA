@@ -16,7 +16,7 @@ ASCA is a sophisticated Korean Calligraphy Association website featuring:
 - **Admin**: `/admin/artists` 작가 회비 관리만 동작한다 (see "Admin System")
 - **Advanced Gallery**: Filtering, categorization, and viewing features
 
-## 운영 환경과 데이터 (2026-10-24 기준)
+## 운영 환경과 데이터 (배포·인증 2026-10-26 확인)
 
 ### 배포 — Vercel `asca-main`
 
@@ -31,11 +31,12 @@ ASCA is a sophisticated Korean Calligraphy Association website featuring:
   Production 이 **옛 Tailwind CSS 를 그대로 내보내** 새 클래스가 빠진 적이 있다
   (CI 는 통과). **지우지 말 것.** UI 변경은 배포본의 CSS 로 확인한다.
 - Hobby 플랜이라 동시 빌드 1개 — Preview 는 Production 뒤에서 대기한다.
-- 프로덕션 주소는 `asca-main.vercel.app` 이다. ⚠️ `orientalcalligraphy.org`
-  루트· `www` 의 DNS(Cloudflare)는 아직 **Webflow** 를 가리킨다. 이 저장소를
-  배포해도 그 도메인은 바뀌지 않는다(하위 도메인 anam·heelang·catalog2025·jury
-  는 각각 다른 Vercel 프로젝트).
-- 운영도 Clerk **개발용 인스턴스**(`pk_test_…`)로 돈다.
+- 운영 주소 `orientalcalligraphy.org`·`www.orientalcalligraphy.org`·
+  `asca-main.vercel.app`은 이 Vercel 프로젝트의 Production 별칭이다. `www`는
+  루트 도메인으로 이동한다(#150 배포·실제 브라우저 확인). 하위 도메인
+  anam·heelang·catalog2025·jury는 각각 다른 프로젝트다.
+- 운영 인증은 **Supabase Auth**다(#124). 남아 있는 Clerk 호환 코드·패키지를 현재
+  런타임으로 오해하지 않는다.
 - `proxy.ts` 의 CSRF 검사(`lib/security/origin-check.ts`)는 POST·PUT·PATCH·
   DELETE 의 Origin 을 허용 목록과 대조한다. 허용 목록은 `NEXT_PUBLIC_APP_URL`·
   `VERCEL_URL`·`VERCEL_PROJECT_PRODUCTION_URL`·`VERCEL_BRANCH_URL`·
@@ -185,8 +186,8 @@ security:
 
 ### Authentication
 
-- 이 브랜치의 런타임은 **Supabase Auth**다. 운영 제공자 전환·배포는 아직
-  수행하지 않았다.
+- 운영 런타임은 **Supabase Auth**다(#124). 새 회원 프로필 확장과 별도 작품 관리
+  기능은 각 PR의 DB 적용·배포 기록을 확인한다.
 - 계획: `docs/01-plan/features/supabase-auth-migration.plan.md`.
   로그인·가입·복구·MFA· cookie 갱신과 API의 공통 계정 계층을 연결했다. 검증
   범위는 `docs/03-analysis/supabase-auth-session-migration.md`, 실제

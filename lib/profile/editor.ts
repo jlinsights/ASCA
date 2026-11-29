@@ -5,10 +5,11 @@ import { SOCIAL_PLATFORMS } from '@/lib/types/profile-editor'
 import { normalizeSocialLink } from './social-links'
 import { artistPortrait } from './portrait'
 import { artistSlugSchema } from './slug'
+import { artistNativeCountry, artistNativeHanName } from '@/lib/api/artist-name'
 import { parseArtistCareer } from '@/app/artists/[id]/_components/artist-career'
 
 export const ARTIST_PROFILE_COLUMNS =
-  'id,name,name_en,name_zh,art_name_ko,art_name_hanja,bio,bio_en,birth_year,specialties,awards,exhibitions,profile_image,profile_image_path,visibility,career_entries,social_links,updated_at,slug,artist_message,featured_artwork_id'
+  'id,name,name_en,name_ja,name_zh,nationality,art_name_ko,art_name_hanja,bio,bio_en,birth_year,specialties,awards,exhibitions,profile_image,profile_image_path,visibility,career_entries,social_links,updated_at,slug,artist_message,featured_artwork_id'
 
 export const careerEntrySchema = z
   .object({
@@ -92,12 +93,21 @@ export const artistProfileUpdateSchema = z
   .strict()
   .refine(value => Object.keys(value).some(key => key !== 'expectedUpdatedAt'))
 
-export function artistProfilePatch(input: z.infer<typeof artistProfileUpdateSchema>) {
+export function artistProfilePatch(
+  input: z.infer<typeof artistProfileUpdateSchema>,
+  storedNationality?: string | null
+) {
   const patch: Database['public']['Tables']['artists']['Update'] = {}
   if (input.slug !== undefined) patch.slug = input.slug
   if (input.name !== undefined) patch.name = input.name
   if (input.nameEn !== undefined) patch.name_en = input.nameEn
-  if (input.nameHanja !== undefined) patch.name_zh = input.nameHanja
+  if (input.nameHanja !== undefined) {
+    if (artistNativeCountry(storedNationality) === 'ja') {
+      patch.name_ja = input.nameHanja
+      // One logical Han-name field includes the legacy fallback when explicitly cleared.
+      if (!input.nameHanja) patch.name_zh = input.nameHanja
+    } else patch.name_zh = input.nameHanja
+  }
   if (input.artistMessage !== undefined) patch.artist_message = input.artistMessage
   if (input.featuredArtworkId !== undefined) patch.featured_artwork_id = input.featuredArtworkId
   if (input.artName !== undefined) {
@@ -126,6 +136,8 @@ type ArtistRow = Pick<
   | 'id'
   | 'name'
   | 'name_en'
+  | 'name_ja'
+  | 'nationality'
   | 'artist_message'
   | 'featured_artwork_id'
   | 'name_zh'
@@ -152,7 +164,17 @@ export function artistProfileResponse(row: ArtistRow): ArtistProfileEditorData {
     slug: row.slug,
     name: row.name,
     nameEn: row.name_en,
-    nameHanja: row.name_zh,
+    nameHanja:
+      artistNativeCountry(row.nationality) === 'ja'
+        ? artistNativeHanName({
+            name: row.name,
+            nationality: row.nationality,
+            nameJa: row.name_ja,
+            nameZh: row.name_zh,
+          }) ||
+          row.name_ja ||
+          row.name_zh
+        : row.name_zh,
     artName: row.art_name_hanja || row.art_name_ko,
     artistMessage: row.artist_message,
     featuredArtworkId: row.featured_artwork_id,

@@ -75,7 +75,6 @@ it('loads the artist UUID and saves only supported fields, including clearing bi
       id,
       {
         name: '작가',
-        nameHanja: '',
         artistMessage: '',
         featuredArtworkId: null,
         careerEntries: [],

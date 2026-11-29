@@ -150,7 +150,16 @@ export async function PATCH(request: NextRequest, { params }: Context) {
         400
       )
     if (photo && body.data.removePhoto) return json({ code: 'INVALID_PROFILE_FIELDS' }, 400)
-    const patch = artistProfilePatch(body.data)
+    // Use the stored nationality to choose the native-name column; the request cannot set it.
+    const owned = await archiveWriter()
+      .from('artists')
+      .select('id,nationality')
+      .eq('id', id)
+      .eq('claimed_by_user_id', account.id)
+      .maybeSingle()
+    if (owned.error) throw owned.error
+    if (!owned.data) return json({ code: 'NOT_FOUND' }, 404)
+    const patch = artistProfilePatch(body.data, owned.data.nationality)
     if (body.data.featuredArtworkId) {
       const work = await archiveWriter()
         .from('artworks')
@@ -163,15 +172,7 @@ export async function PATCH(request: NextRequest, { params }: Context) {
       if (!work.data) return json({ code: 'INVALID_FEATURED_WORK' }, 400)
     }
     if (photo) {
-      // Resolve ownership again before Storage use; never trust the browser's path or filename.
-      const owned = await archiveWriter()
-        .from('artists')
-        .select('id')
-        .eq('id', id)
-        .eq('claimed_by_user_id', account.id)
-        .maybeSingle()
-      if (owned.error) throw owned.error
-      if (!owned.data) return json({ code: 'NOT_FOUND' }, 404)
+      // Ownership was checked above and the atomic write checks it again after Storage use.
       const pixels = await preparePortrait(photo)
       uploaded = `member-portraits/${id}/${randomUUID()}.webp`
       const upload = await archiveWriter()
@@ -200,11 +201,11 @@ export async function PATCH(request: NextRequest, { params }: Context) {
       writeUncertain = false
       return json({ code: 'SLUG_TAKEN' }, 409)
     }
-    if (editError?.code === '40001' || editError?.code === 'P0002') {
+    if (editError?.code === 'PT409' || editError?.code === '40001' || editError?.code === 'P0002') {
       writeUncertain = false
       return json(
-        { code: editError.code === '40001' ? 'PROFILE_CONFLICT' : 'NOT_FOUND' },
-        editError.code === '40001' ? 409 : 404
+        { code: editError.code === 'P0002' ? 'NOT_FOUND' : 'PROFILE_CONFLICT' },
+        editError.code === 'P0002' ? 404 : 409
       )
     }
     if (editError) throw editError
