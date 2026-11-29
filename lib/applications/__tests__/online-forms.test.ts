@@ -189,4 +189,41 @@ describe('요약 메일', () => {
       { email: 'info@orientalcalligraphy.org', name: '동양서예협회 사무국' },
     ])
   })
+
+  it('Brevo 가 거절하면 상태·code·message 를 로그에 남기되 주소와 키는 가린다', async () => {
+    const config = mailConfig({ BREVO_API_KEY: 'xkeysib-secret' } as unknown as NodeJS.ProcessEnv)!
+    const error = jest.spyOn(console, 'error').mockImplementation(() => {})
+    const fetchImpl = jest.fn(
+      async () =>
+        new Response(
+          JSON.stringify({
+            code: 'invalid_parameter',
+            message: 'replyTo email a@example.com is not valid\nsecond line',
+          }),
+          { status: 400 }
+        )
+    )
+    await expect(
+      sendMail(config, summary(), { email: 'a@example.com', name: 'A' }, 'entry', fetchImpl)
+    ).rejects.toMatchObject({ name: 'MailError', status: 400, code: 'invalid_parameter' })
+    expect(error).toHaveBeenCalledTimes(1)
+    const logged = JSON.stringify(error.mock.calls[0])
+    expect(logged).toContain('400')
+    expect(logged).toContain('invalid_parameter')
+    expect(logged).toContain('replyTo email [email] is not valid second line')
+    expect(logged).not.toContain('a@example.com')
+    expect(logged).not.toContain('xkeysib-secret')
+    error.mockRestore()
+  })
+
+  it('Brevo 응답 본문이 JSON 이 아니어도 상태만으로 로그를 남긴다', async () => {
+    const config = mailConfig({ BREVO_API_KEY: 'k' } as unknown as NodeJS.ProcessEnv)!
+    const error = jest.spyOn(console, 'error').mockImplementation(() => {})
+    const fetchImpl = jest.fn(async () => new Response('<html>bad gateway</html>', { status: 502 }))
+    await expect(
+      sendMail(config, summary(), { email: 'a@example.com', name: 'A' }, 'entry', fetchImpl)
+    ).rejects.toMatchObject({ name: 'MailError', status: 502 })
+    expect(JSON.stringify(error.mock.calls[0])).toContain('502')
+    error.mockRestore()
+  })
 })

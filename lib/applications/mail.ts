@@ -113,7 +113,9 @@ export function buildSummary(input: SummaryInput): MailContent {
 export class MailError extends Error {
   constructor(
     message: string,
-    readonly status?: number
+    readonly status?: number,
+    /** Brevo 가 준 거절 code — 예: unauthorized, invalid_parameter */
+    readonly code?: string
   ) {
     super(message)
     this.name = 'MailError'
@@ -151,7 +153,23 @@ export function mailConfig(env: NodeJS.ProcessEnv = process.env): MailConfig | n
 
 const BREVO_ENDPOINT = 'https://api.brevo.com/v3/smtp/email'
 
-/** Brevo 거래 메일 API 로 보낸다. 201 이 아니면 MailError. 응답 본문은 로그에 싣지 않는다 */
+const EMAIL = /[^\s@<>"']+@[^\s@<>"']+/g
+
+/** Brevo 거절 응답에서 code·message 만 꺼낸다. 이메일 주소는 가리고 한 줄 200자로 자른다 */
+async function rejectionDetail(response: Response): Promise<{ code?: string; message?: string }> {
+  const body = (await response.json().catch(() => null)) as {
+    code?: unknown
+    message?: unknown
+  } | null
+  const clean = (value: unknown) =>
+    typeof value === 'string' ? oneLine(value.replace(EMAIL, '[email]')).slice(0, 200) : undefined
+  return { code: clean(body?.code), message: clean(body?.message) }
+}
+
+/**
+ * Brevo 거래 메일 API 로 보낸다. 201 이 아니면 MailError.
+ * 거절 사유를 알 수 있게 상태와 Brevo 의 code·message 만 로그에 남긴다 — 신청 내용·주소·키는 남기지 않는다.
+ */
 export async function sendMail(
   config: MailConfig,
   content: MailContent,
@@ -177,7 +195,17 @@ export async function sendMail(
     }),
     signal: AbortSignal.timeout(15_000),
   })
-  if (response.status !== 201) throw new MailError('Brevo rejected the message', response.status)
+  if (response.status !== 201) {
+    const { code, message } = await rejectionDetail(response)
+    // eslint-disable-next-line no-console -- Vercel 런타임 로그는 console 출력을 읽는다. lib/logging 은 기본 출력이 없고 큐 방식이라 함수가 끝나면 잃는다
+    console.error('[applications] Brevo rejected the message', {
+      status: response.status,
+      code: code ?? null,
+      message: message ?? null,
+      tag,
+    })
+    throw new MailError('Brevo rejected the message', response.status, code)
+  }
   const body = (await response.json().catch(() => null)) as { messageId?: unknown } | null
   return typeof body?.messageId === 'string' ? body.messageId : null
 }
