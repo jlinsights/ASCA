@@ -22,7 +22,9 @@ describe('privacy policy — processing entrustment', () => {
   it('names Brevo as a processor with the overseas transfer and the application retention period', () => {
     render(<PrivacyPolicyPage />)
     expect(screen.getByText(/수탁자\(신청서 메일 발송\): Brevo SAS\(프랑스/)).toBeInTheDocument()
-    expect(screen.getByText(/이전되는 국가: 신청서 메일은 프랑스/)).toBeInTheDocument()
+    expect(
+      screen.getByText(/이전되는 국가: 프랑스 \/ 이용 목적: 신청 내용의 사무국/)
+    ).toBeInTheDocument()
     expect(screen.getByText(/추천·초대작가 신청 및 위원 위촉 지원:/)).toBeInTheDocument()
     // 출품원서는 홈페이지에 저장하지 않고 메일로만 접수하므로 자동 삭제 대상이 아니다
     expect(
@@ -38,6 +40,8 @@ describe('privacy policy — processing entrustment', () => {
   it.each([
     ['Brevo', /brevo/i, /^수탁자\(신청서 메일 발송\): /, /^이전받는 자\(신청서 메일\): /],
     ['Resend', /resend/i, /^수탁자\(인증 메일 발송\): /, /^이전받는 자\(인증 메일\): /],
+    ['Supabase', /supabase/i, /^수탁자\(회원 DB\): /, /^이전받는 자\(회원 DB\): /],
+    ['Vercel', /vercel/i, /^수탁자\(홈페이지 서버\): /, /^이전받는 자\(홈페이지 서버\): /],
   ])('names %s only where the law requires it', (_name, vendor, processor, recipient) => {
     const { container } = render(<PrivacyPolicyPage />)
     const article9 = [...container.querySelectorAll('h2')].find(h =>
@@ -64,9 +68,21 @@ describe('privacy policy — processing entrustment', () => {
     expect(
       screen.getByText(/수탁자\(인증 메일 발송\): Resend\(Plus Five Five, Inc\., 미국/)
     ).toBeInTheDocument()
-    expect(screen.getByText(/신청서 메일은 프랑스, 인증 메일은 미국/)).toBeInTheDocument()
     expect(
-      screen.getByText(/이용 목적: 신청 내용의 사무국 이메일 발송 및 회원 인증 메일 발송/)
+      screen.getByText(/이전되는 국가: 미국 \/ 이용 목적: 회원 인증 메일 발송/)
+    ).toBeInTheDocument()
+  })
+
+  // 회원 DB(Supabase)와 서버(Vercel, 미국 iad1 리전)도 개인정보를 처리하므로 수탁자·국외 이전으로 공개한다
+  it('names the database and hosting processors with their overseas transfer', () => {
+    render(<PrivacyPolicyPage />)
+    expect(
+      screen.getByText(/수탁자\(회원 DB\): Supabase Pte\. Ltd\.\(싱가포르/)
+    ).toBeInTheDocument()
+    expect(screen.getByText(/데이터 저장 위치는 대한민국 서울/)).toBeInTheDocument()
+    expect(screen.getByText(/수탁자\(홈페이지 서버\): Vercel Inc\.\(미국/)).toBeInTheDocument()
+    expect(
+      screen.getByText(/이전되는 국가: 미국 \/ 이용 목적: 홈페이지 운영과 요청 처리/)
     ).toBeInTheDocument()
   })
 })
