@@ -210,8 +210,8 @@ export default function PrivacyPolicyPage() {
               <h2 className='text-xl md:text-2xl font-bold mb-4'>제9조 개인정보 처리업무의 위탁</h2>
               <div className='space-y-3 text-sm md:text-base text-muted-foreground'>
                 <p>
-                  ① 회사는 원활한 회원 관리와 신청 접수를 위하여 다음과 같이 개인정보 처리업무를
-                  위탁하고 있습니다.
+                  ① 회사는 원활한 회원 관리와 신청 접수, 홈페이지 운영을 위하여 다음과 같이 개인정보
+                  처리업무를 위탁하고 있습니다.
                 </p>
                 <ul className='list-disc list-inside space-y-1'>
                   <li>수탁자: 도너스(Donus, cloud.donus.org)</li>
@@ -238,37 +238,73 @@ export default function PrivacyPolicyPage() {
                   <li>위탁업무: 회원 가입 확인·비밀번호 재설정 등 인증 메일 발송</li>
                   <li>위탁하는 항목: 인증 메일을 받는 회원의 이메일 주소</li>
                 </ul>
+                <ul className='list-disc list-inside space-y-1'>
+                  <li>수탁자(회원 DB): Supabase Pte. Ltd.(싱가포르, supabase.com)</li>
+                  <li>
+                    위탁업무: 회원 계정·로그인 인증과 회원 정보, 추천·초대작가 신청 기록 및 신청서
+                    첨부 파일의 보관 (데이터는 대한민국 서울 리전에 저장)
+                  </li>
+                  <li>
+                    위탁하는 항목: 회원 가입 정보(이름·이메일·암호화된 비밀번호 등), 회원이 입력한
+                    정보, 신청 기록과 첨부 파일
+                  </li>
+                </ul>
+                <ul className='list-disc list-inside space-y-1'>
+                  <li>수탁자(홈페이지 서버): Vercel Inc.(미국, vercel.com)</li>
+                  <li>위탁업무: 홈페이지 운영과 요청 처리(서버 호스팅)</li>
+                  <li>
+                    위탁하는 항목: 홈페이지로 주고받는 정보(회원 가입·로그인·신청서 내용 등)와 접속
+                    기록(IP 주소·접속 로그)
+                  </li>
+                </ul>
                 <p>
-                  ② 위 메일 발송 위탁에 따라 개인정보가 다음과 같이 국외로 이전됩니다(개인정보보호법
-                  제28조의8).
+                  ② 위 위탁에 따라 개인정보가 다음과 같이 국외로 이전됩니다(개인정보보호법
+                  제28조의8). 이전은 해당 서비스를 이용할 때마다 암호화된 통신(HTTPS·TLS)으로
+                  이루어지며, 이전되는 항목은 제1항의 해당 위탁 항목입니다.
                 </p>
                 <ul className='list-disc list-inside space-y-1'>
                   <li>
                     이전받는 자(신청서 메일): Brevo SAS (17 rue Salneuve, 75017 Paris, France,
                     개인정보 보호책임자 dpo@brevo.com)
                   </li>
+                  <li>이전되는 국가: 프랑스 / 이용 목적: 신청 내용의 사무국 이메일 발송</li>
+                  <li>보유·이용 기간: 발송 완료 시까지, 발송 기록은 수탁자의 보관 기준에 따름</li>
+                </ul>
+                <ul className='list-disc list-inside space-y-1'>
                   <li>
                     이전받는 자(인증 메일): Plus Five Five, Inc.(Resend) (2261 Market Street #5039,
                     San Francisco, CA 94114, USA, privacy@resend.com)
                   </li>
-                  <li>이전되는 국가: 신청서 메일은 프랑스, 인증 메일은 미국</li>
+                  <li>이전되는 국가: 미국 / 이용 목적: 회원 인증 메일 발송</li>
+                  <li>보유·이용 기간: 발송 완료 시까지, 발송 기록은 수탁자의 보관 기준에 따름</li>
+                </ul>
+                <ul className='list-disc list-inside space-y-1'>
                   <li>
-                    이전 일시 및 방법: 신청서나 인증 메일을 보낼 때마다 암호화된 통신(HTTPS·TLS)으로
-                    전송
-                  </li>
-                  <li>이전되는 항목: 제1항의 각 메일 발송 위탁 항목</li>
-                  <li>이용 목적: 신청 내용의 사무국 이메일 발송 및 회원 인증 메일 발송</li>
-                  <li>
-                    보유·이용 기간: 발송 완료 시까지, 발송 기록은 각 메일 발송 수탁자의 보관 기준에
-                    따름
+                    이전받는 자(회원 DB): Supabase Pte. Ltd. (65 Chulia Street #38-02/03, OCBC
+                    Centre, Singapore 049513, privacy@supabase.io)
                   </li>
                   <li>
-                    거부 방법: 국외 이전을 원하지 않으면 온라인 신청서 대신 양식을 내려받아
-                    우편·방문 또는 사무국 이메일(info@orientalcalligraphy.org)로 낼 수 있습니다.
-                    인증 메일은 회원 가입과 로그인에 필요하므로, 거부하면 홈페이지 회원 서비스를
-                    이용할 수 없습니다.
+                    이전되는 국가: 싱가포르(운영사 소재지, 데이터 저장 위치는 대한민국 서울) / 이용
+                    목적: 회원 계정과 신청 기록의 보관
+                  </li>
+                  <li>보유·이용 기간: 회원 탈퇴 시 또는 제7조의 보유기간까지</li>
+                </ul>
+                <ul className='list-disc list-inside space-y-1'>
+                  <li>
+                    이전받는 자(홈페이지 서버): Vercel Inc. (440 N Barranca Ave #4133, Covina, CA
+                    91723, USA, privacy@vercel.com)
+                  </li>
+                  <li>이전되는 국가: 미국 / 이용 목적: 홈페이지 운영과 요청 처리</li>
+                  <li>
+                    보유·이용 기간: 요청 처리 완료 시까지, 접속 기록은 수탁자의 보관 기준에 따름
                   </li>
                 </ul>
+                <p>
+                  거부 방법: 국외 이전을 원하지 않으면 온라인 신청서 대신 양식을 내려받아 우편·방문
+                  또는 사무국 이메일(info@orientalcalligraphy.org)로 낼 수 있습니다. 회원 계정·인증
+                  메일·홈페이지 서버는 회원 서비스에 필요하므로, 거부하면 홈페이지 회원 서비스를
+                  이용할 수 없습니다.
+                </p>
                 <p>
                   ③ 회사는 위탁계약 체결 시 개인정보보호법 제26조에 따라 위탁업무 수행 목적 외
                   개인정보 처리 금지, 기술적·관리적 보호조치, 재위탁 제한, 수탁자에 대한 관리·감독,
