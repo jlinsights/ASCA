@@ -109,8 +109,19 @@ export function AnalyticsClient({
       pixelStarted.current = Boolean(metaPixelId)
       return
     }
-    if (pixelStarted.current) window.fbq?.('track', 'PageView')
+    if (pixelStarted.current && !analyticsOptedOut()) window.fbq?.('track', 'PageView')
   }, [pathname, gaId, metaPixelId])
+
+  // 다른 탭에서 거부하면 이미 열린 이 탭도 멈춘다 — 픽셀 이동 집계를 끊고 GA 전송을 끈다(ga-disable-ID)
+  useEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== ANALYTICS_OPT_OUT_KEY || !analyticsOptedOut()) return
+      pixelStarted.current = false
+      if (gaId) (window as unknown as Record<string, boolean>)[`ga-disable-${gaId}`] = true
+    }
+    window.addEventListener('storage', onStorage)
+    return () => window.removeEventListener('storage', onStorage)
+  }, [gaId])
 
   return null
 }

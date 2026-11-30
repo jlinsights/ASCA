@@ -102,6 +102,17 @@ describe('analytics client', () => {
     expect(pixelCalls().filter(([, event]) => event === 'PageView')).toHaveLength(3)
   })
 
+  it('stops an already open tab when another tab opts out', () => {
+    const { rerender } = render(<AnalyticsClient gaId='G-TEST1234' metaPixelId='42424242' />)
+    window.localStorage.setItem(ANALYTICS_OPT_OUT_KEY, '1')
+    window.dispatchEvent(new StorageEvent('storage', { key: ANALYTICS_OPT_OUT_KEY, newValue: '1' }))
+    jest.mocked(usePathname).mockReturnValue('/exhibitions')
+    rerender(<AnalyticsClient gaId='G-TEST1234' metaPixelId='42424242' />)
+    expect(pixelCalls().filter(([, event]) => event === 'PageView')).toHaveLength(1)
+    expect((window as unknown as Record<string, unknown>)['ga-disable-G-TEST1234']).toBe(true)
+    delete (window as unknown as Record<string, unknown>)['ga-disable-G-TEST1234']
+  })
+
   it('loads nothing when this browser opted out or sends Global Privacy Control', () => {
     window.localStorage.setItem(ANALYTICS_OPT_OUT_KEY, '1')
     render(<AnalyticsClient gaId='G-TEST1234' metaPixelId='42424242' />)
