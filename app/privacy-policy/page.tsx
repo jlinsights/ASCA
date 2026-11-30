@@ -133,7 +133,10 @@ export default function PrivacyPolicyPage() {
                     있습니다.
                   </h3>
                   <div className='bg-muted p-4 rounded-lg'>
-                    <p>서비스 이용기록, 접속 로그, 쿠키, 접속 IP 정보, 결제기록</p>
+                    <p>
+                      서비스 이용기록, 접속 로그, 쿠키, 접속 IP 정보, 결제기록, 브라우저
+                      정보(가입·로그인 시 자동 가입 방지 확인)
+                    </p>
                   </div>
                 </div>
                 <div>
@@ -257,6 +260,17 @@ export default function PrivacyPolicyPage() {
                     기록(IP 주소·접속 로그)
                   </li>
                 </ul>
+                <ul className='list-disc list-inside space-y-1'>
+                  <li>수탁자(자동 가입 방지): Cloudflare, Inc.(미국, cloudflare.com)</li>
+                  <li>
+                    위탁업무: 회원 가입·로그인·비밀번호 찾기·확인 메일 재발송 화면에서 사람의
+                    요청인지 확인(자동 가입 방지)
+                  </li>
+                  <li>
+                    위탁하는 항목: 해당 화면에 접속한 기기의 IP 주소와 브라우저 정보(User-Agent 등
+                    접속 환경 정보)
+                  </li>
+                </ul>
                 <p>
                   ② 위 위탁에 따라 개인정보가 다음과 같이 국외로 이전됩니다(개인정보보호법
                   제28조의8). 이전은 해당 서비스를 이용할 때마다 암호화된 통신(HTTPS·TLS)으로
@@ -299,11 +313,21 @@ export default function PrivacyPolicyPage() {
                     보유·이용 기간: 요청 처리 완료 시까지, 접속 기록은 수탁자의 보관 기준에 따름
                   </li>
                 </ul>
+                <ul className='list-disc list-inside space-y-1'>
+                  <li>
+                    이전받는 자(자동 가입 방지): Cloudflare, Inc. (101 Townsend St, San Francisco,
+                    CA 94107, USA, 개인정보 보호책임자 dpo@cloudflare.com)
+                  </li>
+                  <li>
+                    이전되는 국가: 미국 / 이용 목적: 회원 가입·로그인 화면의 자동 가입 방지 확인
+                  </li>
+                  <li>보유·이용 기간: 확인 완료 시까지, 이후 처리는 수탁자의 보관 기준에 따름</li>
+                </ul>
                 <p>
                   거부 방법: 국외 이전을 원하지 않으면 온라인 신청서 대신 양식을 내려받아 우편·방문
                   또는 사무국 이메일(info@orientalcalligraphy.org)로 낼 수 있습니다. 회원 계정·인증
-                  메일·홈페이지 서버는 회원 서비스에 필요하므로, 거부하면 홈페이지 회원 서비스를
-                  이용할 수 없습니다.
+                  메일·홈페이지 서버·자동 가입 방지 확인은 회원 서비스에 필요하므로, 거부하면
+                  홈페이지 회원 서비스를 이용할 수 없습니다.
                 </p>
                 <p>
                   ③ 회사는 위탁계약 체결 시 개인정보보호법 제26조에 따라 위탁업무 수행 목적 외

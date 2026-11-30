@@ -42,6 +42,12 @@ describe('privacy policy — processing entrustment', () => {
     ['Resend', /resend/i, /^수탁자\(인증 메일 발송\): /, /^이전받는 자\(인증 메일\): /],
     ['Supabase', /supabase/i, /^수탁자\(회원 DB\): /, /^이전받는 자\(회원 DB\): /],
     ['Vercel', /vercel/i, /^수탁자\(홈페이지 서버\): /, /^이전받는 자\(홈페이지 서버\): /],
+    [
+      'Cloudflare',
+      /cloudflare/i,
+      /^수탁자\(자동 가입 방지\): /,
+      /^이전받는 자\(자동 가입 방지\): /,
+    ],
   ])('names %s only where the law requires it', (_name, vendor, processor, recipient) => {
     const { container } = render(<PrivacyPolicyPage />)
     const article9 = [...container.querySelectorAll('h2')].find(h =>
@@ -83,6 +89,23 @@ describe('privacy policy — processing entrustment', () => {
     expect(screen.getByText(/수탁자\(홈페이지 서버\): Vercel Inc\.\(미국/)).toBeInTheDocument()
     expect(
       screen.getByText(/이전되는 국가: 미국 \/ 이용 목적: 홈페이지 운영과 요청 처리/)
+    ).toBeInTheDocument()
+  })
+
+  // 가입·로그인 화면의 Turnstile 이 IP·브라우저 정보를 Cloudflare(미국)로 보내므로 수탁자·국외 이전으로 공개한다
+  it('names Cloudflare Turnstile as the bot-check processor with its overseas transfer', () => {
+    render(<PrivacyPolicyPage />)
+    expect(
+      screen.getByText(/수탁자\(자동 가입 방지\): Cloudflare, Inc\.\(미국/)
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText(/위탁하는 항목: 해당 화면에 접속한 기기의 IP 주소와 브라우저/)
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText(/이전되는 국가: 미국 \/ 이용 목적: 회원 가입·로그인 화면의 자동 가입 방지/)
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText(/브라우저\s+정보\(가입·로그인 시 자동 가입 방지 확인\)/)
     ).toBeInTheDocument()
   })
 })
