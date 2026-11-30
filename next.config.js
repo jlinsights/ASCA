@@ -116,6 +116,22 @@ const THIRD_PARTY = {
     script: ['https://challenges.cloudflare.com'],
     frame: ['https://challenges.cloudflare.com'],
   },
+  // 방문 분석 GA4 — components/third-party/analytics-tags.tsx (NEXT_PUBLIC_GA_ID)
+  googleAnalytics: {
+    script: ['https://www.googletagmanager.com'],
+    connect: [
+      'https://*.google-analytics.com',
+      'https://*.analytics.google.com',
+      'https://*.googletagmanager.com',
+    ],
+    img: ['https://*.google-analytics.com', 'https://*.googletagmanager.com'],
+  },
+  // 광고 측정 Meta 픽셀 — components/third-party/analytics-tags.tsx (NEXT_PUBLIC_META_PIXEL_ID)
+  metaPixel: {
+    script: ['https://connect.facebook.net'],
+    connect: ['https://www.facebook.com', 'https://connect.facebook.net'],
+    img: ['https://www.facebook.com'],
+  },
 }
 
 /** next/image 가 최적화해 줄 로컬 경로 — public/ 의 이미지 폴더와 루트 파일, Next 정적 파일 */

@@ -108,4 +108,21 @@ describe('privacy policy — processing entrustment', () => {
       screen.getByText(/브라우저\s+정보\(가입·로그인 시 자동 가입 방지 확인\)/)
     ).toBeInTheDocument()
   })
+
+  // GA4·Meta 픽셀(components/third-party/analytics-tags.tsx)은 운영사가 직접 수집한다 — 위탁(제9조)이 아니라
+  // 제13조 행태정보로 수집 도구·운영사·국외 이전·거부 방법을 공개한다
+  it('discloses the analytics and ad-measurement tags as behavioral data in article 13', () => {
+    const { container } = render(<PrivacyPolicyPage />)
+    const card = (prefix: string) =>
+      [...container.querySelectorAll('h2')]
+        .find(h => h.textContent?.startsWith(prefix))!
+        .closest('.p-6')!
+    const article13 = card('제13조')
+    expect(article13).toHaveTextContent('Google Analytics — Google LLC')
+    expect(article13).toHaveTextContent('Meta 픽셀 — Meta Platforms, Inc.')
+    expect(article13).toHaveTextContent('이전되는 국가: 미국 / 이용 목적: 홈페이지 방문 통계')
+    expect(article13).toHaveTextContent('tools.google.com/dlpage/gaoptout')
+    expect(article13).toHaveTextContent('거부해도 홈페이지 이용에는 제한이 없습니다')
+    expect(card('제9조')).not.toHaveTextContent(/Google LLC|Meta Platforms/)
+  })
 })

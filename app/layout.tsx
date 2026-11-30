@@ -50,6 +50,7 @@ import { KakaoScript } from '@/components/seo/kakao-script'
 import { Header } from '@/components/header/header'
 import { SkipLink } from '@/components/layout/skip-link'
 import { SiteWidgets } from '@/components/third-party/site-widgets'
+import { AnalyticsTags } from '@/components/third-party/analytics-tags'
 
 // root layout은 정적 콘텐츠 이모저모를 렌더링하므로 force-dynamic 불필요
 
@@ -103,6 +104,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           {/* 언어 컨텍스트가 필요하다(카카오톡 버튼의 접근 이름) — ClientProviders 안에 둔다 */}
           <SiteWidgets />
         </ClientProviders>
+        {/* GA4·Meta 픽셀 — 환경 변수에 ID 가 있을 때만 싣는다 */}
+        <AnalyticsTags />
       </body>
     </html>
   )
