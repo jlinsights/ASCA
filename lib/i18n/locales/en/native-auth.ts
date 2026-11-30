@@ -28,6 +28,8 @@ const nativeAuth: Record<string, string> = {
   authNativeMailOffice:
     'If you cannot remember your registered address or receive the email, contact the office below.',
   authNativeCaptcha: 'Complete the security check above, then try again.',
+  authNativeCaptchaLoad: 'The security check did not load.',
+  authNativeCaptchaRetry: 'Load it again',
   authNativeTooSoon: 'You have requested emails too often. Wait a little and try again.',
   authNativeOffice: 'Association office',
   authNativeHelp: 'Contact the association office if you need help.',

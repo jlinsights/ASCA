@@ -29,6 +29,8 @@ const nativeAuth: Record<string, string> = {
   authNativeMailOffice:
     '등록한 주소가 기억나지 않거나 메일을 받지 못하면 아래 사무국으로 연락해 주세요.',
   authNativeCaptcha: '자동 가입 방지 확인을 마친 뒤 다시 눌러 주세요.',
+  authNativeCaptchaLoad: '보안 확인을 불러오지 못했습니다.',
+  authNativeCaptchaRetry: '다시 불러오기',
   authNativeTooSoon: '메일을 너무 자주 요청하셨습니다. 잠시 기다린 뒤 다시 눌러 주세요.',
   authNativeOffice: '사무국',
   authNativeHelp: '도움이 필요하시면 사무국으로 연락해 주세요.',

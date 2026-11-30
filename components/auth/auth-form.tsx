@@ -36,7 +36,10 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
   const [waitSeconds, setWaitSeconds] = useState(0)
   const [failures, setFailures] = useState(0)
   const confirmationTitle = useRef<HTMLHeadingElement>(null)
-  const captcha = useAuthCaptcha(mode !== 'reset', language)
+  const captcha = useAuthCaptcha(mode !== 'reset', language, {
+    loadFailed: t('authNativeCaptchaLoad'),
+    retry: t('authNativeCaptchaRetry'),
+  })
   const next = safeAuthRedirect(search.get('next'))
   const signup = mode === 'sign-up'
   const newPassword = signup || mode === 'reset'

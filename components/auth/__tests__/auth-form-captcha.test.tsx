@@ -111,3 +111,26 @@ it('leaves the new-password step and an unset site key without a widget', async 
   show('sign-in')
   expect(screen.queryByTestId('turnstile')).toBeNull()
 })
+
+it('offers a retry when the Turnstile script fails to load, then renders the widget', async () => {
+  const api = window.turnstile!
+  delete window.turnstile
+  show('sign-in')
+  const script = () =>
+    document.head.querySelector<HTMLScriptElement>('script[src*="challenges.cloudflare.com"]')
+  await waitFor(() => expect(script()).not.toBeNull())
+  act(() => {
+    script()!.dispatchEvent(new Event('error'))
+  })
+  expect(await screen.findByRole('alert')).toHaveTextContent('보안 확인을 불러오지 못했습니다')
+  expect(script()).toBeNull()
+
+  fireEvent.click(screen.getByRole('button', { name: '다시 불러오기' }))
+  await waitFor(() => expect(script()).not.toBeNull())
+  act(() => {
+    window.turnstile = api
+    script()!.dispatchEvent(new Event('load'))
+  })
+  await waitFor(() => expect(api.render).toHaveBeenCalled())
+  expect(screen.queryByText('보안 확인을 불러오지 못했습니다.', { exact: false })).toBeNull()
+})

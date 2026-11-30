@@ -51,6 +51,7 @@ function loadTurnstile(): Promise<TurnstileApi> {
       window.turnstile ? resolve(window.turnstile) : reject(new Error('turnstile missing'))
     script.onerror = () => {
       loading = null
+      script.remove()
       reject(new Error('turnstile load failed'))
     }
     document.head.appendChild(script)
@@ -66,11 +67,27 @@ export interface TurnstileHandle {
   reset(): void
 }
 
-export const Turnstile = forwardRef<
-  TurnstileHandle,
-  { siteKey: string; language: string; onToken(token: string | null): void }
->(function Turnstile({ siteKey, language, onToken }, ref) {
+/** 스크립트를 못 받았을 때의 안내 — 화면 언어로 번역해 넘긴다 */
+export interface TurnstileCopy {
+  loadFailed: string
+  retry: string
+}
+
+interface TurnstileProps {
+  siteKey: string
+  language: string
+  copy: TurnstileCopy
+  onToken(token: string | null): void
+}
+
+export const Turnstile = forwardRef<TurnstileHandle, TurnstileProps>(function Turnstile(
+  { siteKey, language, copy, onToken },
+  ref
+) {
   const container = useRef<HTMLDivElement>(null)
+  // 스크립트 요청이 잠깐 실패하면 토큰 없이 모든 요청이 막힌다 — 알리고 다시 불러오게 한다
+  const [loadFailed, setLoadFailed] = useState(false)
+  const [attempt, setAttempt] = useState(0)
   const widgetId = useRef<string | null>(null)
   const tokenHandler = useRef(onToken)
   tokenHandler.current = onToken
@@ -96,15 +113,37 @@ export const Turnstile = forwardRef<
           'error-callback': () => tokenHandler.current(null),
         })
       })
-      .catch(() => tokenHandler.current(null))
+      .catch(() => {
+        tokenHandler.current(null)
+        if (active) setLoadFailed(true)
+      })
     return () => {
       active = false
       if (widgetId.current && window.turnstile) window.turnstile.remove(widgetId.current)
       widgetId.current = null
     }
-  }, [siteKey, language])
+  }, [siteKey, language, attempt])
 
-  return <div ref={container} className='min-h-[65px]' data-testid='turnstile' />
+  return (
+    <div data-testid='turnstile'>
+      <div ref={container} className='min-h-[65px]' />
+      {loadFailed && (
+        <p role='alert' className='text-destructive'>
+          {copy.loadFailed}{' '}
+          <button
+            type='button'
+            className='underline underline-offset-4'
+            onClick={() => {
+              setLoadFailed(false)
+              setAttempt(value => value + 1)
+            }}
+          >
+            {copy.retry}
+          </button>
+        </p>
+      )}
+    </div>
+  )
 })
 
 export interface AuthCaptcha {
@@ -119,7 +158,11 @@ export interface AuthCaptcha {
 }
 
 /** 가입·로그인·비밀번호 찾기·재발송 화면의 Turnstile 상태. 비밀번호 바꾸기(reset)는 쓰지 않는다 */
-export function useAuthCaptcha(active: boolean, language: string): AuthCaptcha {
+export function useAuthCaptcha(
+  active: boolean,
+  language: string,
+  copy: TurnstileCopy
+): AuthCaptcha {
   const siteKey = turnstileSiteKey()
   const enabled = active && !!siteKey
   const [token, setToken] = useState<string | null>(null)
@@ -132,7 +175,13 @@ export function useAuthCaptcha(active: boolean, language: string): AuthCaptcha {
       if (enabled) handle.current?.reset()
     },
     widget: enabled ? (
-      <Turnstile ref={handle} siteKey={siteKey} language={language} onToken={setToken} />
+      <Turnstile
+        ref={handle}
+        siteKey={siteKey}
+        language={language}
+        copy={copy}
+        onToken={setToken}
+      />
     ) : null,
   }
 }

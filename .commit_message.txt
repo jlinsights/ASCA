@@ -1,1 +1,1 @@
-🛡️ 가입·로그인·비밀번호 찾기에 Cloudflare Turnstile CAPTCHA 연결(사이트 키가 있을 때만)
+🛡️ Turnstile: 스크립트를 못 불러오면 안내와 다시 불러오기 버튼을 보여 줌

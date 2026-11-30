@@ -27,6 +27,8 @@ const nativeAuth: Record<string, string> = {
   authNativeMailOffice:
     '登録したアドレスを思い出せない場合や届かない場合は、下の事務局にご連絡ください。',
   authNativeCaptcha: '上のセキュリティ確認を済ませてから、もう一度お試しください。',
+  authNativeCaptchaLoad: 'セキュリティ確認を読み込めませんでした。',
+  authNativeCaptchaRetry: '再読み込み',
   authNativeTooSoon: 'メールの申請が多すぎます。少し待ってからお試しください。',
   authNativeOffice: '事務局',
   authNativeHelp: 'お困りの際は事務局にご連絡ください。',
