@@ -1,4 +1,5 @@
 import Script from 'next/script'
+import { MetaPixelPageViews } from './meta-pixel-page-views'
 
 /**
  * 방문 분석(Google Analytics 4)과 광고 측정(Meta 픽셀) 태그.
@@ -47,6 +48,8 @@ export function metaPixelInitScript(pixelId: string): string {
     "n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;",
     't.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}',
     `(window, document,'script','${META_PIXEL_SCRIPT}');`,
+    // 주소 바뀜(pushState) 자동 집계를 끈다 — 이동마다의 PageView 는 MetaPixelPageViews 가 한 번씩 보낸다
+    'fbq.disablePushState = true;',
     `fbq('init', '${pixelId}');`,
     "fbq('track', 'PageView');",
   ].join('\n')
@@ -75,9 +78,12 @@ export function AnalyticsTags({ env = BUILD_ENV }: { env?: Record<string, string
         </>
       )}
       {metaPixelId && (
-        <Script id='meta-pixel' strategy='afterInteractive'>
-          {metaPixelInitScript(metaPixelId)}
-        </Script>
+        <>
+          <Script id='meta-pixel' strategy='afterInteractive'>
+            {metaPixelInitScript(metaPixelId)}
+          </Script>
+          <MetaPixelPageViews />
+        </>
       )}
     </>
   )

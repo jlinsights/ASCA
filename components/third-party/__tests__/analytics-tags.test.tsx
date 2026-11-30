@@ -12,6 +12,7 @@ import {
   metaPixelInitScript,
 } from '../analytics-tags'
 
+jest.mock('next/navigation', () => ({ usePathname: () => '/' }))
 jest.mock('next/script', () => ({
   __esModule: true,
   default: ({ id, src, children }: { id: string; src?: string; children?: string }) => (
