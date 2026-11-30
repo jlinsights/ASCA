@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { AuthForm } from '../auth-form'
+import { Turnstile } from '../turnstile'
 import { LanguageProvider } from '@/contexts/language-context'
 import { createAuthBrowserClient } from '@/lib/auth/supabase/browser'
 import { setTestLanguage } from '@/lib/i18n/testing'
@@ -36,6 +37,8 @@ beforeEach(() => {
 afterEach(() => {
   delete process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY
   delete window.turnstile
+  // 앞 테스트에서 성공적으로 받은 스크립트 태그가 남으면 다음 테스트가 옛 태그를 집는다
+  document.head.querySelectorAll('script[src*="challenges.cloudflare.com"]').forEach(s => s.remove())
 })
 
 function show(mode: 'sign-in' | 'sign-up' | 'forgot' | 'reset') {
@@ -133,4 +136,45 @@ it('offers a retry when the Turnstile script fails to load, then renders the wid
   })
   await waitFor(() => expect(api.render).toHaveBeenCalled())
   expect(screen.queryByText('보안 확인을 불러오지 못했습니다.', { exact: false })).toBeNull()
+})
+
+it('lets a retry fetch the script again when it loads without the Turnstile API', async () => {
+  const api = window.turnstile!
+  delete window.turnstile
+  show('sign-in')
+  const script = () =>
+    document.head.querySelector<HTMLScriptElement>('script[src*="challenges.cloudflare.com"]')
+  await waitFor(() => expect(script()).not.toBeNull())
+  act(() => {
+    script()!.dispatchEvent(new Event('load'))
+  })
+  expect(await screen.findByRole('alert')).toHaveTextContent('보안 확인을 불러오지 못했습니다')
+  expect(script()).toBeNull()
+
+  fireEvent.click(screen.getByRole('button', { name: '다시 불러오기' }))
+  await waitFor(() => expect(script()).not.toBeNull())
+  act(() => {
+    window.turnstile = api
+    script()!.dispatchEvent(new Event('load'))
+  })
+  await waitFor(() => expect(api.render).toHaveBeenCalled())
+})
+
+it('drops the token when the widget is removed or rebuilt', async () => {
+  const onToken = jest.fn()
+  const copy = { loadFailed: 'x', retry: 'y' }
+  const { rerender, unmount } = render(
+    <Turnstile siteKey='key' language='ko' copy={copy} onToken={onToken} />
+  )
+  await waitFor(() => expect(window.turnstile!.render).toHaveBeenCalledTimes(1))
+  act(() => solve('token-ko'))
+  expect(onToken).toHaveBeenLastCalledWith('token-ko')
+
+  rerender(<Turnstile siteKey='key' language='en' copy={copy} onToken={onToken} />)
+  expect(onToken).toHaveBeenLastCalledWith(null)
+  await waitFor(() => expect(window.turnstile!.render).toHaveBeenCalledTimes(2))
+
+  act(() => solve('token-en'))
+  unmount()
+  expect(onToken).toHaveBeenLastCalledWith(null)
 })

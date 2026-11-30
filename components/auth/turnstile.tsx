@@ -47,13 +47,19 @@ function loadTurnstile(): Promise<TurnstileApi> {
     const script = document.createElement('script')
     script.src = TURNSTILE_SCRIPT
     script.async = true
-    script.onload = () =>
-      window.turnstile ? resolve(window.turnstile) : reject(new Error('turnstile missing'))
-    script.onerror = () => {
+    // 실패하면 다음 시도가 새로 받도록 대기 중인 약속과 스크립트 태그를 모두 지운다
+    const fail = (message: string) => {
       loading = null
       script.remove()
-      reject(new Error('turnstile load failed'))
+      reject(new Error(message))
     }
+    // 받은 뒤에도 약속을 비운다 — 다음 호출은 window.turnstile 을 직접 확인하고, 없어졌다면 새로 받는다
+    script.onload = () => {
+      if (!window.turnstile) return fail('turnstile missing')
+      loading = null
+      resolve(window.turnstile)
+    }
+    script.onerror = () => fail('turnstile load failed')
     document.head.appendChild(script)
   })
   return loading
@@ -121,6 +127,8 @@ export const Turnstile = forwardRef<TurnstileHandle, TurnstileProps>(function Tu
       active = false
       if (widgetId.current && window.turnstile) window.turnstile.remove(widgetId.current)
       widgetId.current = null
+      // 지운 위젯의 토큰은 새 위젯의 확인과 맞지 않는다 — 함께 버린다
+      tokenHandler.current(null)
     }
   }, [siteKey, language, attempt])
 
