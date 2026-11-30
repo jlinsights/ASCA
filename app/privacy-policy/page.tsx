@@ -7,6 +7,7 @@ import { Shield, Lock, Eye, User, FileText, AlertTriangle, Database, Settings } 
 import { PageHero, HeroFacts } from '@/components/layout/page-hero'
 import { PAGE_HERO_MARKS } from '@/components/layout/page-hero-marks'
 import { PHONE } from '@/lib/content/contact-info'
+import { AnalyticsOptOut } from '@/components/third-party/analytics-opt-out'
 
 export default function PrivacyPolicyPage() {
   return (
@@ -490,12 +491,14 @@ export default function PrivacyPolicyPage() {
                   </li>
                 </ul>
                 <p>
-                  ④ 행태정보 수집을 원하지 않으면 아래 방법으로 거부할 수 있으며, 거부해도 홈페이지
-                  이용에는 제한이 없습니다. 브라우저에서 쿠키를 차단하거나(아래 쿠키 설정 거부
-                  방법), Google Analytics 차단 브라우저 부가
-                  기능(tools.google.com/dlpage/gaoptout)을 설치하거나, Meta 계정의 광고 설정에서
-                  다른 웹사이트 활동 정보를 끌 수 있습니다.
+                  ④ 행태정보 수집을 원하지 않으면 아래 버튼으로 거부할 수 있으며, 거부해도 홈페이지
+                  이용에는 제한이 없습니다. 거부는 이 브라우저에 저장되고, 거부한 브라우저에서는 위
+                  수집 도구를 불러오지 않습니다. 브라우저의 Global Privacy Control(GPC) 설정을 켜도
+                  수집하지 않습니다. 이와 별도로 Google Analytics 차단 브라우저 부가
+                  기능(tools.google.com/dlpage/gaoptout)으로 Google Analytics 수집을 막을 수 있고,
+                  아래 방법으로 이미 저장된 쿠키를 지울 수 있습니다.
                 </p>
+                <AnalyticsOptOut />
                 <div className='bg-warning/5 p-4 rounded-lg border border-warning/30'>
                   <h3 className='font-semibold text-foreground mb-2'>쿠키 설정 거부 방법</h3>
                   <div className='space-y-2 text-sm'>

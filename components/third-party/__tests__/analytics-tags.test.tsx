@@ -1,26 +1,20 @@
 /**
- * GA4·Meta 픽셀 태그는 환경 변수에 ID 가 있을 때만 싣고, ID 는 형식이 맞을 때만 인라인 스크립트에 넣는다.
- * 스크립트 오리진은 프로덕션 CSP 에 있어야 한다 — 없으면 태그가 조용히 막혀 수집이 0 이 된다.
+ * GA4·Meta 픽셀은 ID 가 있고 형식이 맞을 때만, 그리고 이 브라우저가 수집을 거부하지 않았을 때만 싣는다.
+ * 링크 이동마다 픽셀 PageView 를 한 번 보내고(첫 페이지는 초기화가 보냄), 스크립트가 받아지기 전 이동도
+ * 대기열에 남는다. 스크립트 오리진은 프로덕션 CSP 에 있어야 한다 — 없으면 태그가 조용히 막힌다.
  */
-import { render } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { usePathname } from 'next/navigation'
+import { AnalyticsTags, analyticsIds } from '../analytics-tags'
 import {
-  AnalyticsTags,
-  analyticsIds,
+  ANALYTICS_OPT_OUT_KEY,
+  AnalyticsClient,
   GA_SCRIPT_ORIGIN,
-  gaInitScript,
   META_PIXEL_SCRIPT,
-  metaPixelInitScript,
-} from '../analytics-tags'
+} from '../analytics-client'
+import { AnalyticsOptOut } from '../analytics-opt-out'
 
-jest.mock('next/navigation', () => ({ usePathname: () => '/' }))
-jest.mock('next/script', () => ({
-  __esModule: true,
-  default: ({ id, src, children }: { id: string; src?: string; children?: string }) => (
-    <script data-testid={id} data-src={src}>
-      {children}
-    </script>
-  ),
-}))
+jest.mock('next/navigation', () => ({ usePathname: jest.fn(() => '/') }))
 
 const nextConfig = require('../../../next.config.js')
 
@@ -43,22 +37,28 @@ async function productionDirective(name: string): Promise<string[]> {
   return directive ? directive.slice(1) : []
 }
 
-describe('analytics tags', () => {
-  it('loads nothing when no ID is set', () => {
-    const { container } = render(<AnalyticsTags env={{}} />)
-    expect(container.querySelectorAll('script')).toHaveLength(0)
-  })
+const tagSources = () => [...document.head.querySelectorAll('script')].map(s => s.src)
+const pixelCalls = () => (window.fbq?.queue ?? []).map(args => [...(args as ArrayLike<unknown>)])
 
-  it('loads GA4 and the Meta pixel with their IDs', () => {
-    const { getByTestId } = render(
-      <AnalyticsTags
-        env={{ NEXT_PUBLIC_GA_ID: 'G-TEST1234', NEXT_PUBLIC_META_PIXEL_ID: '1234567890' }}
-      />
-    )
-    expect(getByTestId('ga-loader').dataset.src).toBe(`${GA_SCRIPT_ORIGIN}/gtag/js?id=G-TEST1234`)
-    expect(getByTestId('ga-init').textContent).toContain("gtag('config', 'G-TEST1234')")
-    expect(getByTestId('meta-pixel').textContent).toContain("fbq('init', '1234567890')")
-    expect(getByTestId('meta-pixel').textContent).toContain("fbq('track', 'PageView')")
+beforeEach(() => {
+  jest.mocked(usePathname).mockReturnValue('/')
+})
+
+afterEach(() => {
+  document.head.querySelectorAll('script').forEach(s => s.remove())
+  delete window.fbq
+  delete window._fbq
+  delete window.gtag
+  delete window.dataLayer
+  window.localStorage.clear()
+  delete (navigator as { globalPrivacyControl?: boolean }).globalPrivacyControl
+})
+
+describe('analytics IDs', () => {
+  it('renders nothing without a valid ID', () => {
+    const { container } = render(<AnalyticsTags env={{}} />)
+    expect(container).toBeEmptyDOMElement()
+    expect(tagSources()).toHaveLength(0)
   })
 
   it('ignores IDs that do not match the expected format', () => {
@@ -67,24 +67,76 @@ describe('analytics tags', () => {
     ).toEqual({ gaId: null, metaPixelId: null })
     expect(
       analyticsIds({ NEXT_PUBLIC_GA_ID: ' G-ABCD1234 ', NEXT_PUBLIC_META_PIXEL_ID: '42424242' })
-    ).toEqual({
-      gaId: 'G-ABCD1234',
-      metaPixelId: '42424242',
-    })
+    ).toEqual({ gaId: 'G-ABCD1234', metaPixelId: '42424242' })
+  })
+})
+
+describe('analytics client', () => {
+  it('starts GA4 and the Meta pixel with their IDs', () => {
+    render(
+      <AnalyticsTags
+        env={{ NEXT_PUBLIC_GA_ID: 'G-TEST1234', NEXT_PUBLIC_META_PIXEL_ID: '1234567890' }}
+      />
+    )
+    expect(tagSources()).toEqual(
+      expect.arrayContaining([`${GA_SCRIPT_ORIGIN}/gtag/js?id=G-TEST1234`, META_PIXEL_SCRIPT])
+    )
+    expect(window.dataLayer!.map(a => [...(a as ArrayLike<unknown>)])).toContainEqual([
+      'config',
+      'G-TEST1234',
+    ])
+    expect(pixelCalls()).toEqual([
+      ['init', '1234567890'],
+      ['track', 'PageView'],
+    ])
+    expect(window.fbq!.disablePushState).toBe(true)
   })
 
-  it('builds the init snippets around the given ID only', () => {
-    expect(gaInitScript('G-ABCD1234')).toContain("'G-ABCD1234'")
-    expect(metaPixelInitScript('42424242')).toContain(META_PIXEL_SCRIPT)
+  it('queues one PageView per navigation, even before the pixel script loads', () => {
+    const { rerender } = render(<AnalyticsClient gaId={null} metaPixelId='42424242' />)
+    jest.mocked(usePathname).mockReturnValue('/exhibitions')
+    rerender(<AnalyticsClient gaId={null} metaPixelId='42424242' />)
+    rerender(<AnalyticsClient gaId={null} metaPixelId='42424242' />)
+    jest.mocked(usePathname).mockReturnValue('/contests')
+    rerender(<AnalyticsClient gaId={null} metaPixelId='42424242' />)
+    expect(pixelCalls().filter(([, event]) => event === 'PageView')).toHaveLength(3)
   })
 
-  it('allows the tag scripts and their beacons in the production CSP', async () => {
-    const scripts = await productionDirective('script-src')
-    expect(scripts).toContain(GA_SCRIPT_ORIGIN)
-    expect(scripts).toContain(new URL(META_PIXEL_SCRIPT).origin)
-    const connect = await productionDirective('connect-src')
-    expect(connect).toContain('https://*.google-analytics.com')
-    expect(connect).toContain('https://www.facebook.com')
-    expect(await productionDirective('img-src')).toContain('https://www.facebook.com')
+  it('loads nothing when this browser opted out or sends Global Privacy Control', () => {
+    window.localStorage.setItem(ANALYTICS_OPT_OUT_KEY, '1')
+    render(<AnalyticsClient gaId='G-TEST1234' metaPixelId='42424242' />)
+    expect(tagSources()).toHaveLength(0)
+    expect(window.fbq).toBeUndefined()
+
+    window.localStorage.clear()
+    ;(navigator as { globalPrivacyControl?: boolean }).globalPrivacyControl = true
+    render(<AnalyticsClient gaId='G-TEST1234' metaPixelId='42424242' />)
+    expect(tagSources()).toHaveLength(0)
+    expect(window.gtag).toBeUndefined()
   })
+})
+
+describe('analytics opt-out control', () => {
+  it('stores the choice in this browser and reloads', async () => {
+    const reload = jest.fn()
+    render(<AnalyticsOptOut reload={reload} />)
+    expect(await screen.findByRole('status')).toHaveTextContent('허용함')
+    fireEvent.click(screen.getByRole('button', { name: '행태정보 수집 거부' }))
+    expect(window.localStorage.getItem(ANALYTICS_OPT_OUT_KEY)).toBe('1')
+    expect(reload).toHaveBeenCalledTimes(1)
+    expect(screen.getByRole('status')).toHaveTextContent('거부함')
+
+    fireEvent.click(screen.getByRole('button', { name: '행태정보 수집 다시 허용' }))
+    expect(window.localStorage.getItem(ANALYTICS_OPT_OUT_KEY)).toBeNull()
+  })
+})
+
+it('allows the tag scripts and their beacons in the production CSP', async () => {
+  const scripts = await productionDirective('script-src')
+  expect(scripts).toContain(GA_SCRIPT_ORIGIN)
+  expect(scripts).toContain(new URL(META_PIXEL_SCRIPT).origin)
+  const connect = await productionDirective('connect-src')
+  expect(connect).toContain('https://*.google-analytics.com')
+  expect(connect).toContain('https://www.facebook.com')
+  expect(await productionDirective('img-src')).toContain('https://www.facebook.com')
 })
