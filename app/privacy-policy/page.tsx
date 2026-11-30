@@ -221,17 +221,22 @@ export default function PrivacyPolicyPage() {
                   </li>
                 </ul>
                 <ul className='list-disc list-inside space-y-1'>
-                  <li>수탁자(메일 발송): Brevo SAS(프랑스, brevo.com)</li>
+                  <li>수탁자(신청서 메일 발송): Brevo SAS(프랑스, brevo.com)</li>
                   <li>
-                    위탁업무: (1) 홈페이지에서 온라인으로 낸 추천·초대작가 신청, 위원 위촉 지원 및
+                    위탁업무: 홈페이지에서 온라인으로 낸 추천·초대작가 신청, 위원 위촉 지원 및
                     공모전 출품원서 내용을 사무국 이메일로 전달하는 메일 발송 (우편·방문으로 낸 종이
-                    원서는 위탁하지 않음) (2) 회원 가입 확인·비밀번호 재설정 등 인증 메일 발송
+                    원서는 위탁하지 않음)
                   </li>
                   <li>
                     위탁하는 항목: 신청서에 적은 이름·연락처·생년월일·주소·경력 등 신청 내용(공모전
                     출품원서는 한자 성명·아호·거주 국가와 출품 작품 정보 포함)과 첨부 파일 내려받기
-                    링크(첨부가 있는 신청서만), 인증 메일은 받는 회원의 이메일 주소
+                    링크(첨부가 있는 신청서만)
                   </li>
+                </ul>
+                <ul className='list-disc list-inside space-y-1'>
+                  <li>수탁자(인증 메일 발송): Resend(Plus Five Five, Inc., 미국, resend.com)</li>
+                  <li>위탁업무: 회원 가입 확인·비밀번호 재설정 등 인증 메일 발송</li>
+                  <li>위탁하는 항목: 인증 메일을 받는 회원의 이메일 주소</li>
                 </ul>
                 <p>
                   ② 위 메일 발송 위탁에 따라 개인정보가 다음과 같이 국외로 이전됩니다(개인정보보호법
@@ -239,18 +244,22 @@ export default function PrivacyPolicyPage() {
                 </p>
                 <ul className='list-disc list-inside space-y-1'>
                   <li>
-                    이전받는 자: Brevo SAS (17 rue Salneuve, 75017 Paris, France, 개인정보
-                    보호책임자 dpo@brevo.com)
+                    이전받는 자(신청서 메일): Brevo SAS (17 rue Salneuve, 75017 Paris, France,
+                    개인정보 보호책임자 dpo@brevo.com)
                   </li>
-                  <li>이전되는 국가: 프랑스</li>
+                  <li>
+                    이전받는 자(인증 메일): Plus Five Five, Inc.(Resend) (2261 Market Street #5039,
+                    San Francisco, CA 94114, USA, privacy@resend.com)
+                  </li>
+                  <li>이전되는 국가: 신청서 메일은 프랑스, 인증 메일은 미국</li>
                   <li>
                     이전 일시 및 방법: 신청서나 인증 메일을 보낼 때마다 암호화된 통신(HTTPS·TLS)으로
                     전송
                   </li>
-                  <li>이전되는 항목: 제1항의 메일 발송 위탁 항목</li>
+                  <li>이전되는 항목: 제1항의 각 메일 발송 위탁 항목</li>
                   <li>이용 목적: 신청 내용의 사무국 이메일 발송 및 회원 인증 메일 발송</li>
                   <li>
-                    보유·이용 기간: 발송 완료 시까지, 발송 기록은 메일 발송 수탁자의 보관 기준에
+                    보유·이용 기간: 발송 완료 시까지, 발송 기록은 각 메일 발송 수탁자의 보관 기준에
                     따름
                   </li>
                   <li>
