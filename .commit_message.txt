@@ -1,1 +1,1 @@
-🔏 처리방침: 인증 메일 수탁자를 실제 설정대로 Resend(미국)로 바로잡고 신청서 메일(Brevo)과 구분
+🛡️ 가입·로그인·비밀번호 찾기에 Cloudflare Turnstile CAPTCHA 연결(사이트 키가 있을 때만)
