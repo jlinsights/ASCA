@@ -111,6 +111,11 @@ const THIRD_PARTY = {
   },
   // Cloudflare Images — 정적 이미지 호스팅
   cloudflareImages: { img: ['https://imagedelivery.net'] },
+  // 가입·로그인 봇 차단(Supabase Auth CAPTCHA) — components/auth/turnstile.tsx
+  turnstile: {
+    script: ['https://challenges.cloudflare.com'],
+    frame: ['https://challenges.cloudflare.com'],
+  },
 }
 
 /** next/image 가 최적화해 줄 로컬 경로 — public/ 의 이미지 폴더와 루트 파일, Next 정적 파일 */
