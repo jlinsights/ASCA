@@ -38,7 +38,9 @@ afterEach(() => {
   delete process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY
   delete window.turnstile
   // 앞 테스트에서 성공적으로 받은 스크립트 태그가 남으면 다음 테스트가 옛 태그를 집는다
-  document.head.querySelectorAll('script[src*="challenges.cloudflare.com"]').forEach(s => s.remove())
+  document.head
+    .querySelectorAll('script[src*="challenges.cloudflare.com"]')
+    .forEach(s => s.remove())
 })
 
 function show(mode: 'sign-in' | 'sign-up' | 'forgot' | 'reset') {
