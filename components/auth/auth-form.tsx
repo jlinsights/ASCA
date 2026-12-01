@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { PasswordField } from './password-field'
+import { handOffEmail, savedRecoveryEmail, takeHandedOffEmail } from './email-handoff'
 import { useAuthCaptcha } from './turnstile'
 
 export type AuthFormMode = 'sign-in' | 'sign-up' | 'forgot' | 'reset'
@@ -19,7 +20,7 @@ export type AuthFormMode = 'sign-in' | 'sign-up' | 'forgot' | 'reset'
 export function AuthForm({ mode }: { mode: AuthFormMode }) {
   const { t, language } = useLanguage()
   const search = useSearchParams()
-  const [email, setEmail] = useState((search.get('email') || '').slice(0, 254))
+  const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
   const [confirmTouched, setConfirmTouched] = useState(false)
@@ -43,19 +44,15 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
   const next = safeAuthRedirect(search.get('next'))
   const signup = mode === 'sign-up'
   const newPassword = signup || mode === 'reset'
-  const resetHref = `/forgot-password?email=${encodeURIComponent(email.trim())}`
+  // 이메일은 주소가 아니라 이 탭 저장소로 넘긴다(email-handoff)
+  const keepEmail = () => handOffEmail(email.trim())
+  const toRecovery = { href: '/forgot-password', onClick: keepEmail }
   const mismatch = newPassword && confirmTouched && password !== confirm
 
   useEffect(() => {
-    if (search.get('email') || mode !== 'forgot') return
-    try {
-      const saved = JSON.parse(sessionStorage.getItem('asca-recovery-email') || 'null')
-      if (saved && Date.now() - saved.at < 3_600_000 && typeof saved.email === 'string')
-        setEmail(saved.email.slice(0, 254))
-    } catch {
-      /* A blocked browser store does not prevent recovery. */
-    }
-  }, [mode, search])
+    const initial = takeHandedOffEmail() ?? (mode === 'forgot' ? savedRecoveryEmail() : null)
+    if (initial) setEmail(initial)
+  }, [mode])
 
   useEffect(() => {
     if (sent) confirmationTitle.current?.focus()
@@ -332,14 +329,11 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
           </p>
           <p>{t('authNativeReturningBody')}</p>
           {!signup && (
-            <Link
-              href={`/sign-up?email=${encodeURIComponent(email.trim())}`}
-              className='asca-auth__link block'
-            >
+            <Link href='/sign-up' onClick={keepEmail} className='asca-auth__link block'>
               {t('authNativeSignUp')} →
             </Link>
           )}
-          <Link href={resetHref} className='asca-auth__link'>
+          <Link {...toRecovery} className='asca-auth__link'>
             {t('authNativeNewPassword')} →
           </Link>
         </div>
@@ -424,7 +418,7 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
         </>
       )}
       {mode === 'sign-in' && (
-        <Link className='asca-auth__link block' href={resetHref}>
+        <Link {...toRecovery} className='asca-auth__link block'>
           {t('authNativeForgot')}
         </Link>
       )}
@@ -475,7 +469,7 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
             {t(message)}
           </p>
           {['authNativeInvalid', 'authNativeExisting', 'authNativeCallback'].includes(message) && (
-            <Link className='asca-auth__link block' href={resetHref}>
+            <Link {...toRecovery} className='asca-auth__link block'>
               {t('authNativeNewPassword')} →
             </Link>
           )}
