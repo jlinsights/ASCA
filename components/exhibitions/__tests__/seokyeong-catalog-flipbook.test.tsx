@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { LanguageProvider } from '@/contexts/language-context'
 import {
   SEOKYEONG_CATALOG_FLIPBOOK_URL,
@@ -20,11 +20,12 @@ afterEach(() => {
 })
 
 describe('SeokyeongCatalogFlipbook', () => {
-  it('서경(書境) 도록을 제목 있는 iframe 으로 싣는다', async () => {
+  it('서경(書境) 도록을 펼치기를 누르면 제목 있는 iframe 으로 싣는다', async () => {
     renderFlipbook()
     expect(
       await screen.findByRole('heading', { level: 2, name: /서경\(書境\) 새로운 지평/ })
     ).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: '여기서 펼쳐 보기' }))
     const frame = screen.getByTitle('서경(書境) 새로운 지평 전시 도록 플립북')
     expect(frame.tagName).toBe('IFRAME')
     expect(frame).toHaveAttribute('src', SEOKYEONG_CATALOG_FLIPBOOK_URL)

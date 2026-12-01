@@ -1,6 +1,8 @@
 // flipbooks 화면 번역 (zh). 네 언어를 모으는 곳은 lib/i18n/translations/flipbooks.ts 다.
 const flipbooks: Record<string, string> = {
   flipbookOpen: '在新分頁中全螢幕檢視',
+  flipbookLoad: '在此開啟',
+  flipbookLoadNote: '點擊後從外部服務 FlipHTML5 載入。',
   calendarFlipbookEyebrow: '2027 會員・月曆特別活動',
   calendarFlipbookTitle: '2027 東洋書藝 月曆贈送活動',
   calendarFlipbookLede:

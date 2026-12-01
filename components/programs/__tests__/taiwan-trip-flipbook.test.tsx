@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { LanguageProvider } from '@/contexts/language-context'
 import { TAIWAN_TRIP_FLIPBOOK_URL, TaiwanTripFlipbook } from '../taiwan-trip-flipbook'
 import { setTestLanguage } from '@/lib/i18n/testing'
@@ -17,12 +17,13 @@ afterEach(() => {
 })
 
 describe('TaiwanTripFlipbook', () => {
-  it('대만 서예·문화 기행 안내서를 제목 있는 iframe 으로 싣는다', async () => {
+  it('대만 서예·문화 기행 안내서를 펼치기를 누르면 제목 있는 iframe 으로 싣는다', async () => {
     renderFlipbook()
     expect(
       await screen.findByRole('heading', { level: 2, name: '대만 서예·문화 기행' })
     ).toBeInTheDocument()
     expect(screen.getByText(/2027년 4월 7일/)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: '여기서 펼쳐 보기' }))
     const frame = screen.getByTitle('대만 서예·문화 기행 안내서 플립북')
     expect(frame.tagName).toBe('IFRAME')
     expect(frame).toHaveAttribute('src', TAIWAN_TRIP_FLIPBOOK_URL)
