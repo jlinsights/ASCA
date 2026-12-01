@@ -17,16 +17,17 @@ interface AuthArt {
 }
 
 // 패널 글귀는 이미지에 실제로 쓰인 것(입춘첩) 또는 협회 표어만 쓴다.
+// 이미지 최적화가 꺼져 있어(next.config.js images.unoptimized) 원본이 그대로 나간다 — 1200px WebP 로 줄여 둔 파일을 쓴다.
 const ART: Record<AuthVariant, AuthArt> = {
   'sign-in': {
-    src: '/images/programs/calligraphy-scene-3.jpg',
+    src: '/images/programs/calligraphy-scene-3.webp',
     phrase: '立春大吉 建陽多慶',
     labelKey: 'authArtSignInLabel',
     glossKey: 'authArtSignInGloss',
     altKey: 'authArtSignInAlt',
   },
   'sign-up': {
-    src: '/images/programs/calligraphy-scene-5.jpg',
+    src: '/images/programs/calligraphy-scene-5.webp',
     phrase: '法古創新 · 人書俱老',
     labelKey: 'authArtSignUpLabel',
     glossKey: 'homeHeroGloss',

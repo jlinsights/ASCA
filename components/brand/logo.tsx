@@ -50,7 +50,7 @@ export function Logo({ width = 120, height = 40, className = '', variant = 'tagl
     if (variant === 'slogan') {
       return `/logo/Logo & Slogan_${isDark ? 'black BG' : 'white BG'}.png`
     }
-    return isDark ? '/logo/asca-logo-white.png' : '/logo/asca-logo-navy.png'
+    return isDark ? '/logo/asca-logo-white.webp' : '/logo/asca-logo-navy.webp'
   }
 
   // 서버 사이드 렌더링 중에는 라이트 모드 로고를 기본으로 표시
