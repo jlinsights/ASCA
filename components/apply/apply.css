@@ -119,6 +119,14 @@
   word-break: keep-all;
   text-wrap: balance;
 }
+/* 일본어·중국어는 띄어쓰기가 없어 keep-all 이면 줄이 안 바뀌고 좁은 화면을 넘친다 */
+.asca-apply__title:lang(ja),
+.asca-apply__title:lang(zh),
+.asca-apply__flipnote:lang(ja),
+.asca-apply__flipnote:lang(zh) {
+  word-break: normal;
+  line-break: strict;
+}
 .asca-apply__lede {
   margin: 0;
   color: var(--ap-muted);
@@ -154,6 +162,13 @@
   line-height: 1.65;
   color: var(--ap-muted);
   max-width: 64ch;
+}
+/* 안내 문장 끝 링크 — 글자는 작아도 누르는 영역은 44px 을 채운다 (감사 2차 P3) */
+.asca-apply__note-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  vertical-align: middle;
 }
 
 /* ---------- 근거 조문 ---------- */
@@ -197,7 +212,7 @@
 .asca-apply__dash-list li {
   position: relative;
   padding-left: 16px;
-  font-size: 0.925rem;
+  font-size: 0.9375rem;
   line-height: 1.65;
 }
 .asca-apply__dash-list li::before {
@@ -222,7 +237,7 @@
   grid-template-columns: 40px minmax(0, 1fr);
   padding: 16px 0;
   border-bottom: 1px solid var(--ap-rule);
-  font-size: 0.95rem;
+  font-size: 0.9375rem;
   line-height: 1.65;
 }
 .asca-apply__numbered > li::before {
@@ -241,6 +256,22 @@
   color: var(--ap-muted);
   font-size: 0.875rem;
 }
+/* 경로별 바로가기 — 본문 끝에 붙이면 줄 높이(약 17px)만큼만 눌려 손가락으로 누르기 어렵다.
+   따로 줄을 세우고 링크마다 44px 높이를 준다 (WCAG 2.5.8 은 24px 이상) */
+.asca-apply__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.asca-apply__links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 0.875rem;
+}
 
 /* ---------- 장부 표 ---------- */
 .asca-apply__table-wrap {
@@ -249,7 +280,7 @@
 .asca-apply__table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.925rem;
+  font-size: 0.9375rem;
 }
 .asca-apply__table caption {
   caption-side: top;
@@ -354,7 +385,7 @@
 .asca-apply__size dd {
   margin: 2px 0 0;
   font-family: var(--ap-font-display);
-  font-size: 1.35rem;
+  font-size: 1.375rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
@@ -380,7 +411,7 @@
 .asca-apply__criterion-name {
   margin: 0;
   font-family: var(--ap-font-display);
-  font-size: 1.35rem;
+  font-size: 1.375rem;
   font-weight: 600;
 }
 .asca-apply__criterion-han {
@@ -427,7 +458,7 @@
 }
 .asca-apply__role-mark {
   font-family: var(--ap-font-display);
-  font-size: 0.95rem;
+  font-size: 0.9375rem;
   color: var(--ap-accent);
 }
 .asca-apply__role-title {
@@ -458,7 +489,7 @@
 }
 .asca-apply__form-title {
   margin: 0;
-  font-size: 1.05rem;
+  font-size: 1.0625rem;
   font-weight: 600;
 }
 .asca-apply__form-title small {
@@ -525,7 +556,7 @@
 }
 .asca-apply__download-type {
   grid-area: type;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   color: var(--ap-accent);

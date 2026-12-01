@@ -101,7 +101,9 @@
   align-items: end;
   max-width: var(--ab-max);
   margin: 0 auto;
-  padding: clamp(40px, 6vw, 96px) var(--ab-gutter) clamp(32px, 4vw, 64px);
+  /* 고정 헤더(투명)가 겹치므로 헤더 높이보다 덜 내려가지 않게 한다 — 좁은 화면에서 눈썹이 가려졌다 */
+  padding: max(clamp(40px, 6vw, 96px), calc(var(--ab-header) + 28px)) var(--ab-gutter)
+    clamp(32px, 4vw, 64px);
 }
 .ab-hero__meta {
   display: grid;
@@ -227,7 +229,7 @@
   transition: color 200ms var(--ab-ease);
 }
 .ab-nav__num {
-  font-size: 11px;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
   color: var(--ab-accent);
 }
@@ -412,7 +414,7 @@
 }
 .ab-letter > p:first-of-type {
   font-family: var(--ab-font-display);
-  font-size: clamp(21px, 1.8vw, 25px);
+  font-size: clamp(22px, 1.8vw, 25px);
   line-height: 1.7;
 }
 .ab-letter .ab-letter__sign {
@@ -760,6 +762,27 @@ a.ab-year__poster:hover img {
   font-weight: 600;
   color: var(--ab-fg);
 }
+/* 큰 인용 뒤에 이어지는 풀이 글 */
+.ab-quote + .ab-letter {
+  margin-top: 32px;
+}
+/* 일정표 — 날짜를 앞에, 좁은 화면에서는 날짜 아래로 내용을 내린다 */
+.ab-ledger--dates div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+  padding: 12px 0;
+}
+.ab-ledger--dates dt {
+  color: var(--ab-muted);
+  font-variant-numeric: tabular-nums;
+}
+@media (min-width: 768px) {
+  .ab-ledger--dates div {
+    grid-template-columns: 15rem minmax(0, 1fr);
+    gap: 24px;
+  }
+}
 
 /* 단추 — 머리·자료 */
 .ab-button {
@@ -810,6 +833,11 @@ a.ab-year__poster:hover img {
 }
 
 /* ---------- 좁은 화면 ---------- */
+@media (max-width: 767px) {
+  .ab {
+    --ab-header: 56px; /* 헤더 h-14 */
+  }
+}
 @media (max-width: 899px) {
   .ab-hero__frame {
     grid-template-columns: minmax(0, 1fr);
@@ -844,4 +872,59 @@ a.ab-year__poster:hover img {
   .ab-year__num {
     grid-column: 1 / -1;
   }
+}
+
+/* 휴대폰에서는 큰 글자가 첫 화면을 다 차지하지 않게 줄여 제목·본문이 먼저 보이게 한다 (2026-11-01).
+   899px 규칙 뒤에 둬야 이긴다 */
+@media (max-width: 767px) {
+  .ab-hero__mark {
+    font-size: clamp(64px, 20vw, 96px);
+  }
+}
+
+/* keep-all 은 한국어를 띄어쓰기 단위로만 줄바꿈하려는 것 — 띄어쓰기가 없는 일본어·중국어에 걸리면
+   'デジタルとオンライン活動' 같은 제목이 한 덩어리가 되어 옆 칸 위로 넘친다. 이 두 언어는 글자 단위로 끊는다 */
+.ab-hero__title:lang(ja),
+.ab-hero__lede:lang(ja),
+.ab-chapter__title:lang(ja),
+.ab-chapter__note:lang(ja),
+.ab-row__label:lang(ja),
+.ab-row__body:lang(ja),
+.ab-quote:lang(ja),
+.ab-letter p:lang(ja),
+.ab-link:lang(ja),
+.ab-year__title:lang(ja),
+.ab-hero__title:lang(zh),
+.ab-hero__lede:lang(zh),
+.ab-chapter__title:lang(zh),
+.ab-chapter__note:lang(zh),
+.ab-row__label:lang(zh),
+.ab-row__body:lang(zh),
+.ab-quote:lang(zh),
+.ab-letter p:lang(zh),
+.ab-link:lang(zh),
+.ab-year__title:lang(zh) {
+  word-break: normal;
+  line-break: strict;
+}
+/* 글자 단위로 끊으면 '韓・中・日の交 / 流' 처럼 한 글자만 남는 줄이 생긴다 — 제목은 줄 길이를 고르게 */
+.ab-hero__title:lang(ja),
+.ab-chapter__title:lang(ja),
+.ab-row__label:lang(ja),
+.ab-year__title:lang(ja),
+.ab-hero__title:lang(zh),
+.ab-chapter__title:lang(zh),
+.ab-row__label:lang(zh),
+.ab-year__title:lang(zh) {
+  text-wrap: balance;
+}
+/* 일본어 제목은 문절(文節) 단위로 — 'デジタルとオ / ンライン' 처럼 낱말 가운데가 갈리지 않게.
+   auto-phrase 를 모르는 브라우저는 위의 normal 로 남는다.
+   문절 하나가 칸보다 길면 넘치므로, 그때만 문절 안에서도 끊는다(overflow-wrap: anywhere — 최소 폭도 줄인다) */
+.ab-hero__title:lang(ja),
+.ab-chapter__title:lang(ja),
+.ab-row__label:lang(ja),
+.ab-year__title:lang(ja) {
+  word-break: auto-phrase;
+  overflow-wrap: anywhere;
 }

@@ -6,9 +6,10 @@ import { Badge } from '@/components/ui/badge'
 import Link from 'next/link'
 import { HeroFacts, PageHero } from '@/components/layout/page-hero'
 import { PAGE_HERO_MARKS } from '@/components/layout/page-hero-marks'
-import { BOOKING_URL, CHAT_URL, OFFICE, formatAddress } from '@/lib/content/contact-info'
+import { BOOKING_URL, KAKAO_CHAT_URL, OFFICE, formatAddress } from '@/lib/content/contact-info'
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/forms' },
   title: '문서·서식 | 동양서예협회',
   description:
     '동양서예협회의 공식 서식 자료를 다운로드할 수 있습니다. 회원가입 신청서, 작품출품 양식, 심사위원 지원서 등 필요한 모든 양식을 한곳에서 편리하게 이용하세요.',
@@ -273,7 +274,7 @@ export default function FormsPage() {
         actions={
           <>
             <Link
-              href={CHAT_URL}
+              href={KAKAO_CHAT_URL}
               target='_blank'
               className='inline-flex items-center gap-2 rounded-lg bg-foreground text-background px-5 py-2.5 text-sm font-medium hover:opacity-90 transition-opacity'
             >

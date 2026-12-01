@@ -59,6 +59,8 @@ export interface ApplicationInsert {
   membership_raw: string | null
   special_basis_raw: string | null
   awards_text: string | null
+  /** 온라인 신청서 첨부 PDF 의 비공개 버킷 경로(application-files). Tally 는 쓰지 않는다 */
+  attachment_path?: string | null
 }
 
 export type MapResult =

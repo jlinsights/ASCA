@@ -4,11 +4,15 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import * as Accordion from '@radix-ui/react-accordion'
 import { useLanguage } from '@/contexts/language-context'
-import { EMAIL, OFFICE_HOURS, PHONE } from '@/lib/content/contact-info'
+import { EMAIL, PHONE } from '@/lib/content/contact-info'
 import { faqGroups } from '@/lib/content/site-faq'
+import { localizeFaqItem } from '@/lib/content/site-faq-locale'
+import { PageHero } from '@/components/layout/page-hero'
+import { PAGE_HERO_MARKS } from '@/components/layout/page-hero-marks'
 import './faq.css'
 
 const GROUPS = faqGroups()
+const normalizeSearch = (value: string) => value.normalize('NFKC').toLowerCase().replace(/\s+/g, '')
 
 /** 주소의 #id 가 가리키는 질문 — 그 질문만 펼쳐 둔다 */
 function useHashTarget(): string | null {
@@ -25,26 +29,51 @@ function useHashTarget(): string | null {
 export function FaqView() {
   const { t, language } = useLanguage()
   const target = useHashTarget()
-  const total = GROUPS.reduce((sum, group) => sum + group.items.length, 0)
+  const [query, setQuery] = useState('')
+  const search = normalizeSearch(query)
+  const groups = GROUPS.map(group => ({
+    ...group,
+    items: group.items
+      .map(item => localizeFaqItem(item, language))
+      .filter(item => !search || normalizeSearch(`${item.q} ${item.a}`).includes(search)),
+  })).filter(group => group.items.length > 0)
+  const total = groups.reduce((sum, group) => sum + group.items.length, 0)
 
   useEffect(() => {
-    if (target) document.getElementById(target)?.scrollIntoView({ block: 'start' })
+    if (target) setQuery('')
   }, [target])
+
+  useEffect(() => {
+    if (target && !query) document.getElementById(target)?.scrollIntoView({ block: 'start' })
+  }, [target, query])
 
   return (
     <div className='fq'>
+      <PageHero {...PAGE_HERO_MARKS.faq} title={t('faqTitle')} lede={t('faqIntro')} />
       <div className='fq__frame'>
-        <header className='fq-side'>
-          <div>
-            <p className='fq-side__eyebrow'>{t('faqEyebrow')}</p>
-            <h1 className='fq-side__title'>
-              {t('faqTitle')}
-              <span className='fq-side__mark' aria-hidden='true'>
-                問答
-              </span>
-            </h1>
-            <p className='fq-side__intro'>{t('faqIntro')}</p>
-            {language !== 'ko' && <p className='fq-side__note'>{t('faqAnswerLanguage')}</p>}
+        <aside className='fq-side'>
+          <div className='fq-tools'>
+            <div className='fq-search'>
+              <label htmlFor='faq-search'>{t('faqSearchLabel')}</label>
+              <input
+                id='faq-search'
+                type='search'
+                value={query}
+                onChange={event => setQuery(event.target.value)}
+                placeholder={t('faqSearchPlaceholder')}
+                aria-describedby='faq-results'
+              />
+              <p id='faq-results' aria-live='polite' aria-atomic='true'>
+                {t(search ? 'faqSearchResults' : 'faqCount').replace('{n}', String(total))}
+              </p>
+            </div>
+            <nav className='fq-topics' aria-label={t('faqTopics')}>
+              {GROUPS.map(group => (
+                <a key={group.key} href={`#fq-${group.key}`} onClick={() => setQuery('')}>
+                  {t(group.titleKey)} <span aria-hidden='true'>↗</span>
+                </a>
+              ))}
+            </nav>
           </div>
           <section className='fq-contact' aria-labelledby='fq-contact-title'>
             <h2 id='fq-contact-title' className='fq-contact__title'>
@@ -56,15 +85,17 @@ export function FaqView() {
             </a>
             <p className='fq-contact__meta'>
               <span>
-                {t('faqContactHours')} <a href={PHONE.href}>{PHONE.display}</a> · {OFFICE_HOURS}
+                {t('faqContactHours')} <a href={PHONE.href}>{PHONE.display}</a> ·{' '}
+                {t('contactOfficeHours')}
               </span>
               <Link href='/contact'>{t('faqContactPage')} →</Link>
             </p>
           </section>
-        </header>
+        </aside>
 
         <div className='fq-groups' aria-label={t('faqCount').replace('{n}', String(total))}>
-          {GROUPS.map(group => (
+          {groups.length === 0 && <p className='fq-empty'>{t('faqNoResults')}</p>}
+          {groups.map(group => (
             <section key={group.key} className='fq-group' aria-labelledby={`fq-${group.key}`}>
               <div className='fq-group__head'>
                 <h2 id={`fq-${group.key}`} className='fq-group__title'>
@@ -82,6 +113,7 @@ export function FaqView() {
                 {group.items.map((item, index) => (
                   <Accordion.Item
                     key={item.id}
+                    lang={item.translated ? undefined : 'ko'}
                     value={item.id ?? item.q}
                     id={item.id}
                     className='fq-item'

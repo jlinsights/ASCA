@@ -40,6 +40,7 @@ export type Database = {
           applicant_name_en: string | null
           applicant_name_hanja: string | null
           artist_id: string | null
+          attachment_path: string | null
           awards_text: string | null
           created_at: string
           genres: string[]
@@ -71,6 +72,7 @@ export type Database = {
           applicant_name_en?: string | null
           applicant_name_hanja?: string | null
           artist_id?: string | null
+          attachment_path?: string | null
           awards_text?: string | null
           created_at?: string
           genres?: string[]
@@ -102,6 +104,7 @@ export type Database = {
           applicant_name_en?: string | null
           applicant_name_hanja?: string | null
           artist_id?: string | null
+          attachment_path?: string | null
           awards_text?: string | null
           created_at?: string
           genres?: string[]
@@ -1023,6 +1026,85 @@ export type Database = {
           },
         ]
       }
+      donus_member_links: {
+        Row: {
+          account_id: string
+          dues_history_checked: boolean
+          dues_paid_year: number | null
+          last_pay_date: string | null
+          lifecycle: number | null
+          link_source: string
+          linked_at: string
+          member_code: string
+          member_idx: number
+          synced_at: string
+        }
+        Insert: {
+          account_id: string
+          dues_history_checked?: boolean
+          dues_paid_year?: number | null
+          last_pay_date?: string | null
+          lifecycle?: number | null
+          link_source?: string
+          linked_at?: string
+          member_code: string
+          member_idx: number
+          synced_at?: string
+        }
+        Update: {
+          account_id?: string
+          dues_history_checked?: boolean
+          dues_paid_year?: number | null
+          last_pay_date?: string | null
+          lifecycle?: number | null
+          link_source?: string
+          linked_at?: string
+          member_code?: string
+          member_idx?: number
+          synced_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'donus_member_links_account_id_fkey'
+            columns: ['account_id']
+            isOneToOne: true
+            referencedRelation: 'account_profiles'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      donus_signup_submissions: {
+        Row: {
+          account_id: string
+          is_new: boolean | null
+          last_attempt_at: string
+          member_idx: number | null
+          submitted_at: string | null
+        }
+        Insert: {
+          account_id: string
+          is_new?: boolean | null
+          last_attempt_at?: string
+          member_idx?: number | null
+          submitted_at?: string | null
+        }
+        Update: {
+          account_id?: string
+          is_new?: boolean | null
+          last_attempt_at?: string
+          member_idx?: number | null
+          submitted_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'donus_signup_submissions_account_id_fkey'
+            columns: ['account_id']
+            isOneToOne: true
+            referencedRelation: 'account_profiles'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       events: {
         Row: {
           contact_email: string | null
@@ -1328,6 +1410,65 @@ export type Database = {
           views?: number | null
         }
         Relationships: []
+      }
+      inquiries: {
+        Row: {
+          created_at: string
+          email: string | null
+          handled_at: string | null
+          handled_by: string | null
+          id: string
+          language: string
+          message: string
+          name: string
+          phone: string | null
+          plan: string | null
+          staff_note: string | null
+          status: string
+          subject: string | null
+          topic: string
+        }
+        Insert: {
+          created_at?: string
+          email?: string | null
+          handled_at?: string | null
+          handled_by?: string | null
+          id?: string
+          language?: string
+          message: string
+          name: string
+          phone?: string | null
+          plan?: string | null
+          staff_note?: string | null
+          status?: string
+          subject?: string | null
+          topic: string
+        }
+        Update: {
+          created_at?: string
+          email?: string | null
+          handled_at?: string | null
+          handled_by?: string | null
+          id?: string
+          language?: string
+          message?: string
+          name?: string
+          phone?: string | null
+          plan?: string | null
+          staff_note?: string | null
+          status?: string
+          subject?: string | null
+          topic?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'inquiries_handled_by_fkey'
+            columns: ['handled_by']
+            isOneToOne: false
+            referencedRelation: 'account_profiles'
+            referencedColumns: ['id']
+          },
+        ]
       }
       notice_comments: {
         Row: {

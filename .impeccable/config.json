@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "design-system-font",
+        "value": "apple sd gothic neo",
+        "createdAt": "2026-11-29T00:53:23.173Z",
+        "reason": "Claude: email HTML (recommended-mail.ts) cannot load web fonts; system Korean font stack is required in mail clients"
+      }
+    ]
+  }
+}

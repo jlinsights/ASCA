@@ -11,69 +11,16 @@ import { RECOVERY_EMAIL_SUBJECT } from '@/lib/auth/recovery-email'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { PasswordField } from './password-field'
+import { handOffEmail, savedRecoveryEmail, takeHandedOffEmail } from './email-handoff'
+import { useAuthCaptcha } from './turnstile'
 
 export type AuthFormMode = 'sign-in' | 'sign-up' | 'forgot' | 'reset'
-
-function PasswordField({
-  id,
-  label,
-  value,
-  onChange,
-  newPassword,
-  invalid,
-  onBlur,
-}: {
-  id: string
-  label: string
-  value: string
-  onChange: (value: string) => void
-  newPassword: boolean
-  invalid?: boolean
-  onBlur?: () => void
-}) {
-  const { t } = useLanguage()
-  const [visible, setVisible] = useState(false)
-  return (
-    <div className='space-y-2'>
-      <Label htmlFor={id}>{label}</Label>
-      <div className='asca-auth__password'>
-        <Input
-          id={id}
-          name={id === 'auth-confirm' ? 'confirm' : 'password'}
-          type={visible ? 'text' : 'password'}
-          value={value}
-          onChange={event => onChange(event.target.value)}
-          onBlur={onBlur}
-          autoComplete={newPassword ? 'new-password' : 'current-password'}
-          required
-          aria-invalid={invalid || undefined}
-          aria-describedby={
-            invalid
-              ? `${id}-error`
-              : newPassword && id !== 'auth-confirm'
-                ? 'auth-password-hint'
-                : undefined
-          }
-        />
-        <Button
-          type='button'
-          variant='outline'
-          onClick={() => setVisible(!visible)}
-          aria-label={`${t(visible ? 'authNativeHide' : 'authNativeShow')} — ${label}`}
-          aria-pressed={visible}
-          aria-controls={id}
-        >
-          {t(visible ? 'authNativeHide' : 'authNativeShow')}
-        </Button>
-      </div>
-    </div>
-  )
-}
 
 export function AuthForm({ mode }: { mode: AuthFormMode }) {
   const { t, language } = useLanguage()
   const search = useSearchParams()
-  const [email, setEmail] = useState((search.get('email') || '').slice(0, 254))
+  const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
   const [confirmTouched, setConfirmTouched] = useState(false)
@@ -90,22 +37,22 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
   const [waitSeconds, setWaitSeconds] = useState(0)
   const [failures, setFailures] = useState(0)
   const confirmationTitle = useRef<HTMLHeadingElement>(null)
+  const captcha = useAuthCaptcha(mode !== 'reset', language, {
+    loadFailed: t('authNativeCaptchaLoad'),
+    retry: t('authNativeCaptchaRetry'),
+  })
   const next = safeAuthRedirect(search.get('next'))
   const signup = mode === 'sign-up'
   const newPassword = signup || mode === 'reset'
-  const resetHref = `/forgot-password?email=${encodeURIComponent(email.trim())}`
+  // 이메일은 주소가 아니라 이 탭 저장소로 넘긴다(email-handoff)
+  const keepEmail = () => handOffEmail(email.trim())
+  const toRecovery = { href: '/forgot-password', onClick: keepEmail }
   const mismatch = newPassword && confirmTouched && password !== confirm
 
   useEffect(() => {
-    if (search.get('email') || mode !== 'forgot') return
-    try {
-      const saved = JSON.parse(sessionStorage.getItem('asca-recovery-email') || 'null')
-      if (saved && Date.now() - saved.at < 3_600_000 && typeof saved.email === 'string')
-        setEmail(saved.email.slice(0, 254))
-    } catch {
-      /* A blocked browser store does not prevent recovery. */
-    }
-  }, [mode, search])
+    const initial = takeHandedOffEmail() ?? (mode === 'forgot' ? savedRecoveryEmail() : null)
+    if (initial) setEmail(initial)
+  }, [mode])
 
   useEffect(() => {
     if (sent) confirmationTitle.current?.focus()
@@ -133,15 +80,17 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
   function reportError(error: unknown) {
     const code = error && typeof error === 'object' && 'code' in error ? error.code : ''
     setMessage(
-      code === 'email_not_confirmed'
-        ? 'authNativeUnconfirmed'
-        : code === 'user_already_exists' || code === 'email_exists'
-          ? 'authNativeExisting'
-          : code === 'over_email_send_rate_limit' || code === 'over_request_rate_limit'
-            ? 'authNativeTooSoon'
-            : mode === 'sign-in' && code === 'invalid_credentials'
-              ? 'authNativeInvalid'
-              : 'authNativeUnavailable'
+      code === 'captcha_failed'
+        ? 'authNativeCaptcha'
+        : code === 'email_not_confirmed'
+          ? 'authNativeUnconfirmed'
+          : code === 'user_already_exists' || code === 'email_exists'
+            ? 'authNativeExisting'
+            : code === 'over_email_send_rate_limit' || code === 'over_request_rate_limit'
+              ? 'authNativeTooSoon'
+              : mode === 'sign-in' && code === 'invalid_credentials'
+                ? 'authNativeInvalid'
+                : 'authNativeUnavailable'
     )
     setFailed(code !== 'user_already_exists' && code !== 'email_exists')
     if (mode === 'sign-in') setFailures(value => value + 1)
@@ -182,12 +131,18 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
       document.getElementById('auth-terms')?.focus()
       return
     }
+    if (captcha.missing) {
+      setMessage('authNativeCaptcha')
+      setFailed(true)
+      return
+    }
     setBusy(true)
     try {
       const client = createAuthBrowserClient()
       if (mode === 'forgot') {
         const { error } = await client.auth.resetPasswordForEmail(email.trim(), {
           redirectTo: callbackUrl(true),
+          ...captcha.options,
         })
         if (error) throw error
         try {
@@ -205,6 +160,7 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
           password,
           options: {
             emailRedirectTo: callbackUrl(false),
+            ...captcha.options,
             data: {
               full_name: String(form.get('name') || '').trim(),
               locale: language,
@@ -243,7 +199,11 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
         // Recovery already established a signed-in session. Preserve it and go directly to the member space.
         window.location.assign('/profile?password=updated')
       } else {
-        const { error } = await client.auth.signInWithPassword({ email: email.trim(), password })
+        const { error } = await client.auth.signInWithPassword({
+          email: email.trim(),
+          password,
+          ...(captcha.enabled ? { options: captcha.options } : {}),
+        })
         if (error) throw error
         const response = await fetch('/api/auth/session', {
           cache: 'no-store',
@@ -255,12 +215,18 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
     } catch (error) {
       reportError(error)
     } finally {
+      captcha.reset()
       setBusy(false)
     }
   }
 
   async function resend(kind: 'recovery' | 'signup') {
     if (busy || Date.now() < retryAt) return
+    if (captcha.missing) {
+      setMessage('authNativeCaptcha')
+      setFailed(true)
+      return
+    }
     setBusy(true)
     setMessage('')
     setFailed(false)
@@ -268,17 +234,21 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
       const auth = createAuthBrowserClient().auth
       const { error } =
         kind === 'recovery'
-          ? await auth.resetPasswordForEmail(email.trim(), { redirectTo: callbackUrl(true) })
+          ? await auth.resetPasswordForEmail(email.trim(), {
+              redirectTo: callbackUrl(true),
+              ...captcha.options,
+            })
           : await auth.resend({
               type: 'signup',
               email: email.trim(),
-              options: { emailRedirectTo: callbackUrl(false) },
+              options: { emailRedirectTo: callbackUrl(false), ...captcha.options },
             })
       if (error) throw error
       showSent(kind)
     } catch (error) {
       reportError(error)
     } finally {
+      captcha.reset()
       setBusy(false)
     }
   }
@@ -318,6 +288,7 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
           <p>{t('authNativeNaverSpam')}</p>
           <p>{t('authNativeDaumSpam')}</p>
           <p>{t('authNativeMailWait')}</p>
+          {captcha.widget}
           <Button
             type='button'
             variant='outline'
@@ -358,14 +329,11 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
           </p>
           <p>{t('authNativeReturningBody')}</p>
           {!signup && (
-            <Link
-              href={`/sign-up?email=${encodeURIComponent(email.trim())}`}
-              className='asca-auth__link block'
-            >
+            <Link href='/sign-up' onClick={keepEmail} className='asca-auth__link block'>
               {t('authNativeSignUp')} →
             </Link>
           )}
-          <Link href={resetHref} className='asca-auth__link'>
+          <Link {...toRecovery} className='asca-auth__link'>
             {t('authNativeNewPassword')} →
           </Link>
         </div>
@@ -450,7 +418,7 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
         </>
       )}
       {mode === 'sign-in' && (
-        <Link className='asca-auth__link block' href={resetHref}>
+        <Link {...toRecovery} className='asca-auth__link block'>
           {t('authNativeForgot')}
         </Link>
       )}
@@ -501,7 +469,7 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
             {t(message)}
           </p>
           {['authNativeInvalid', 'authNativeExisting', 'authNativeCallback'].includes(message) && (
-            <Link className='asca-auth__link block' href={resetHref}>
+            <Link {...toRecovery} className='asca-auth__link block'>
               {t('authNativeNewPassword')} →
             </Link>
           )}
@@ -517,6 +485,7 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
           )}
         </div>
       )}
+      {captcha.widget}
       <Button type='submit' disabled={busy} className='w-full'>
         {t(
           busy

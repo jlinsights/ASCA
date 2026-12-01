@@ -98,8 +98,8 @@ export const LOGO_RULE_KEYS = [
 export interface Swatch {
   name: string
   hex: string
-  /** 이 색 위에 올릴 글자색 — WCAG AA 를 넘는 쪽 */
-  on: 'light' | 'dark'
+  /** 이 색 위에 올릴 글자색 — WCAG AA 를 넘는 쪽. light=paper, dark=navy-900, white=흰색(paper 로는 모자랄 때) */
+  on: 'light' | 'dark' | 'white'
 }
 
 export interface CoreSwatch extends Swatch {
@@ -151,7 +151,7 @@ export const COLOR_LADDERS: readonly Ladder[] = [
     steps: [
       { name: '900', hex: '#1a1d2a', on: 'light' },
       { name: '700', hex: '#424a5e', on: 'light' },
-      { name: '500', hex: '#6b7385', on: 'light' },
+      { name: '500', hex: '#6b7385', on: 'white' },
       { name: '300', hex: '#b8bccb', on: 'dark' },
       { name: '200', hex: '#d7dae3', on: 'dark' },
       { name: '100', hex: '#edeff3', on: 'dark' },
@@ -218,7 +218,10 @@ export const TYPE_SPECIMENS: readonly TypeSpecimen[] = [
 ]
 
 /** 크기 단계(px) — colors_and_type.css --text-* */
-export const TYPE_SCALE: readonly number[] = [12, 14, 16, 18, 20, 24, 30, 36, 48, 64, 80, 112]
+// DESIGN.md §3.3 의 정식 단계(Tailwind + 컴포넌트 단계)와 히어로 크기
+export const TYPE_SCALE: readonly number[] = [
+  12, 13, 14, 15, 16, 17, 18, 20, 22, 24, 28, 30, 32, 36, 40, 48, 64, 80, 112,
+]
 
 export const TYPE_RULE_KEYS = ['brandTypeRule1', 'brandTypeRule2', 'brandTypeRule3'] as const
 
@@ -230,13 +233,14 @@ export interface RadiusStep {
   px: number
 }
 
+// DESIGN.md front matter `rounded` 단계. full(알약)과 지역 반경(panel·tile·seal)은 견본에 넣지 않는다.
 export const RADII: readonly RadiusStep[] = [
   { name: 'none', px: 0 },
-  { name: 'xs', px: 2 },
-  { name: 'sm', px: 4 },
-  { name: 'base', px: 6 },
-  { name: 'md', px: 10 },
-  { name: 'xl', px: 20 },
+  { name: 'sm', px: 2 },
+  { name: 'md', px: 4 },
+  { name: 'lg', px: 6 },
+  { name: 'xl', px: 16 },
+  { name: '2xl', px: 24 },
 ]
 
 export const SHADOWS = ['xs', 'sm', 'md', 'lg', 'xl'] as const
@@ -267,4 +271,4 @@ export const PHOTO_TREATMENTS: readonly PhotoTreatment[] = [
 ]
 
 /** 사진 처리 견본 — 저장소에 이미 있는 서예 사진 */
-export const PHOTO_SAMPLE = '/images/artworks/calligraphy-scene-2.jpg'
+export const PHOTO_SAMPLE = '/images/programs/calligraphy-scene-2.jpg'

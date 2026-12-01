@@ -7,6 +7,7 @@ import { Shield, Lock, Eye, User, FileText, AlertTriangle, Database, Settings } 
 import { PageHero, HeroFacts } from '@/components/layout/page-hero'
 import { PAGE_HERO_MARKS } from '@/components/layout/page-hero-marks'
 import { PHONE } from '@/lib/content/contact-info'
+import { AnalyticsOptOut } from '@/components/third-party/analytics-opt-out'
 
 export default function PrivacyPolicyPage() {
   return (
@@ -16,14 +17,14 @@ export default function PrivacyPolicyPage() {
         title='개인정보처리방침'
         lede='사단법인 동양서예협회 개인정보처리방침'
       >
-        <HeroFacts facts={[{ label: '시행일', value: '2024년 1월 1일' }]} />
+        <HeroFacts facts={[{ label: '시행일', value: '2026년 12월 1일' }]} />
       </PageHero>
 
       {/* Privacy Policy Content */}
       <section className='container py-10 md:py-16'>
         <div className='max-w-4xl mx-auto space-y-8'>
           {/* 목적 */}
-          <Card className='border-l-4 border-l-info'>
+          <Card>
             <CardContent className='p-6 md:p-8'>
               <div className='flex items-center gap-3 mb-4'>
                 <FileText className='h-5 w-5 text-info dark:text-navy-300' />
@@ -41,7 +42,7 @@ export default function PrivacyPolicyPage() {
           </Card>
 
           {/* 개인정보 처리의 원칙 */}
-          <Card className='border-l-4 border-l-success'>
+          <Card>
             <CardContent className='p-6 md:p-8'>
               <div className='flex items-center gap-3 mb-4'>
                 <Lock className='h-5 w-5 text-success dark:text-foreground' />
@@ -57,7 +58,7 @@ export default function PrivacyPolicyPage() {
           </Card>
 
           {/* 본 방침의 공개 */}
-          <Card className='border-l-4 border-l-warning'>
+          <Card>
             <CardContent className='p-6 md:p-8'>
               <div className='flex items-center gap-3 mb-4'>
                 <Eye className='h-5 w-5 text-warning dark:text-gold-400' />
@@ -95,6 +96,13 @@ export default function PrivacyPolicyPage() {
                   <p>1. 홈페이지 회원 가입 및 관리</p>
                   <p>2. 재화 또는 서비스 제공</p>
                   <p>3. 마케팅 및 광고에의 활용</p>
+                  <p>
+                    4. 문의 답변 (문의서로 받은 문의에 답하기 위한 이름·이메일·전화번호·문의 내용)
+                  </p>
+                  <p>
+                    5. 공모전 출품과 작가·위원 신청의 접수 (출품원서, 추천·초대작가 신청, 위원 위촉
+                    지원의 접수·심사·결과 안내 및 출품인 연락)
+                  </p>
                 </div>
               </div>
             </CardContent>
@@ -126,7 +134,22 @@ export default function PrivacyPolicyPage() {
                     있습니다.
                   </h3>
                   <div className='bg-muted p-4 rounded-lg'>
-                    <p>서비스 이용기록, 접속 로그, 쿠키, 접속 IP 정보, 결제기록</p>
+                    <p>
+                      서비스 이용기록, 접속 로그, 쿠키, 접속 IP 정보, 결제기록, 브라우저
+                      정보(가입·로그인 시 자동 가입 방지 확인)
+                    </p>
+                  </div>
+                </div>
+                <div>
+                  <h3 className='font-semibold text-foreground mb-2'>
+                    ③ 공모전 출품원서는 우편·방문으로 내는 종이 원서와 홈페이지의 온라인 원서 모두
+                    아래 항목을 받습니다.
+                  </h3>
+                  <div className='bg-muted p-4 rounded-lg'>
+                    <p>
+                      이름, 한자 성명, 아호, 생년월일, 전화번호, 이메일, 거주 국가, 주소, 주요 경력,
+                      출품 작품 정보(부문·작품명·서체·크기 등)
+                    </p>
                   </div>
                 </div>
               </div>
@@ -153,6 +176,21 @@ export default function PrivacyPolicyPage() {
                     <strong>재화 또는 서비스 제공:</strong> 재화·서비스 공급완료 및 요금결제·정산
                     완료시까지
                   </p>
+                  <p>
+                    <strong>문의 답변:</strong> 문의 처리 완료 후 1년 (기간이 지나거나 본인이 삭제를
+                    요청하면 지체 없이 파기)
+                  </p>
+                  <p>
+                    <strong>추천·초대작가 신청 및 위원 위촉 지원:</strong> 접수일로부터 1년 (기간이
+                    지나면 홈페이지에 남은 신청 기록과 첨부 파일은 자동으로 삭제하고, 사무국
+                    메일함의 신청 메일은 사무국이 삭제하며, 본인이 삭제를 요청하면 지체 없이 파기)
+                  </p>
+                  <p>
+                    <strong>공모전 출품원서(우편·방문·온라인 공통):</strong> 해당 공모전
+                    종료일로부터 3년 (종이 원서는 사무국이 보관하고, 온라인 원서는 홈페이지에
+                    저장하지 않고 사무국 메일함에만 보관합니다. 기간이 지나거나 본인이 삭제를
+                    요청하면 사무국이 지체 없이 파기)
+                  </p>
                 </div>
               </div>
             </CardContent>
@@ -170,8 +208,144 @@ export default function PrivacyPolicyPage() {
             </CardContent>
           </Card>
 
+          {/* 개인정보 처리업무의 위탁 */}
+          <Card>
+            <CardContent className='p-6 md:p-8'>
+              <h2 className='text-xl md:text-2xl font-bold mb-4'>제9조 개인정보 처리업무의 위탁</h2>
+              <div className='space-y-3 text-sm md:text-base text-muted-foreground'>
+                <p>
+                  ① 회사는 원활한 회원 관리와 신청 접수, 홈페이지 운영을 위하여 다음과 같이 개인정보
+                  처리업무를 위탁하고 있습니다.
+                </p>
+                <ul className='list-disc list-inside space-y-1'>
+                  <li>수탁자: 도너스(Donus, cloud.donus.org)</li>
+                  <li>위탁업무: 회원 명부 관리 및 회비 납부 관리</li>
+                  <li>
+                    위탁하는 항목: 회원 가입 시 수집한 이름·이메일 및 회사가 관리하는 회원 정보
+                  </li>
+                </ul>
+                <ul className='list-disc list-inside space-y-1'>
+                  <li>수탁자(신청서 메일 발송): Brevo SAS(프랑스, brevo.com)</li>
+                  <li>
+                    위탁업무: 홈페이지에서 온라인으로 낸 추천·초대작가 신청, 위원 위촉 지원 및
+                    공모전 출품원서 내용을 사무국 이메일로 전달하는 메일 발송 (우편·방문으로 낸 종이
+                    원서는 위탁하지 않음)
+                  </li>
+                  <li>
+                    위탁하는 항목: 신청서에 적은 이름·연락처·생년월일·주소·경력 등 신청 내용(공모전
+                    출품원서는 한자 성명·아호·거주 국가와 출품 작품 정보 포함)과 첨부 파일 내려받기
+                    링크(첨부가 있는 신청서만)
+                  </li>
+                </ul>
+                <ul className='list-disc list-inside space-y-1'>
+                  <li>수탁자(인증 메일 발송): Resend(Plus Five Five, Inc., 미국, resend.com)</li>
+                  <li>위탁업무: 회원 가입 확인·비밀번호 재설정 등 인증 메일 발송</li>
+                  <li>위탁하는 항목: 인증 메일을 받는 회원의 이메일 주소</li>
+                </ul>
+                <ul className='list-disc list-inside space-y-1'>
+                  <li>수탁자(회원 DB): Supabase Pte. Ltd.(싱가포르, supabase.com)</li>
+                  <li>
+                    위탁업무: 회원 계정·로그인 인증과 회원 정보, 추천·초대작가 신청 기록 및 신청서
+                    첨부 파일의 보관 (데이터는 대한민국 서울 리전에 저장)
+                  </li>
+                  <li>
+                    위탁하는 항목: 회원 가입 정보(이름·이메일·암호화된 비밀번호 등), 회원이 입력한
+                    정보, 신청 기록과 첨부 파일
+                  </li>
+                </ul>
+                <ul className='list-disc list-inside space-y-1'>
+                  <li>수탁자(홈페이지 서버): Vercel Inc.(미국, vercel.com)</li>
+                  <li>위탁업무: 홈페이지 운영과 요청 처리(서버 호스팅)</li>
+                  <li>
+                    위탁하는 항목: 홈페이지로 주고받는 정보(회원 가입·로그인·신청서 내용 등)와 접속
+                    기록(IP 주소·접속 로그)
+                  </li>
+                </ul>
+                <ul className='list-disc list-inside space-y-1'>
+                  <li>수탁자(자동 가입 방지): Cloudflare, Inc.(미국, cloudflare.com)</li>
+                  <li>
+                    위탁업무: 회원 가입·로그인·비밀번호 찾기·확인 메일 재발송 화면에서 사람의
+                    요청인지 확인(자동 가입 방지)
+                  </li>
+                  <li>
+                    위탁하는 항목: 해당 화면에 접속한 기기의 IP 주소와 브라우저 정보(User-Agent 등
+                    접속 환경 정보)
+                  </li>
+                </ul>
+                <p>
+                  ② 위 위탁에 따라 개인정보가 다음과 같이 국외로 이전됩니다(개인정보보호법
+                  제28조의8). 이전은 해당 서비스를 이용할 때마다 암호화된 통신(HTTPS·TLS)으로
+                  이루어지며, 이전되는 항목은 제1항의 해당 위탁 항목입니다.
+                </p>
+                <ul className='list-disc list-inside space-y-1'>
+                  <li>
+                    이전받는 자(신청서 메일): Brevo SAS (17 rue Salneuve, 75017 Paris, France,
+                    개인정보 보호책임자 dpo@brevo.com)
+                  </li>
+                  <li>이전되는 국가: 프랑스 / 이용 목적: 신청 내용의 사무국 이메일 발송</li>
+                  <li>보유·이용 기간: 발송 완료 시까지, 발송 기록은 수탁자의 보관 기준에 따름</li>
+                </ul>
+                <ul className='list-disc list-inside space-y-1'>
+                  <li>
+                    이전받는 자(인증 메일): Plus Five Five, Inc.(Resend) (2261 Market Street #5039,
+                    San Francisco, CA 94114, USA, privacy@resend.com)
+                  </li>
+                  <li>이전되는 국가: 미국 / 이용 목적: 회원 인증 메일 발송</li>
+                  <li>보유·이용 기간: 발송 완료 시까지, 발송 기록은 수탁자의 보관 기준에 따름</li>
+                </ul>
+                <ul className='list-disc list-inside space-y-1'>
+                  <li>
+                    이전받는 자(회원 DB): Supabase Pte. Ltd. (65 Chulia Street #38-02/03, OCBC
+                    Centre, Singapore 049513, privacy@supabase.io)
+                  </li>
+                  <li>
+                    이전되는 국가: 싱가포르(운영사 소재지, 데이터 저장 위치는 대한민국 서울) / 이용
+                    목적: 회원 계정과 신청 기록의 보관
+                  </li>
+                  <li>보유·이용 기간: 회원 탈퇴 시 또는 제7조의 보유기간까지</li>
+                </ul>
+                <ul className='list-disc list-inside space-y-1'>
+                  <li>
+                    이전받는 자(홈페이지 서버): Vercel Inc. (440 N Barranca Ave #4133, Covina, CA
+                    91723, USA, privacy@vercel.com)
+                  </li>
+                  <li>이전되는 국가: 미국 / 이용 목적: 홈페이지 운영과 요청 처리</li>
+                  <li>
+                    보유·이용 기간: 요청 처리 완료 시까지, 접속 기록은 수탁자의 보관 기준에 따름
+                  </li>
+                </ul>
+                <ul className='list-disc list-inside space-y-1'>
+                  <li>
+                    이전받는 자(자동 가입 방지): Cloudflare, Inc. (101 Townsend St, San Francisco,
+                    CA 94107, USA, 개인정보 보호책임자 dpo@cloudflare.com)
+                  </li>
+                  <li>
+                    이전되는 국가: 미국 / 이용 목적: 회원 가입·로그인 화면의 자동 가입 방지 확인
+                  </li>
+                  <li>보유·이용 기간: 확인 완료 시까지, 이후 처리는 수탁자의 보관 기준에 따름</li>
+                </ul>
+                <p>
+                  거부 방법: 국외 이전을 원하지 않으면 온라인 신청서 대신 양식을 내려받아 우편·방문
+                  또는 사무국 이메일(info@orientalcalligraphy.org)로 낼 수 있습니다. 회원 계정·인증
+                  메일·홈페이지 서버·자동 가입 방지 확인은 회원 서비스에 필요하므로, 거부하면
+                  홈페이지 회원 서비스를 이용할 수 없습니다.
+                </p>
+                <p>
+                  ③ 회사는 위탁계약 체결 시 개인정보보호법 제26조에 따라 위탁업무 수행 목적 외
+                  개인정보 처리 금지, 기술적·관리적 보호조치, 재위탁 제한, 수탁자에 대한 관리·감독,
+                  손해배상 등 책임에 관한 사항을 계약서 등 문서에 명시하고, 수탁자가 개인정보를
+                  안전하게 처리하는지를 감독합니다.
+                </p>
+                <p>
+                  ④ 위탁업무의 내용이나 수탁자가 변경될 경우에는 지체 없이 본 개인정보처리방침을
+                  통하여 공개합니다.
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+
           {/* 정보주체의 권리·의무 및 행사방법 */}
-          <Card className='border-l-4 border-l-success'>
+          <Card>
             <CardContent className='p-6 md:p-8'>
               <div className='flex items-center gap-3 mb-4'>
                 <User className='h-5 w-5 text-success dark:text-foreground' />
@@ -222,6 +396,7 @@ export default function PrivacyPolicyPage() {
                   <div className='bg-muted p-4 rounded-lg'>
                     <h3 className='font-semibold text-foreground mb-2'>파기방법</h3>
                     <p>전자적 파일 형태의 정보는 기록을 재생할 수 없는 기술적 방법을 사용합니다.</p>
+                    <p>종이에 적힌 정보(우편·방문으로 받은 출품원서 등)는 분쇄하거나 소각합니다.</p>
                   </div>
                 </div>
               </div>
@@ -229,7 +404,7 @@ export default function PrivacyPolicyPage() {
           </Card>
 
           {/* 개인정보의 안전성 확보조치 */}
-          <Card className='border-l-4 border-l-destructive'>
+          <Card>
             <CardContent className='p-6 md:p-8'>
               <div className='flex items-center gap-3 mb-4'>
                 <Shield className='h-5 w-5 text-destructive' />
@@ -282,6 +457,48 @@ export default function PrivacyPolicyPage() {
                   ② 쿠키는 웹사이트를 운영하는데 이용되는 서버(http)가 이용자의 컴퓨터 브라우저에게
                   보내는 소량의 정보이며 이용자들의 PC 컴퓨터내의 하드디스크에 저장되기도 합니다.
                 </p>
+                <p>
+                  ③ 회사는 홈페이지 이용 현황 분석과 협회 행사·공모전 홍보의 효과 측정을 위하여
+                  아래와 같이 행태정보를 수집하는 도구를 홈페이지에 설치합니다. 행태정보는 해당
+                  도구의 운영사가 쿠키 등으로 직접 수집하며, 회사는 이를 이름·연락처 등 이용자를
+                  알아볼 수 있는 정보와 결합하지 않습니다.
+                </p>
+                <ul className='list-disc list-inside space-y-1'>
+                  <li>
+                    수집하는 행태정보: 방문한 페이지와 방문 시각, 유입 경로, 기기·브라우저 정보,
+                    접속 IP 주소, 쿠키 식별자
+                  </li>
+                  <li>수집 방법: 이용자가 홈페이지를 방문할 때 자동 수집</li>
+                </ul>
+                <ul className='list-disc list-inside space-y-1'>
+                  <li>
+                    행태정보 수집 도구(방문 분석): Google Analytics — Google LLC (1600 Amphitheatre
+                    Parkway, Mountain View, CA 94043, USA)
+                  </li>
+                  <li>
+                    이전되는 국가: 미국 / 이용 목적: 홈페이지 방문 통계 / 보유 기간: Google
+                    Analytics 데이터 보관 설정에 따름(최대 14개월)
+                  </li>
+                </ul>
+                <ul className='list-disc list-inside space-y-1'>
+                  <li>
+                    행태정보 수집 도구(광고 측정): Meta 픽셀 — Meta Platforms, Inc. (1 Meta Way,
+                    Menlo Park, CA 94025, USA)
+                  </li>
+                  <li>
+                    이전되는 국가: 미국 / 이용 목적: Facebook·Instagram 홍보의 효과 측정 / 보유
+                    기간: 운영사의 보관 기준에 따름
+                  </li>
+                </ul>
+                <p>
+                  ④ 행태정보 수집을 원하지 않으면 아래 버튼으로 거부할 수 있으며, 거부해도 홈페이지
+                  이용에는 제한이 없습니다. 거부는 이 브라우저에 저장되고, 거부한 브라우저에서는 위
+                  수집 도구를 불러오지 않습니다. 브라우저의 Global Privacy Control(GPC) 설정을 켜도
+                  수집하지 않습니다. 이와 별도로 Google Analytics 차단 브라우저 부가
+                  기능(tools.google.com/dlpage/gaoptout)으로 Google Analytics 수집을 막을 수 있고,
+                  아래 방법으로 이미 저장된 쿠키를 지울 수 있습니다.
+                </p>
+                <AnalyticsOptOut />
                 <div className='bg-warning/5 p-4 rounded-lg border border-warning/30'>
                   <h3 className='font-semibold text-foreground mb-2'>쿠키 설정 거부 방법</h3>
                   <div className='space-y-2 text-sm'>
@@ -306,7 +523,7 @@ export default function PrivacyPolicyPage() {
           <Separator />
 
           {/* 개인정보 보호 책임자 */}
-          <Card className='border-l-4 border-l-scholar-red'>
+          <Card>
             <CardContent className='p-6 md:p-8'>
               <div className='flex items-center gap-3 mb-4'>
                 <User className='h-5 w-5 text-scholar-red' />
@@ -363,7 +580,7 @@ export default function PrivacyPolicyPage() {
           </Card>
 
           {/* 권익침해에 대한 구제방법 */}
-          <Card className='border-l-4 border-l-highlight'>
+          <Card>
             <CardContent className='p-6 md:p-8'>
               <div className='flex items-center gap-3 mb-4'>
                 <AlertTriangle className='h-5 w-5 text-gold-700 dark:text-gold-400' />
@@ -413,7 +630,7 @@ export default function PrivacyPolicyPage() {
               <h2 className='text-xl md:text-2xl font-bold mb-4'>부칙</h2>
               <div className='space-y-2 text-sm md:text-base text-muted-foreground'>
                 <p>
-                  <strong>제1조</strong> 본 방침은 2024.01.01.부터 시행됩니다.
+                  <strong>제1조</strong> 본 방침은 2026.12.01.부터 시행됩니다.
                 </p>
                 <p>
                   <strong>제2조</strong> 개정 전 개인정보처리방침은 공지사항을 통하여 확인할 수

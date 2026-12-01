@@ -23,7 +23,7 @@ export function FlipbookEmbed({ id, url, keyPrefix }: FlipbookEmbedProps) {
     <section id={id} aria-labelledby={titleId} className='mb-12 scroll-mt-24'>
       <div className='mb-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-3'>
         <div>
-          <p className='mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-temple-gold'>
+          <p className='mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-[color:var(--accent-text)]'>
             {t(`${keyPrefix}Eyebrow`)}
           </p>
           <h2 id={titleId} className='font-serif text-2xl font-bold text-foreground md:text-3xl'>
