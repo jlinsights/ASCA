@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { BookOpen, ExternalLink } from 'lucide-react'
 import { useLanguage } from '@/contexts/language-context'
 
@@ -22,6 +22,12 @@ export function FlipbookEmbed({ id, url, keyPrefix }: FlipbookEmbedProps) {
   // FlipHTML5 iframe 은 약 2MB 에 운영사의 광고 추적(Google Ads 쿠키)까지 싣는다.
   // 페이지를 열기만 해도 불러오면 첫 화면이 느려지고 처리방침에 없는 추적이 돈다 — 누를 때만 싣는다.
   const [loaded, setLoaded] = useState(false)
+  const frameRef = useRef<HTMLIFrameElement>(null)
+
+  // 누른 버튼이 사라지면 키보드 포커스가 문서 처음으로 돌아간다 — 새로 연 책으로 옮긴다
+  useEffect(() => {
+    if (loaded) frameRef.current?.focus()
+  }, [loaded])
 
   return (
     <section id={id} aria-labelledby={titleId} className='mb-12 scroll-mt-24'>
@@ -50,6 +56,7 @@ export function FlipbookEmbed({ id, url, keyPrefix }: FlipbookEmbedProps) {
       <div className='relative h-0 w-full overflow-hidden rounded-md border border-border bg-muted pt-[max(60%,324px)]'>
         {loaded ? (
           <iframe
+            ref={frameRef}
             src={url}
             title={t(`${keyPrefix}FrameTitle`)}
             className='absolute inset-0 h-full w-full border-0'

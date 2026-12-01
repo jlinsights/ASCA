@@ -36,6 +36,17 @@ describe('FlipbookEmbed', () => {
     expect(screen.queryByRole('button', { name: '여기서 펼쳐 보기' })).toBeNull()
   })
 
+  // 누른 버튼이 사라지면 키보드 포커스가 문서 처음으로 돌아간다 — 새로 연 책으로 옮긴다
+  it('펼친 뒤 키보드 포커스가 책(iframe)으로 옮겨 간다', async () => {
+    renderEmbed()
+    const button = await screen.findByRole('button', { name: '여기서 펼쳐 보기' })
+    button.focus()
+    fireEvent.click(button)
+    expect(document.activeElement).toBe(
+      screen.getByTitle('제23회 대한민국 동양서예대전 공모 요강 플립북')
+    )
+  })
+
   it('불러오기 전에 외부 서비스에서 불러온다고 알린다', async () => {
     renderEmbed()
     expect(await screen.findByText(/FlipHTML5/)).toBeInTheDocument()
