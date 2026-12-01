@@ -141,6 +141,22 @@ describe('analytics opt-out control', () => {
     fireEvent.click(screen.getByRole('button', { name: '행태정보 수집 다시 허용' }))
     expect(window.localStorage.getItem(ANALYTICS_OPT_OUT_KEY)).toBeNull()
   })
+
+  it('tells the visitor when the choice cannot be stored', async () => {
+    const reload = jest.fn()
+    const setItem = jest.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('SecurityError')
+    })
+    try {
+      render(<AnalyticsOptOut reload={reload} />)
+      fireEvent.click(await screen.findByRole('button', { name: '행태정보 수집 거부' }))
+      expect(screen.getByRole('alert')).toHaveTextContent('Global Privacy Control')
+      expect(screen.getByRole('status')).toHaveTextContent('허용함')
+      expect(reload).not.toHaveBeenCalled()
+    } finally {
+      setItem.mockRestore()
+    }
+  })
 })
 
 it('allows the tag scripts and their beacons in the production CSP', async () => {

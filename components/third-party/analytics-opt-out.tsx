@@ -16,6 +16,8 @@ export function AnalyticsOptOut({
   // 서버 렌더와 첫 화면을 맞추려고 저장된 값은 마운트 뒤에 읽는다
   const [optedOut, setOptedOut] = useState<boolean | null>(null)
   const [gpc, setGpc] = useState(false)
+  // 저장소가 막힌 브라우저(개인정보 보호 설정 등)에서는 선택을 남길 수 없다 — 조용히 넘기지 않고 알린다
+  const [storeFailed, setStoreFailed] = useState(false)
 
   useEffect(() => {
     setOptedOut(analyticsOptedOut())
@@ -27,8 +29,10 @@ export function AnalyticsOptOut({
       if (next) window.localStorage.setItem(ANALYTICS_OPT_OUT_KEY, '1')
       else window.localStorage.removeItem(ANALYTICS_OPT_OUT_KEY)
     } catch {
+      setStoreFailed(true)
       return
     }
+    setStoreFailed(false)
     setOptedOut(next)
     reload()
   }
@@ -45,6 +49,12 @@ export function AnalyticsOptOut({
         <Button type='button' variant='outline' size='sm' onClick={() => change(!optedOut)}>
           {optedOut ? '행태정보 수집 다시 허용' : '행태정보 수집 거부'}
         </Button>
+      )}
+      {storeFailed && (
+        <p className='text-destructive' role='alert'>
+          이 브라우저가 선택을 저장하지 못하게 막고 있어 반영하지 못했습니다. 브라우저의 Global
+          Privacy Control(GPC) 설정을 켜면 이 사이트는 행태정보를 수집하지 않습니다.
+        </p>
       )}
     </div>
   )
