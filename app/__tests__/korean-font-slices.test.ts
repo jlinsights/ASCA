@@ -1,0 +1,47 @@
+/**
+ * @jest-environment node
+ */
+import { existsSync, readFileSync } from 'node:fs'
+import path from 'node:path'
+
+const root = path.join(__dirname, '..', '..')
+const read = (file: string) => readFileSync(path.join(root, file), 'utf8')
+
+// 한글 글꼴을 한 파일(굵기마다 0.5~1MB)로 실으면 화면에 한 글자만 있어도 통째로 받는다.
+// 2026-12-01 Lighthouse 에서 LCP 가 5초를 넘긴 주원인이었다 — 글자 범위별 조각만 싣는다.
+describe('한글 글꼴 조각', () => {
+  const css = read('app/fonts/korean-slices.css')
+  const faces = css.split('@font-face').slice(1)
+
+  it('통파일(korean 서브셋)을 어디서도 싣지 않는다', () => {
+    expect(read('app/globals.css')).not.toMatch(/-korean-\d+-normal\.woff2/)
+    expect(css).not.toMatch(/-korean-\d+-normal\.woff2/)
+  })
+
+  it.each([
+    ['Noto Sans KR', 400],
+    ['Noto Sans KR', 700],
+    ['Noto Serif KR', 400],
+    ['Noto Serif KR', 700],
+  ])('%s %i 은 unicode-range 조각으로 나뉜다', (family, weight) => {
+    const matching = faces.filter(
+      face => face.includes(`'${family}'`) && face.includes(`font-weight: ${weight};`)
+    )
+    expect(matching.length).toBeGreaterThan(100)
+    for (const face of matching) {
+      expect(face).toMatch(/unicode-range:/)
+      expect(face).toMatch(/font-display: swap;/)
+    }
+  })
+
+  it('가리키는 파일이 모두 public/fonts 에 있다', () => {
+    const urls = [...css.matchAll(/url\('([^']+)'\)/g)].map(m => m[1])
+    expect(urls.length).toBeGreaterThan(400)
+    const missing = urls.filter(url => !existsSync(path.join(root, 'public', url)))
+    expect(missing).toEqual([])
+  })
+
+  it('루트 레이아웃이 조각 CSS 를 불러온다', () => {
+    expect(read('app/layout.tsx')).toMatch(/import '\.\/fonts\/korean-slices\.css'/)
+  })
+})
