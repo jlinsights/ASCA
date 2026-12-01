@@ -2,9 +2,9 @@
 // 상태를 바꾸는 것은 기록일 뿐 선임이 아니다. 작가 행(artists)은 이사회 의결·납부 뒤 따로 만든다.
 import { z } from 'zod'
 
-/** 관리자 화면이 보는 칸 — Tally 응답·폼 ID 는 빼 둔다 */
+/** 관리자 화면이 보는 칸 — Tally 응답·폼 ID 는 빼 둔다. 첨부는 경로만 보고 파일은 관리자 다운로드 API 로 연다 */
 export const ADMIN_APPLICATION_COLUMNS =
-  'id,submitted_at,applicant_name,applicant_name_hanja,applicant_name_en,pen_name,applicant_email,requested_grade,requested_grade_raw,track,track_raw,genres,route,route_raw,membership_raw,special_basis_raw,awards_text,status,review_note,reviewed_at'
+  'id,submitted_at,applicant_name,applicant_name_hanja,applicant_name_en,pen_name,applicant_email,requested_grade,requested_grade_raw,track,track_raw,genres,route,route_raw,membership_raw,special_basis_raw,awards_text,attachment_path,status,review_note,reviewed_at'
 
 /** 한 쪽에 보일 신청 수 — 넘치면 page 로 넘긴다 */
 export const ADMIN_APPLICATIONS_LIMIT = 50
@@ -69,6 +69,8 @@ export interface AdminApplication {
   membership_raw: string | null
   special_basis_raw: string | null
   awards_text: string | null
+  /** 온라인 신청서 첨부 PDF 의 비공개 버킷 경로 — Tally 신청은 null */
+  attachment_path: string | null
   status: ApplicationStatus
   review_note: string | null
   reviewed_at: string | null

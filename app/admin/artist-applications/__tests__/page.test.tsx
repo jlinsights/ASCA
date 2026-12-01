@@ -45,6 +45,24 @@ const page = (data: unknown[], over: Record<string, unknown> = {}) =>
 const reviewedAt = '2026-10-30T03:00:00.123+00:00'
 
 describe('관리자 — 작가 신청 심사', () => {
+  it('온라인 신청서의 첨부 PDF 는 관리자 다운로드 주소로 잇고, Tally 신청에는 보이지 않는다', async () => {
+    fetchMock.mockResolvedValueOnce(
+      page([
+        application({ attachment_path: 'received/webAbCdEfGhIjKlMnOpQrSt.pdf' }),
+        application({ id: 'app-2', applicant_name: '이몽룡', attachment_path: null }),
+      ])
+    )
+    render(<AdminArtistApplicationsPage />)
+
+    const web = await card()
+    expect(within(web).getByRole('link', { name: '첨부 PDF 받기' })).toHaveAttribute(
+      'href',
+      '/api/admin/artist-applications/app-1/attachment'
+    )
+    const tally = await screen.findByRole('article', { name: /이몽룡/ })
+    expect(within(tally).queryByRole('link', { name: '첨부 PDF 받기' })).toBeNull()
+  })
+
   it('처리할 신청을 보이고, 심사 시작은 본 상태·처리 시각과 함께 바로 보낸다', async () => {
     fetchMock
       .mockResolvedValueOnce(page([application()]))

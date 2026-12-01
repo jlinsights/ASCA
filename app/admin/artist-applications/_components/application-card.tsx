@@ -118,6 +118,16 @@ export function ApplicationCard({
         {application.applicant_email && (
           <p className='text-sm'>이메일: {application.applicant_email}</p>
         )}
+        {application.attachment_path && (
+          <p className='text-sm'>
+            <a
+              className='font-medium underline underline-offset-4 hover:text-primary'
+              href={`/api/admin/artist-applications/${application.id}/attachment`}
+            >
+              첨부 PDF 받기
+            </a>
+          </p>
+        )}
       </header>
 
       <dl className='grid gap-3 sm:grid-cols-2'>
