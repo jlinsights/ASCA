@@ -108,7 +108,8 @@ describe('analytics client', () => {
     window.dispatchEvent(new StorageEvent('storage', { key: ANALYTICS_OPT_OUT_KEY, newValue: '1' }))
     jest.mocked(usePathname).mockReturnValue('/exhibitions')
     rerender(<AnalyticsClient gaId='G-TEST1234' metaPixelId='42424242' />)
-    expect(pixelCalls().filter(([, event]) => event === 'PageView')).toHaveLength(1)
+    // 대기열의 init·첫 PageView 는 버리고, 이후 전송은 동의 철회로 막는다
+    expect(pixelCalls()).toEqual([['consent', 'revoke']])
     expect((window as unknown as Record<string, unknown>)['ga-disable-G-TEST1234']).toBe(true)
     delete (window as unknown as Record<string, unknown>)['ga-disable-G-TEST1234']
   })

@@ -117,6 +117,12 @@ export function AnalyticsClient({
     const onStorage = (event: StorageEvent) => {
       if (event.key !== ANALYTICS_OPT_OUT_KEY || !analyticsOptedOut()) return
       pixelStarted.current = false
+      // 스크립트가 아직 안 받아졌으면 대기열의 init·PageView 가 나중에 나간다 — 비우고, 받아진 뒤라면
+      // consent revoke 로 이후 전송을 막는다(Meta 픽셀 동의 API)
+      if (window.fbq) {
+        window.fbq.queue.length = 0
+        window.fbq('consent', 'revoke')
+      }
       if (gaId) (window as unknown as Record<string, boolean>)[`ga-disable-${gaId}`] = true
     }
     window.addEventListener('storage', onStorage)
