@@ -6,6 +6,7 @@ import { ATTACHMENT_BUCKET, ATTACHMENT_MAX_BYTES } from '@/lib/applications/form
 import { sweepStaleUploads } from '@/lib/applications/files'
 import { checkOrigin } from '@/lib/security/origin-check'
 import { rateLimit } from '@/lib/security/rate-limit'
+import { readJsonLimited } from '@/lib/security/read-json-limited'
 import { log } from '@/lib/utils/logger'
 
 export const dynamic = 'force-dynamic'
@@ -13,6 +14,8 @@ export const runtime = 'nodejs'
 
 const headers = { 'Cache-Control': 'private, no-store' }
 const json = (body: unknown, status = 200) => NextResponse.json(body, { status, headers })
+/** 본문은 { size, type } 뿐이다 — 파일은 이 라우트를 거치지 않는다 */
+const MAX_BODY = 1024
 
 const requestSchema = z.object({
   size: z.number().int().positive(),
@@ -36,7 +39,10 @@ export async function POST(request: NextRequest) {
   }).check(request)
   if (limited) return limited
 
-  const parsed = requestSchema.safeParse(await request.json().catch(() => null))
+  const read = await readJsonLimited(request, MAX_BODY)
+  if (!read.ok && read.reason === 'too_large')
+    return json({ error: 'Request too large', code: 'TOO_LARGE' }, 413)
+  const parsed = requestSchema.safeParse(read.ok ? read.value : null)
   if (!parsed.success) return json({ error: 'Invalid request', code: 'INVALID_REQUEST' }, 400)
   if (parsed.data.type !== 'application/pdf')
     return json({ error: 'PDF only', code: 'PORTFOLIO_TYPE' }, 415)

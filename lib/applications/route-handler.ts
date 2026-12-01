@@ -4,6 +4,7 @@ import type { ZodType, ZodTypeDef } from 'zod'
 import { archiveWriter } from '@/lib/archive/writer'
 import { checkOrigin } from '@/lib/security/origin-check'
 import { rateLimit } from '@/lib/security/rate-limit'
+import { readJsonLimited } from '@/lib/security/read-json-limited'
 import { log } from '@/lib/utils/logger'
 import { fieldErrors } from './form-common'
 import { mailConfig, type MailConfig } from './mail'
@@ -47,7 +48,11 @@ export function applicationRoute<T>(options: Options<T>) {
     }).check(request)
     if (limited) return limited
 
-    const body = (await request.json().catch(() => null)) as Record<string, unknown> | null
+    // 헤더는 빠지거나 거짓일 수 있다 — 실제로 읽은 바이트로 다시 막는다
+    const read = await readJsonLimited(request, MAX_BODY)
+    if (!read.ok && read.reason === 'too_large')
+      return json({ error: 'Request too large', code: 'TOO_LARGE' }, 413)
+    const body = (read.ok ? read.value : null) as Record<string, unknown> | null
     const trap = body?.[options.honeypot]
     if (typeof trap === 'string' && trap.length > 0)
       return json({ data: { applicationId: null } }, 201)
