@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { LanguageProvider } from '@/contexts/language-context'
 import { CONTEST_FLIPBOOK_URL, ContestFlipbook } from '../contest-flipbook'
 import { setTestLanguage } from '@/lib/i18n/testing'
@@ -17,11 +17,12 @@ afterEach(() => {
 })
 
 describe('ContestFlipbook', () => {
-  it('제23회 공모 요강 플립북을 제목 있는 iframe 으로 싣는다', async () => {
+  it('제23회 공모 요강 플립북을 펼치기를 누르면 제목 있는 iframe 으로 싣는다', async () => {
     renderFlipbook()
     expect(
       await screen.findByRole('heading', { level: 2, name: '제23회 대한민국 동양서예대전' })
     ).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: '여기서 펼쳐 보기' }))
     const frame = screen.getByTitle('제23회 대한민국 동양서예대전 공모 요강 플립북')
     expect(frame.tagName).toBe('IFRAME')
     expect(frame).toHaveAttribute('src', CONTEST_FLIPBOOK_URL)

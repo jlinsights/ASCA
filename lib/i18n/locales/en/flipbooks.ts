@@ -1,6 +1,8 @@
 // flipbooks 화면 번역 (en). 네 언어를 모으는 곳은 lib/i18n/translations/flipbooks.ts 다.
 const flipbooks: Record<string, string> = {
   flipbookOpen: 'Open full screen in a new tab',
+  flipbookLoad: 'View here',
+  flipbookLoadNote: 'Loads the book from FlipHTML5, an external service, when pressed.',
   calendarFlipbookEyebrow: '2027 Membership & Calendar Special',
   calendarFlipbookTitle: '2027 Oriental Calligraphy Calendar Gift',
   calendarFlipbookLede:

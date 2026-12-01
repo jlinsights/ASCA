@@ -1,6 +1,8 @@
 // flipbooks 화면 번역 (ko). 네 언어를 모으는 곳은 lib/i18n/translations/flipbooks.ts 다.
 const flipbooks: Record<string, string> = {
   flipbookOpen: '새 창에서 크게 보기',
+  flipbookLoad: '여기서 펼쳐 보기',
+  flipbookLoadNote: '누르면 외부 서비스 FlipHTML5에서 책을 불러옵니다.',
   calendarFlipbookEyebrow: '2027 회원·캘린더 특별 행사',
   calendarFlipbookTitle: '2027 동양서예 캘린더 증정 행사',
   calendarFlipbookLede:
