@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
 import localFont from 'next/font/local'
 import './globals.css'
+// 한글 Noto Sans·Serif KR 은 글자 범위별 조각으로 싣는다 — 쓰인 글자가 든 조각만 받는다
+import './fonts/korean-slices.css'
 import { ClientProviders } from '@/components/client-providers'
 
 // UI 본문 - Pretendard (한글+라틴). next/font 에 없어 공식 dynamic-subset CDN 으로 싣는다.
@@ -34,7 +36,7 @@ const NOTO_SERIF_TC_CSS =
 
 // 한국어 산세리프 폴백 - Noto Sans KR (Pretendard 가 못 실렸을 때만 쓰인다)
 // woff2 로컬 파일 — public/fonts/noto-sans-kr/ (OFL)
-// @font-face + unicode-range 는 globals.css 에서 정의하고, CSS 변수도 :root 에서 직접 잡는다.
+// 라틴 조각은 globals.css, 한글 조각은 app/fonts/korean-slices.css 의 @font-face 다. CSS 변수는 :root 에서 잡는다.
 // (next/font/local 은 같은 weight 에 unicode-range 분리를 지원하지 않아 수동 선언)
 
 // 한국어 세리프 - Noto Serif KR (서예 작품 제목용)
