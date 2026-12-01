@@ -27,16 +27,66 @@ describe('한글 글꼴 조각', () => {
     const matching = faces.filter(
       face => face.includes(`'${family}'`) && face.includes(`font-weight: ${weight};`)
     )
-    expect(matching.length).toBeGreaterThan(100)
+    expect(matching.length).toBeGreaterThan(80)
     for (const face of matching) {
       expect(face).toMatch(/unicode-range:/)
       expect(face).toMatch(/font-display: swap;/)
     }
   })
 
+  // 조각 원본(Google Fonts 분할)은 라틴·일본어 가나·한자까지 덮는다. 그대로 두면 영어 글자에 한글 조각을
+  // 받고, 일본어 가나·한자가 한국어 자형으로 바뀐다 — 예전 통파일과 같은 한국어 범위로 자른다
+  const KOREAN_RANGES: Array<[number, number]> = [
+    [0x1100, 0x11ff],
+    [0x3000, 0x303f],
+    [0x3130, 0x318f],
+    [0x3200, 0x32ff],
+    [0xa960, 0xa97f],
+    [0xac00, 0xd7af],
+    [0xd7b0, 0xd7ff],
+    [0xf900, 0xfaff],
+    [0xfe10, 0xfe1f],
+    [0xfe30, 0xfe4f],
+    [0xff00, 0xffef],
+  ]
+  const ranges = (face: string) =>
+    (face.match(/unicode-range:([^;]+);/)?.[1] ?? '')
+      .split(',')
+      .map(part => part.trim().replace(/^U\+/i, ''))
+      .filter(Boolean)
+      .map(part => {
+        const [from, to = from] = part.split('-')
+        return [parseInt(from, 16), parseInt(to, 16)] as [number, number]
+      })
+
+  it('조각은 예전 한국어 범위 안의 글자만 맡는다', () => {
+    for (const face of faces) {
+      for (const [from, to] of ranges(face)) {
+        expect(KOREAN_RANGES.some(([lo, hi]) => from >= lo && to <= hi)).toBe(true)
+      }
+    }
+  })
+
+  it.each([
+    ['라틴 A', 0x41],
+    ['히라가나 あ', 0x3042],
+    ['한자 書', 0x66f8],
+  ])('%s 는 어느 조각도 맡지 않는다', (_label, code) => {
+    for (const face of faces) {
+      expect(ranges(face).some(([from, to]) => code >= from && code <= to)).toBe(false)
+    }
+  })
+
+  it('한글 가 는 굵기마다 맡는 조각이 있다', () => {
+    const covering = faces.filter(face =>
+      ranges(face).some(([from, to]) => 0xac00 >= from && 0xac00 <= to)
+    )
+    expect(covering.length).toBe(4)
+  })
+
   it('가리키는 파일이 모두 public/fonts 에 있다', () => {
     const urls = [...css.matchAll(/url\('([^']+)'\)/g)].map(m => m[1])
-    expect(urls.length).toBeGreaterThan(400)
+    expect(urls.length).toBeGreaterThan(320)
     const missing = urls.filter(url => !existsSync(path.join(root, 'public', url)))
     expect(missing).toEqual([])
   })
