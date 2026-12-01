@@ -116,15 +116,22 @@ it('requires registered MFA before changing a recovered account password', async
   expect(updateUser).not.toHaveBeenCalled()
 })
 
-it('passes the entered email to recovery and offers labelled password visibility', () => {
-  show('sign-in')
+it('hands the entered email to recovery without putting it in the URL', async () => {
+  // 주소에 이메일을 실으면 페이지 주소를 수집하는 분석 태그(GA4·Meta)로 새어 나간다
+  const first = show('sign-in')
   type('이메일', 'returning@example.test')
-  expect(screen.getByRole('link', { name: '계정 만들기 →' })).toHaveAttribute(
-    'href',
-    '/sign-up?email=returning%40example.test'
-  )
+  expect(screen.getByRole('link', { name: '계정 만들기 →' })).toHaveAttribute('href', '/sign-up')
   const recovery = screen.getByRole('link', { name: '비밀번호 새로 만들기 →' })
-  expect(recovery).toHaveAttribute('href', '/forgot-password?email=returning%40example.test')
+  expect(recovery).toHaveAttribute('href', '/forgot-password')
+  fireEvent.click(recovery)
+  first.unmount()
+
+  show('forgot')
+  expect(await screen.findByLabelText('이메일')).toHaveValue('returning@example.test')
+})
+
+it('offers labelled password visibility', () => {
+  show('sign-in')
   const password = screen.getByLabelText('비밀번호', { exact: true })
   expect(password).toHaveAttribute('type', 'password')
   fireEvent.click(screen.getByRole('button', { name: '보기 — 비밀번호' }))

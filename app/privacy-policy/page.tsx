@@ -7,6 +7,7 @@ import { Shield, Lock, Eye, User, FileText, AlertTriangle, Database, Settings } 
 import { PageHero, HeroFacts } from '@/components/layout/page-hero'
 import { PAGE_HERO_MARKS } from '@/components/layout/page-hero-marks'
 import { PHONE } from '@/lib/content/contact-info'
+import { AnalyticsOptOut } from '@/components/third-party/analytics-opt-out'
 
 export default function PrivacyPolicyPage() {
   return (
@@ -456,6 +457,48 @@ export default function PrivacyPolicyPage() {
                   ② 쿠키는 웹사이트를 운영하는데 이용되는 서버(http)가 이용자의 컴퓨터 브라우저에게
                   보내는 소량의 정보이며 이용자들의 PC 컴퓨터내의 하드디스크에 저장되기도 합니다.
                 </p>
+                <p>
+                  ③ 회사는 홈페이지 이용 현황 분석과 협회 행사·공모전 홍보의 효과 측정을 위하여
+                  아래와 같이 행태정보를 수집하는 도구를 홈페이지에 설치합니다. 행태정보는 해당
+                  도구의 운영사가 쿠키 등으로 직접 수집하며, 회사는 이를 이름·연락처 등 이용자를
+                  알아볼 수 있는 정보와 결합하지 않습니다.
+                </p>
+                <ul className='list-disc list-inside space-y-1'>
+                  <li>
+                    수집하는 행태정보: 방문한 페이지와 방문 시각, 유입 경로, 기기·브라우저 정보,
+                    접속 IP 주소, 쿠키 식별자
+                  </li>
+                  <li>수집 방법: 이용자가 홈페이지를 방문할 때 자동 수집</li>
+                </ul>
+                <ul className='list-disc list-inside space-y-1'>
+                  <li>
+                    행태정보 수집 도구(방문 분석): Google Analytics — Google LLC (1600 Amphitheatre
+                    Parkway, Mountain View, CA 94043, USA)
+                  </li>
+                  <li>
+                    이전되는 국가: 미국 / 이용 목적: 홈페이지 방문 통계 / 보유 기간: Google
+                    Analytics 데이터 보관 설정에 따름(최대 14개월)
+                  </li>
+                </ul>
+                <ul className='list-disc list-inside space-y-1'>
+                  <li>
+                    행태정보 수집 도구(광고 측정): Meta 픽셀 — Meta Platforms, Inc. (1 Meta Way,
+                    Menlo Park, CA 94025, USA)
+                  </li>
+                  <li>
+                    이전되는 국가: 미국 / 이용 목적: Facebook·Instagram 홍보의 효과 측정 / 보유
+                    기간: 운영사의 보관 기준에 따름
+                  </li>
+                </ul>
+                <p>
+                  ④ 행태정보 수집을 원하지 않으면 아래 버튼으로 거부할 수 있으며, 거부해도 홈페이지
+                  이용에는 제한이 없습니다. 거부는 이 브라우저에 저장되고, 거부한 브라우저에서는 위
+                  수집 도구를 불러오지 않습니다. 브라우저의 Global Privacy Control(GPC) 설정을 켜도
+                  수집하지 않습니다. 이와 별도로 Google Analytics 차단 브라우저 부가
+                  기능(tools.google.com/dlpage/gaoptout)으로 Google Analytics 수집을 막을 수 있고,
+                  아래 방법으로 이미 저장된 쿠키를 지울 수 있습니다.
+                </p>
+                <AnalyticsOptOut />
                 <div className='bg-warning/5 p-4 rounded-lg border border-warning/30'>
                   <h3 className='font-semibold text-foreground mb-2'>쿠키 설정 거부 방법</h3>
                   <div className='space-y-2 text-sm'>
