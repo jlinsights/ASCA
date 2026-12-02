@@ -379,7 +379,7 @@ ASCA는 서예라는 **무형의 정신성**을 디지털 인터페이스로 옮
 
 | 폰트             | 로딩 방식                                                                               | 변수·적용                         |
 | ---------------- | --------------------------------------------------------------------------------------- | --------------------------------- |
-| Pretendard       | `app/layout.tsx`의 버전 고정 CDN CSS                                                    | `font-sans`의 첫 폰트             |
+| Pretendard       | 로컬 `@font-face` 조각(1.3.9 dynamic subset), `app/fonts/pretendard.css`                | `font-sans`의 첫 폰트             |
 | Playfair Display | next/font 의 `localFont`, `public/fonts/playfair-display/`                              | `--font-display`                  |
 | Noto Sans KR     | 로컬 `@font-face` — 라틴은 `app/globals.css`, 한글 조각은 `app/fonts/korean-slices.css` | `--font-noto-sans-kr`             |
 | Noto Serif KR    | 로컬 `@font-face` — 라틴은 `app/globals.css`, 한글 조각은 `app/fonts/korean-slices.css` | `--font-noto-serif-kr`            |

@@ -1,4 +1,4 @@
-/* 폰트: next/font/local(Playfair) + @font-face(Noto KR 라틴은 여기, 한글 조각은 app/fonts/korean-slices.css) + @font-face(Noto Serif TC, app/fonts/noto-serif-tc.css) + CDN(Pretendard) — app/layout.tsx */
+/* 폰트: next/font/local(Playfair) + @font-face(Noto KR 라틴은 여기, 한글 조각은 app/fonts/korean-slices.css) + @font-face(Noto Serif TC, app/fonts/noto-serif-tc.css) + @font-face(Pretendard, app/fonts/pretendard.css) — app/layout.tsx */
 
 @tailwind base;
 @tailwind components;

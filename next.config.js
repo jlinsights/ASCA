@@ -104,7 +104,7 @@ const THIRD_PARTY = {
     style: ['https://fonts.googleapis.com'],
     font: ['https://fonts.gstatic.com'],
   },
-  // Pretendard 본문 글꼴(dynamic-subset) — app/layout.tsx PRETENDARD_CSS
+  // Pretendard 는 app/fonts/pretendard.css 로 자체 호스팅한다(2026-12). 이 허용은 옛 CDN 로딩용으로 남겨 둔 것 — 정리는 후속
   pretendard: {
     style: ['https://cdn.jsdelivr.net'],
     font: ['https://cdn.jsdelivr.net'],
