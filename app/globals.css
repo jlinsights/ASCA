@@ -1,4 +1,4 @@
-/* 폰트: next/font/local(Playfair) + @font-face(Noto KR 라틴은 여기, 한글 조각은 app/fonts/korean-slices.css) + CDN(Pretendard·Noto Serif TC) — app/layout.tsx */
+/* 폰트: next/font/local(Playfair) + @font-face(Noto KR 라틴은 여기, 한글 조각은 app/fonts/korean-slices.css) + @font-face(Noto Serif TC, app/fonts/noto-serif-tc.css) + CDN(Pretendard) — app/layout.tsx */
 
 @tailwind base;
 @tailwind components;
@@ -60,7 +60,7 @@
   /* 한국어 폰트 CSS 변수 — @font-face 가 위에서 정의한 font-family 를 가리킨다 */
   --font-noto-sans-kr: 'Noto Sans KR';
   --font-noto-serif-kr: 'Noto Serif KR';
-  /* 번체 한자 — app/layout.tsx NOTO_SERIF_TC_CSS 가 싣는다(next/font 아님) */
+  /* 번체 한자 — app/fonts/noto-serif-tc.css 의 @font-face 가 싣는다(next/font 아님) */
   --font-noto-serif-tc: 'Noto Serif TC';
 
   /* 페이지 틀 — 헤더·히어로·본문·푸터가 같은 좌우 선에 선다 (2026-10-25)
