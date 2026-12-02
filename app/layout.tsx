@@ -5,12 +5,10 @@ import './globals.css'
 import './fonts/korean-slices.css'
 // 번체 한자 Noto Serif TC 도 같은 출처의 조각으로 싣는다(Google Fonts 스타일시트는 첫 화면을 막았다)
 import './fonts/noto-serif-tc.css'
+// UI 본문 Pretendard(1.3.9 dynamic subset)도 같은 출처에서 싣는다 — jsdelivr 스타일시트는 첫 화면을 막았다.
+// 파일은 public/fonts/pretendard/ (OFL)
+import './fonts/pretendard.css'
 import { ClientProviders } from '@/components/client-providers'
-
-// UI 본문 - Pretendard (한글+라틴). next/font 에 없어 공식 dynamic-subset CDN 으로 싣는다.
-// 버전을 고정해야 CSP(next.config.js THIRD_PARTY.pretendard)와 캐시가 어긋나지 않는다.
-const PRETENDARD_CSS =
-  'https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css'
 
 // 영문 디스플레이 - Playfair Display (ASCA Ink System, DESIGN.md §3)
 // Variable woff2, Latin subset — public/fonts/playfair-display/ (OFL)
@@ -82,8 +80,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang={HTML_LANG[language]} suppressHydrationWarning>
       <head>
-        <link rel='preconnect' href='https://cdn.jsdelivr.net' crossOrigin='anonymous' />
-        <link rel='stylesheet' href={PRETENDARD_CSS} crossOrigin='anonymous' />
         <KakaoScript />
         {/* Global JSON-LD for AEO */}
         <JsonLd />
