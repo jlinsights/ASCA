@@ -5,6 +5,8 @@ import './globals.css'
 import './fonts/korean-slices.css'
 // 번체 한자 Noto Serif TC 도 같은 출처의 조각으로 싣는다(Google Fonts 스타일시트는 첫 화면을 막았다)
 import './fonts/noto-serif-tc.css'
+// 사이트가 늘 쓰는 한자만 담은 작은 TC 파일 — 조각보다 나중에 선언돼야 그 글자들을 여기서 받는다
+import './fonts/noto-serif-tc-brand.css'
 // UI 본문 Pretendard(1.3.9 dynamic subset)도 같은 출처에서 싣는다 — jsdelivr 스타일시트는 첫 화면을 막았다.
 // 파일은 public/fonts/pretendard/ (OFL)
 import './fonts/pretendard.css'
