@@ -3,12 +3,16 @@ import { LanguageProvider } from '@/contexts/language-context'
 import { AuthShell } from '../auth-shell'
 import { setTestLanguage } from '@/lib/i18n/testing'
 
+const mockImageProps: Record<string, unknown>[] = []
+
 jest.mock('next/image', () => ({
   __esModule: true,
-  default: ({ fill: _fill, priority: _priority, ...props }: Record<string, unknown>) => (
+  default: (allProps: Record<string, unknown>) => {
+    mockImageProps.push(allProps)
+    const { fill: _fill, priority: _priority, preload: _preload, ...props } = allProps
     // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text
-    <img {...(props as React.ImgHTMLAttributes<HTMLImageElement>)} />
-  ),
+    return <img {...(props as React.ImgHTMLAttributes<HTMLImageElement>)} />
+  },
 }))
 
 function renderShell(variant: 'sign-in' | 'sign-up', lang = 'ko') {
@@ -24,6 +28,7 @@ function renderShell(variant: 'sign-in' | 'sign-up', lang = 'ko') {
 
 afterEach(() => {
   window.localStorage.clear()
+  mockImageProps.length = 0
 })
 
 describe('AuthShell', () => {
@@ -71,5 +76,18 @@ describe('AuthShell', () => {
     // 저장된 언어는 마운트 뒤 effect 로 적용되므로 전환이 끝날 때까지 기다린다.
     await waitFor(() => expect(container.textContent).not.toMatch(/[가-힣]/))
     expect(screen.getByRole('heading', { level: 1 })).not.toHaveTextContent('')
+  })
+})
+
+// 모바일 /sign-in 의 LCP 가 이 사진이다. Next 16 의 priority(폐지 예정)는 미리 받기 링크를 걸어도 우선순위가 Low 라
+// Lighthouse 에서 사진을 3초 넘게 늦게 받았다(2026-12-02) — preload + fetchPriority high 로 바로 받게 한다.
+describe('AuthShell LCP 사진', () => {
+  it('미리 받고 높은 우선순위로 받는다', async () => {
+    renderShell('sign-in')
+    await screen.findByRole('heading', { level: 1, name: '다시 오셨군요' })
+    const art = mockImageProps.find(p => String(p.src).includes('/images/programs/'))
+    expect(art).toBeDefined()
+    expect(art).toMatchObject({ preload: true, fetchPriority: 'high' })
+    expect(art).not.toHaveProperty('priority')
   })
 })

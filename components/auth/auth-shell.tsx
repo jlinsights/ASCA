@@ -102,7 +102,9 @@ export function AuthShell({ variant, children, titleKey, ledeKey }: AuthShellPro
           src={art.src}
           alt={t(art.altKey)}
           fill
-          priority
+          // 모바일 LCP 사진 — priority(Next 16 폐지 예정)는 미리 받기 우선순위가 Low 였다
+          preload
+          fetchPriority='high'
           sizes='(max-width: 1023px) 100vw, 50vw'
           className='asca-auth__art-img'
         />
