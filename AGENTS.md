@@ -556,9 +556,9 @@ import { getArtistById, createArtwork } from '@/lib/db/queries'
   - Noto Serif TC: `app/fonts/noto-serif-tc.css`. **`next/font/google` 으로
     옮기지 말 것** — 이 글꼴에서 Vercel 빌드가 죽었다(#53).
   - 새 글꼴은 같은 방식(`@font-face` 조각 + `public/fonts/`)으로 싣고, 검사는
-    `app/__tests__/*font*` 를 본다. `next.config.js` CSP 의 `googleFonts`·
-    `pretendard` 허용은 옛 로딩용으로 남아 있다(정리는 `public/webflow/` HTML 의
-    jsdelivr 스크립트 사용 여부를 확인한 뒤).
+    `app/__tests__/*font*` 를 본다. CSP 의 글꼴 허용은 Webflow 미리보기
+    (`app/webflow/layout.tsx`)가 쓰는 Google Fonts 뿐이다 — 사이트 글꼴을 위해
+    외부 출처를 다시 열지 않는다(`app/__tests__/font-csp.test.ts`, #321).
 - **이미지는 원본이 그대로 나간다.** `next.config.js` 의
   `images.unoptimized: true`(Vercel 최적화 한도 초과로 402) 때문에 `next/image`
   가 줄여 주지 않는다. `public/` 에 넣는 사진은 미리 WebP 로 줄인다. 로그인 패널
