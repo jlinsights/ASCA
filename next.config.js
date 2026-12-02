@@ -98,16 +98,12 @@ const THIRD_PARTY = {
   // 행사 및 전시회 일정 캘린더 — app/contact/_components/event-calendar.tsx
   // lu.ma 는 luma.com 으로 301 되므로 둘 다 연다
   luma: { frame: ['https://luma.com', 'https://lu.ma'] },
-  // 웹폰트 로더 — 코드에서 webfont.js 로드
+  // 웹폰트 로더 — Webflow 미리보기(app/webflow/layout.tsx)의 webfont.js → Poppins. 사이트 글꼴은
+  // 모두 같은 출처(app/fonts/*.css)라 여기 허용이 필요 없다. Pretendard 의 jsdelivr 허용은 2026-12 에 닫았다
   googleFonts: {
     script: ['https://ajax.googleapis.com'],
     style: ['https://fonts.googleapis.com'],
     font: ['https://fonts.gstatic.com'],
-  },
-  // Pretendard 는 app/fonts/pretendard.css 로 자체 호스팅한다(2026-12). 이 허용은 옛 CDN 로딩용으로 남겨 둔 것 — 정리는 후속
-  pretendard: {
-    style: ['https://cdn.jsdelivr.net'],
-    font: ['https://cdn.jsdelivr.net'],
   },
   // Cloudflare Images — 정적 이미지 호스팅
   cloudflareImages: { img: ['https://imagedelivery.net'] },
