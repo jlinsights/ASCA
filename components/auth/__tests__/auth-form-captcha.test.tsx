@@ -180,3 +180,32 @@ it('drops the token when the widget is removed or rebuilt', async () => {
   unmount()
   expect(onToken).toHaveBeenLastCalledWith(null)
 })
+
+// Turnstile 스크립트(Cloudflare, 모바일에서 2MB 남짓)가 첫 화면 그리기와 겹치지 않게 페이지 로드가 끝난 뒤 받는다.
+it('waits for the page load before fetching the Turnstile script', async () => {
+  const api = window.turnstile!
+  delete window.turnstile
+  const readyState = jest.spyOn(document, 'readyState', 'get').mockReturnValue('interactive')
+  try {
+    show('sign-in')
+    const script = () =>
+      document.head.querySelector<HTMLScriptElement>('script[src*="challenges.cloudflare.com"]')
+    await act(async () => {
+      await new Promise(resolve => setTimeout(resolve, 50))
+    })
+    expect(script()).toBeNull()
+
+    readyState.mockReturnValue('complete')
+    act(() => {
+      window.dispatchEvent(new Event('load'))
+    })
+    await waitFor(() => expect(script()).not.toBeNull())
+    act(() => {
+      window.turnstile = api
+      script()!.dispatchEvent(new Event('load'))
+    })
+    await waitFor(() => expect(api.render).toHaveBeenCalled())
+  } finally {
+    readyState.mockRestore()
+  }
+})

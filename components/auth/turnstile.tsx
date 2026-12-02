@@ -65,6 +65,33 @@ function loadTurnstile(): Promise<TurnstileApi> {
   return loading
 }
 
+/**
+ * 페이지 로드가 끝나고 브라우저가 한가할 때 fn 을 부른다. 돌려준 함수로 취소한다.
+ * Turnstile 스크립트(모바일에서 2MB 남짓)가 첫 화면 그리기와 다투지 않게 한다(2026-12-02 Lighthouse).
+ */
+function afterPageLoad(fn: () => void): () => void {
+  let cancelled = false
+  let idleHandle: number | null = null
+  let timer: ReturnType<typeof setTimeout> | null = null
+  const run = () => {
+    if (cancelled) return
+    if (typeof window.requestIdleCallback === 'function') {
+      idleHandle = window.requestIdleCallback(() => !cancelled && fn(), { timeout: 2000 })
+    } else {
+      timer = setTimeout(() => !cancelled && fn(), 0)
+    }
+  }
+  if (document.readyState === 'complete') run()
+  else window.addEventListener('load', run, { once: true })
+  return () => {
+    cancelled = true
+    window.removeEventListener('load', run)
+    if (idleHandle !== null && typeof window.cancelIdleCallback === 'function')
+      window.cancelIdleCallback(idleHandle)
+    if (timer !== null) clearTimeout(timer)
+  }
+}
+
 /** Turnstile 은 중국어 번체를 zh-tw 로 받는다 — 이 사이트의 zh 는 번체다 */
 const WIDGET_LANGUAGE: Record<string, string> = { ko: 'ko', en: 'en', ja: 'ja', zh: 'zh-tw' }
 
@@ -107,24 +134,27 @@ export const Turnstile = forwardRef<TurnstileHandle, TurnstileProps>(function Tu
 
   useEffect(() => {
     let active = true
-    loadTurnstile()
-      .then(api => {
-        if (!active || !container.current) return
-        widgetId.current = api.render(container.current, {
-          sitekey: siteKey,
-          language: WIDGET_LANGUAGE[language] ?? 'auto',
-          size: 'flexible',
-          callback: token => tokenHandler.current(token),
-          'expired-callback': () => tokenHandler.current(null),
-          'error-callback': () => tokenHandler.current(null),
+    const cancel = afterPageLoad(() =>
+      loadTurnstile()
+        .then(api => {
+          if (!active || !container.current) return
+          widgetId.current = api.render(container.current, {
+            sitekey: siteKey,
+            language: WIDGET_LANGUAGE[language] ?? 'auto',
+            size: 'flexible',
+            callback: token => tokenHandler.current(token),
+            'expired-callback': () => tokenHandler.current(null),
+            'error-callback': () => tokenHandler.current(null),
+          })
         })
-      })
-      .catch(() => {
-        tokenHandler.current(null)
-        if (active) setLoadFailed(true)
-      })
+        .catch(() => {
+          tokenHandler.current(null)
+          if (active) setLoadFailed(true)
+        })
+    )
     return () => {
       active = false
+      cancel()
       if (widgetId.current && window.turnstile) window.turnstile.remove(widgetId.current)
       widgetId.current = null
       // 지운 위젯의 토큰은 새 위젯의 확인과 맞지 않는다 — 함께 버린다
