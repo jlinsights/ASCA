@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { AuthForm } from '../auth-form'
-import { Turnstile } from '../turnstile'
+import { Turnstile, TURNSTILE_LOAD_WAIT_MS } from '../turnstile'
 import { LanguageProvider } from '@/contexts/language-context'
 import { createAuthBrowserClient } from '@/lib/auth/supabase/browser'
 import { setTestLanguage } from '@/lib/i18n/testing'
@@ -206,6 +206,32 @@ it('waits for the page load before fetching the Turnstile script', async () => {
     })
     await waitFor(() => expect(api.render).toHaveBeenCalled())
   } finally {
+    readyState.mockRestore()
+  }
+})
+
+// 사진 등 다른 리소스가 멈춰 load 가 오지 않아도 CAPTCHA 는 정해진 시간 뒤 받기 시작한다 — 안 그러면 토큰 없이 인증이 막힌다.
+it('starts fetching Turnstile after a timeout even if the page load never fires', async () => {
+  delete window.turnstile
+  const readyState = jest.spyOn(document, 'readyState', 'get').mockReturnValue('interactive')
+  jest.useFakeTimers()
+  try {
+    show('sign-in')
+    const script = () =>
+      document.head.querySelector<HTMLScriptElement>('script[src*="challenges.cloudflare.com"]')
+    act(() => {
+      jest.advanceTimersByTime(TURNSTILE_LOAD_WAIT_MS - 1)
+    })
+    expect(script()).toBeNull()
+    act(() => {
+      jest.advanceTimersByTime(1)
+    })
+    act(() => {
+      jest.runOnlyPendingTimers()
+    })
+    expect(script()).not.toBeNull()
+  } finally {
+    jest.useRealTimers()
     readyState.mockRestore()
   }
 })
