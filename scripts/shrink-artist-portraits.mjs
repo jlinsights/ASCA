@@ -142,7 +142,14 @@ const kb = bytes => `${Math.round(bytes / 1024)}KB`
 
 const artists = await loadArtists()
 const results = []
-for (const artist of artists) results.push(await inspect(artist))
+for (const artist of artists) {
+  // 손상됐거나 sharp 가 못 읽는 사진 한 장이 나머지 작가의 미리 보기·적용을 막지 않게 작가별로 가둔다
+  try {
+    results.push(await inspect(artist))
+  } catch (error) {
+    results.push({ artist, skip: `사진을 읽지 못함 — ${error.message}` })
+  }
+}
 const ready = results.filter(r => r.buffer)
 const skipped = results.filter(r => r.skip)
 const fine = results.length - ready.length - skipped.length
