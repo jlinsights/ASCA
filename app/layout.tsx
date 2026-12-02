@@ -3,6 +3,8 @@ import localFont from 'next/font/local'
 import './globals.css'
 // 한글 Noto Sans·Serif KR 은 글자 범위별 조각으로 싣는다 — 쓰인 글자가 든 조각만 받는다
 import './fonts/korean-slices.css'
+// 번체 한자 Noto Serif TC 도 같은 출처의 조각으로 싣는다(Google Fonts 스타일시트는 첫 화면을 막았다)
+import './fonts/noto-serif-tc.css'
 import { ClientProviders } from '@/components/client-providers'
 
 // UI 본문 - Pretendard (한글+라틴). next/font 에 없어 공식 dynamic-subset CDN 으로 싣는다.
@@ -30,9 +32,7 @@ const playfair = localFont({
 })
 
 // 번체 한자 - Noto Serif TC (협회명·슬로건 등 [lang=zh-Hant] / .cjk-tc-strict 전용, BRAND.md §3)
-// unicode-range 조각이라 실제로 쓰인 글자만 받는다. CSS 변수는 globals.css :root 에서 정의한다.
-const NOTO_SERIF_TC_CSS =
-  'https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700&display=swap'
+// app/fonts/noto-serif-tc.css 의 @font-face — public/fonts/noto-serif-tc/ (OFL). CSS 변수는 globals.css :root 에서 정의한다.
 
 // 한국어 산세리프 폴백 - Noto Sans KR (Pretendard 가 못 실렸을 때만 쓰인다)
 // woff2 로컬 파일 — public/fonts/noto-sans-kr/ (OFL)
@@ -84,8 +84,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <head>
         <link rel='preconnect' href='https://cdn.jsdelivr.net' crossOrigin='anonymous' />
         <link rel='stylesheet' href={PRETENDARD_CSS} crossOrigin='anonymous' />
-        <link rel='preconnect' href='https://fonts.gstatic.com' crossOrigin='anonymous' />
-        <link rel='stylesheet' href={NOTO_SERIF_TC_CSS} />
         <KakaoScript />
         {/* Global JSON-LD for AEO */}
         <JsonLd />

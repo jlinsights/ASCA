@@ -377,13 +377,13 @@ ASCA는 서예라는 **무형의 정신성**을 디지털 인터페이스로 옮
 
 위 스택의 폰트 이름은 로딩 보장이 아니다. 현재 로딩 경로는 다음과 같다.
 
-| 폰트             | 로딩 방식                                                  | 변수·적용                         |
-| ---------------- | ---------------------------------------------------------- | --------------------------------- |
-| Pretendard       | `app/layout.tsx`의 버전 고정 CDN CSS                       | `font-sans`의 첫 폰트             |
-| Playfair Display | next/font 의 `localFont`, `public/fonts/playfair-display/` | `--font-display`                  |
-| Noto Sans KR     | `app/globals.css`의 로컬 `@font-face`                      | `--font-noto-sans-kr`             |
-| Noto Serif KR    | `app/globals.css`의 로컬 `@font-face`                      | `--font-noto-serif-kr`            |
-| Noto Serif TC    | `app/layout.tsx`의 Google Fonts CSS                        | `--font-noto-serif-tc`, `font-tc` |
+| 폰트             | 로딩 방식                                                                               | 변수·적용                         |
+| ---------------- | --------------------------------------------------------------------------------------- | --------------------------------- |
+| Pretendard       | `app/layout.tsx`의 버전 고정 CDN CSS                                                    | `font-sans`의 첫 폰트             |
+| Playfair Display | next/font 의 `localFont`, `public/fonts/playfair-display/`                              | `--font-display`                  |
+| Noto Sans KR     | 로컬 `@font-face` — 라틴은 `app/globals.css`, 한글 조각은 `app/fonts/korean-slices.css` | `--font-noto-sans-kr`             |
+| Noto Serif KR    | 로컬 `@font-face` — 라틴은 `app/globals.css`, 한글 조각은 `app/fonts/korean-slices.css` | `--font-noto-serif-kr`            |
+| Noto Serif TC    | 로컬 `@font-face` 조각, `app/fonts/noto-serif-tc.css`                                   | `--font-noto-serif-tc`, `font-tc` |
 
 폰트 경로나 CDN을 바꾸면 `next.config.js`의 CSP도 대조한다. `--font-playfair`,
 `--font-inter`, `--font-noto-sans`, `--font-noto-serif`를 새 코드의 폰트 변수로
