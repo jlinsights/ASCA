@@ -39,15 +39,16 @@
 
 ## 🛠️ 기술 스택
 
-| 영역        | 사용 기술                                                                       |
-| ----------- | ------------------------------------------------------------------------------- |
-| 프레임워크  | Next.js 16 (App Router), React, TypeScript 5                                    |
-| 스타일      | Tailwind CSS 3, Radix UI + shadcn/ui, Framer Motion                             |
-| 데이터      | Supabase PostgreSQL (`ASCA-2026`), supabase-js(공개 조회) + Drizzle ORM(서버)   |
-| 인증        | Supabase Auth + DB 역할·MFA (운영 전환 전)                                      |
-| 테스트      | Jest + React Testing Library, Playwright(E2E), 실제 Postgres 검사(`archive-db`) |
-| 배포        | Vercel (`asca-main`), GitHub Actions                                            |
-| 외부 서비스 | ChannelIO(채팅), Cal.com(상담 예약)                                             |
+| 영역        | 사용 기술                                                                        |
+| ----------- | -------------------------------------------------------------------------------- |
+| 프레임워크  | Next.js 16 (App Router), React, TypeScript 5                                     |
+| 스타일      | Tailwind CSS 3, Radix UI + shadcn/ui, Framer Motion                              |
+| 데이터      | Supabase PostgreSQL (`ASCA-2026`), supabase-js(공개 조회) + Drizzle ORM(서버)    |
+| 인증        | Supabase Auth + DB 역할·MFA (운영 전환 전)                                       |
+| 테스트      | Jest + React Testing Library, Playwright(E2E), 실제 Postgres 검사(`archive-db`)  |
+| 배포        | Vercel (`asca-main`), GitHub Actions                                             |
+| 외부 서비스 | ChannelIO(채팅), Cal.com(상담 예약)                                              |
+| 글꼴        | Pretendard·Noto KR·Noto Serif TC 모두 자체 호스팅(`app/fonts/`, `public/fonts/`) |
 
 정확한 버전은 `package.json` 을 본다.
 
@@ -201,6 +202,10 @@ CI(`.github/workflows/`)는 `ci.yml`(품질·테스트·빌드), `e2e-tests.yml`
    `lib/data/gallery-data.json`
 3. 이미지 최적화: `npm run images:optimize`
 
+이미지 최적화(`images.unoptimized`)가 꺼져 있어 `public/` 원본이 그대로 나간다.
+새 사진은 올리기 전에 WebP 로 줄인다. 글꼴·이미지·플립북 로딩 규칙은
+[`AGENTS.md`](AGENTS.md)의 "첫 화면 로딩"을 본다.
+
 ## 🤝 기여하기
 
 1. TypeScript, Prettier·ESLint 규칙을 따른다.
@@ -227,6 +232,11 @@ CI(`.github/workflows/`)는 `ci.yml`(품질·테스트·빌드), `e2e-tests.yml`
 라이선스에 포함되지 않으며 각 저작권자에게 권리가 있다.
 
 ## 🚀 최근 업데이트
+
+**2026.12**
+
+- ✅ 첫 화면 성능 개선 — 글꼴 자체 호스팅(외부 글꼴 스타일시트 제거), 로그인
+  사진·로고 WebP, FlipHTML5 플립북은 누를 때 불러오기
 
 **2026.11**
 
