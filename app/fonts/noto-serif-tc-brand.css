@@ -1,0 +1,31 @@
+/* Noto Serif TC 브랜드 서브셋 — scripts/fonts/build-tc-brand-subset.py 가 만든다. 손으로 고치지 말 것.
+   사이트가 늘 쓰는 한자(scripts/fonts/tc-brand-chars.json)만 담았다. app/fonts/noto-serif-tc.css 의 조각보다
+   나중에 선언돼야 한다 — unicode-range 가 겹치면 나중에 선언한 @font-face 를 먼저 쓴다.
+   목록 밖 글자는 조각에서 받는다. 글꼴: SIL Open Font License 1.1 */
+@font-face {
+  font-family: 'Noto Serif TC';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url('/fonts/noto-serif-tc/noto-serif-tc-brand-600.woff2') format('woff2');
+  unicode-range:
+    U+4E2D, U+4E94, U+4ECA, U+4EFB, U+4F5C, U+5165, U+520A, U+523B, U+5283, U+5370, U+5409, U+541B,
+    U+548C, U+56DB, U+56DE, U+570B, U+5883, U+58A8, U+591A, U+5927, U+5B50, U+5B57, U+5B78, U+5B9A,
+    U+5BB6, U+5BE9, U+5C55, U+5C71, U+5EAD, U+5EFA, U+5F85, U+6176, U+62DB, U+652F, U+65B0, U+65E5,
+    U+6625, U+66C9, U+66F8, U+6703, U+6771, U+6817, U+683C, U+69CB, U+6B3E, U+6C11, U+6C5F, U+6CD5,
+    U+6D0B, U+6D3D, U+6F22, U+756B, U+7570, U+793A, U+7ACB, U+7AE0, U+7B2C, U+7D50, U+8349, U+85DD,
+    U+89BD, U+8A62, U+8ABF, U+8B70, U+8CBB, U+8CC7, U+9078, U+90E8, U+9451, U+967D, U+97D3, U+98A8,
+    U+9AD4, U+9EDE;
+}
+@font-face {
+  font-family: 'Noto Serif TC';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url('/fonts/noto-serif-tc/noto-serif-tc-brand-700.woff2') format('woff2');
+  unicode-range:
+    U+4E2D, U+4EBA, U+4F5C, U+4FF1, U+516C, U+51FA, U+5275, U+52DF, U+5370, U+53E4, U+54C1, U+54E1,
+    U+554F, U+5883, U+5982, U+5B99, U+5BB6, U+5C55, U+5E74, U+5EA7, U+65B0, U+66F8, U+6703, U+6771,
+    U+677E, U+6816, U+6CBF, U+6CD5, U+6D0B, U+6E56, U+7A0B, U+8001, U+81F4, U+86AA, U+8868, U+898F,
+    U+89BD, U+8B1B, U+8B70, U+8FAD, U+96E8, U+96F2, U+9769, U+F90A;
+}
