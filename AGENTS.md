@@ -538,7 +538,38 @@ import { getArtistById, createArtwork } from '@/lib/db/queries'
   `asca-btn--*`와 지역 CSS 변수를 공통 Button variant·전역 토큰으로 취급하지
   않는다. 홈 전용 레이아웃 기준은 DESIGN.md §8.9를 따른다.
 - 폰트 스택과 실제 로딩을 구분한다. `app/layout.tsx`·`app/globals.css`와
-  DESIGN.md §3.1을 확인하고, 경로·CDN 변경 시 `next.config.js`의 CSP도 대조한다.
+  DESIGN.md §3.1을 확인하고, 경로 변경 시 `next.config.js`의 CSP도 대조한다.
+  실제 로딩 규칙은 아래 "첫 화면 로딩"을 따른다.
+
+### 첫 화면 로딩 — 글꼴·이미지·외부 임베드 (2026-12)
+
+2026-12-01 Lighthouse 점검 후 #315~#319 로 정리했다. 아래 규칙을 되돌리면 첫
+화면이 다시 외부 연결을 기다린다.
+
+- **글꼴은 전부 같은 출처에서 싣는다.** 외부 글꼴 스타일시트(`<link>` 로 거는
+  Google Fonts·jsdelivr CDN)를 다시 넣지 않는다 — 첫 화면을 막았다.
+  - Pretendard: `app/fonts/pretendard.css` + `public/fonts/pretendard/` (1.3.9
+    dynamic subset, 모든 굵기).
+  - Noto Sans·Serif KR 한글: `app/fonts/korean-slices.css`. 조각의 unicode-range
+    는 **한글 범위로 잘라 두었다** — 라틴·가나·한자까지 덮으면 다른 글꼴 대신 이
+    조각을 받는다(#316 Codex 지적). 라틴 조각은 `app/globals.css`.
+  - Noto Serif TC: `app/fonts/noto-serif-tc.css`. **`next/font/google` 으로
+    옮기지 말 것** — 이 글꼴에서 Vercel 빌드가 죽었다(#53).
+  - 새 글꼴은 같은 방식(`@font-face` 조각 + `public/fonts/`)으로 싣고, 검사는
+    `app/__tests__/*font*` 를 본다. `next.config.js` CSP 의 `googleFonts`·
+    `pretendard` 허용은 옛 로딩용으로 남아 있다(정리는 `public/webflow/` HTML 의
+    jsdelivr 스크립트 사용 여부를 확인한 뒤).
+- **이미지는 원본이 그대로 나간다.** `next.config.js` 의
+  `images.unoptimized: true`(Vercel 최적화 한도 초과로 402) 때문에 `next/image`
+  가 줄여 주지 않는다. `public/` 에 넣는 사진은 미리 WebP 로 줄인다. 로그인 패널
+  사진·머리글 로고의 상한은 `components/__tests__/served-image-weight.test.ts`
+  가 지킨다. 옛 PNG·JPG 는 `/brand`·OG 이미지가 쓰므로 지우지 않는다.
+- **FlipHTML5 플립북은 누를 때 싣는다.**
+  `components/flipbook/flipbook-embed.tsx` 는 버튼을 누르기 전까지 iframe 을
+  만들지 않는다(외부 서비스 요청·쿠키가 첫 화면에 붙었다). 열면 iframe 으로
+  포커스를 옮긴다. 플립북 화면 테스트는 버튼을 누른 뒤 iframe 을 확인한다.
+- 성능 측정은 기계 부하가 높으면(`uptime`) Lighthouse 시뮬레이션이 크게
+  흔들린다. 한가할 때 재거나 배포본으로 잰다.
 
 ### 카피 작성과 콘텐츠 원본
 
