@@ -8,6 +8,7 @@ import { HomeExhibitions } from '@/components/home/home-exhibitions'
 import { HomeJournal } from '@/components/home/home-journal'
 import { HomeJoin } from '@/components/home/home-join'
 import { localizedPageMetadata } from '@/lib/seo/localized-metadata'
+import { defaultSEO } from '@/lib/seo-constants'
 import '@/components/home/home.css'
 
 const HOME_DESCRIPTION =
@@ -25,7 +26,8 @@ const metadata: Metadata = {
     title: '사단법인 동양서예협회 | 대한민국 동양서예대전',
     description: HOME_DESCRIPTION,
     url: '/',
-    images: ['/logo/Logo & Tagline_white BG.png'],
+    // openGraph 를 달면 루트 레이아웃의 공유 이미지까지 통째로 바뀐다 — 사이트 기본 이미지를 직접 단다
+    images: [{ url: defaultSEO.image, width: 1200, height: 630, alt: defaultSEO.siteName }],
   },
 }
 
