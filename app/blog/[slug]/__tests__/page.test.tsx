@@ -53,6 +53,21 @@ describe('/blog/[slug]', () => {
     await expect(generateMetadata(params('no-such-post'))).resolves.toEqual({})
   })
 
+  // 회귀: UTC 서버(Vercel)에서 KST 자정 글이 하루 전 날짜로 찍혀 목록(Asia/Seoul)과 어긋났다
+  // 런타임에 process.env.TZ 를 바꿔도 Intl 기본 시간대는 그대로라, 포맷 옵션을 직접 본다
+  test('발행일은 서버 시간대와 상관없이 서울 날짜로', async () => {
+    const spy = jest.spyOn(Date.prototype, 'toLocaleDateString')
+    try {
+      const html = renderToStaticMarkup(
+        await BlogPostPage(params('hanji-unesco-intangible-heritage-and-calligraphy'))
+      )
+      expect(spy).toHaveBeenCalledWith('ko-KR', expect.objectContaining({ timeZone: 'Asia/Seoul' }))
+      expect(html).toContain('2026년 12월 3일')
+    } finally {
+      spy.mockRestore()
+    }
+  })
+
   // 회귀: 글 위 돌아가기 링크가 언어와 상관없이 '블로그' 로 찍혔다
   test('돌아가기 링크는 고른 언어로', async () => {
     const html = renderToStaticMarkup(await BlogPostPage(params(post.id)))

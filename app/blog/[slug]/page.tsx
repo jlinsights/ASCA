@@ -46,6 +46,8 @@ export default async function BlogPostPage({ params }: Props) {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
+    // 서버는 UTC 다. 목록(blog-list-client)과 같은 서울 날짜로 찍는다
+    timeZone: 'Asia/Seoul',
   })
 
   return (
