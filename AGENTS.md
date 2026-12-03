@@ -554,7 +554,9 @@ import { getArtistById, createArtwork } from '@/lib/db/queries'
     는 **한글 범위로 잘라 두었다** — 라틴·가나·한자까지 덮으면 다른 글꼴 대신 이
     조각을 받는다(#316 Codex 지적). 라틴 조각은 `app/globals.css`.
   - Noto Serif TC: `app/fonts/noto-serif-tc.css`. **`next/font/google` 으로
-    옮기지 말 것** — 이 글꼴에서 Vercel 빌드가 죽었다(#53).
+    옮기지 말 것** — 이 글꼴에서 Vercel 빌드가 죽었다(#53). 조각을 새로 만들면
+    `scripts/fonts/trim-tc-glyphless-hangul.py` 를 돌린다 — Google 의 범위가
+    글자 모양 없는 한글을 선언해 제목 한글마다 쓸모없는 조각을 받았다.
   - 새 글꼴은 같은 방식(`@font-face` 조각 + `public/fonts/`)으로 싣고, 검사는
     `app/__tests__/*font*` 를 본다. CSP 의 글꼴 허용은 Webflow 미리보기
     (`app/webflow/layout.tsx`)가 쓰는 Google Fonts 뿐이다 — 사이트 글꼴을 위해
