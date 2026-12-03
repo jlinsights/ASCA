@@ -1,18 +1,22 @@
 #!/usr/bin/env python3
-"""Drop Hangul code points that a Noto Serif TC slice declares but has no glyph for.
+"""Drop Hangul and Han code points that a Noto Serif TC slice declares but has no glyph for.
 
 Google Fonts' unicode-range for several Noto Serif TC slices (23, 96, 104, 105, 114, 115) lists
 Hangul syllables the font does not contain. A heading with one of those syllables makes the
 browser download the slice, find no glyph, and fall back to Noto Serif KR anyway, so the download
-is wasted (23 KB for slice 23 on the home page, 2026-12-03). Removing those code points from the
-declaration does not change rendering: no TC slice has the glyphs.
+is wasted (23 KB for slice 23 on the home page, 2026-12-03). Han has the same problem: 畵 (U+7575)
+is not in Noto Serif TC, yet slice 56 declares it, so /application downloaded 29 KB for one
+character. Removing those code points from the declaration does not change rendering: the browser
+already fell back to the next font because the slice has no glyph.
 
-Only Hangul is touched. Other code points stay exactly as Google Fonts declared them.
+Only Hangul and Han blocks are touched. Spaces, punctuation and other code points stay exactly as
+Google Fonts declared them: a shaper may draw a missing space or hyphen from the current font, so
+dropping those could move them to another font.
 
 Run after regenerating app/fonts/noto-serif-tc.css (macOS, conda-forge only):
   conda create -n asca-fonts -c conda-forge --override-channels python=3.12 fonttools brotli-python -y
   conda activate asca-fonts
-  python scripts/fonts/trim-tc-glyphless-hangul.py
+  python scripts/fonts/trim-tc-glyphless-ranges.py
   npx prettier --write app/fonts/noto-serif-tc.css   # CI format:check
 """
 
@@ -28,16 +32,18 @@ from fontTools.ttLib import TTFont
 ROOT = Path(__file__).resolve().parents[2]
 CSS = ROOT / "app/fonts/noto-serif-tc.css"
 HANGUL_BLOCKS = ((0x1100, 0x11FF), (0x3130, 0x318F), (0xA960, 0xA97F), (0xAC00, 0xD7FF))
+HAN_BLOCKS = ((0x3400, 0x4DBF), (0x4E00, 0x9FFF), (0xF900, 0xFAFF), (0x20000, 0x3FFFF))
+TRIMMED_BLOCKS = HANGUL_BLOCKS + HAN_BLOCKS
 FACE_RE = re.compile(r"@font-face\s*{[^}]*}")
 RANGE_RE = re.compile(r"(unicode-range:)([^;]+)(;)")
 URL_RE = re.compile(r"url\('([^']+)'\)")
 LINE_WIDTH = 100
 
-log = logging.getLogger("tc-hangul-trim")
+log = logging.getLogger("tc-glyphless-trim")
 
 
-def is_hangul(cp: int) -> bool:
-    return any(a <= cp <= b for a, b in HANGUL_BLOCKS)
+def is_trimmed_block(cp: int) -> bool:
+    return any(a <= cp <= b for a, b in TRIMMED_BLOCKS)
 
 
 def parse_token(token: str) -> tuple[int, int]:
@@ -85,7 +91,7 @@ def trim_face(face: str) -> str:
         return face
     tokens = [t.strip() for t in rng.group(2).split(",")]
     declared = {
-        cp for t in tokens for cp in range(parse_token(t)[0], parse_token(t)[1] + 1) if is_hangul(cp)
+        cp for t in tokens for cp in range(parse_token(t)[0], parse_token(t)[1] + 1) if is_trimmed_block(cp)
     }
     if not declared:
         return face
@@ -94,7 +100,7 @@ def trim_face(face: str) -> str:
     if not drop:
         return face
     kept = [part for t in tokens for part in split_token(t, drop)]
-    log.info("%s: dropped %d glyphless Hangul code points", Path(url.group(1)).name, len(drop))
+    log.info("%s: dropped %d glyphless Hangul/Han code points", Path(url.group(1)).name, len(drop))
     return face[: rng.start(2)] + wrap(kept) + face[rng.end(2) :]
 
 
