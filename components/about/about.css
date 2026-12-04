@@ -2,7 +2,7 @@
    소개 묶음(소개·인사말씀·사명·임원·사업계획·유관단체) 공통 틀
    follow.art/about 의 구조를 빌린다 — 큰 제목 머리, 색 띠 장(章),
    왼쪽에 붙어 따라오는 표제, 가는 선으로 나눈 행, 옆으로 흐르는 이름 띠.
-   색·글꼴은 Ink System(宣紙·남색·금색)을 쓰고, 큰 제목은 정체자 漢字다.
+   색·글꼴은 Ink System(韓紙·남색·금색)을 쓰고, 큰 제목은 정체자 漢字다.
    움직임은 나타남과 이름 띠뿐이고, prefers-reduced-motion 이면 둘 다 멈춘다.
    ===================================================================== */
 
@@ -15,7 +15,7 @@
   --ab-font-tc: var(--font-noto-serif-tc), var(--font-noto-serif-kr), serif;
   --ab-ease: var(--ease-ink, cubic-bezier(0.16, 1, 0.3, 1));
 
-  /* 기본 톤 — 宣紙 */
+  /* 기본 톤 — 韓紙 */
   --ab-bg: var(--paper);
   --ab-fg: var(--navy-900);
   --ab-muted: var(--stone-700);

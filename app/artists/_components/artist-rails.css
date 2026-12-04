@@ -1,4 +1,4 @@
-/* 작가 탐색 레일 — 어두운 전시실 위에 줄마다 옆으로 넘긴다. 작가 상세(.ap)와 같은 남색·宣紙·금 */
+/* 작가 탐색 레일 — 어두운 전시실 위에 줄마다 옆으로 넘긴다. 작가 상세(.ap)와 같은 남색·韓紙·금 */
 .ar {
   --ar-ease: cubic-bezier(0.16, 1, 0.3, 1);
   --ar-font-tc: var(--font-noto-serif-tc), 'Noto Serif TC', var(--font-noto-serif-kr), serif;
@@ -139,7 +139,7 @@
   white-space: nowrap;
 }
 
-/* 작품 칸 — 같은 높이, 폭은 작품 비율대로, 宣紙 대지 위에 */
+/* 작품 칸 — 같은 높이, 폭은 작품 비율대로, 韓紙 대지 위에 */
 .ar-work {
   max-width: 320px;
 }

@@ -157,7 +157,7 @@ NEXT_PUBLIC_APP_URL=http://localhost:3000
 페이지는 `/brand` 다.
 
 - **Navy 900** `#0b1733` — 주 색, 본문 글자
-- **Paper** `#fbf8ef` — 宣紙 배경
+- **Paper** `#fbf8ef` — 韓紙 배경
 - **Gold 500** `#d4a84a` — 강조·hover (글자색으로 쓰지 않는다)
 - **Seal Red** `#a8201a` — 朱印, 오류·낙관에만
 

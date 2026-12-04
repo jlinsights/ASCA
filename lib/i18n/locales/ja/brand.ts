@@ -3,7 +3,7 @@ const brand: Record<string, string> = {
   brandEyebrow: 'Brand & Style Guide',
   brandTitle: 'ブランド・スタイルガイド',
   brandLede:
-    '東洋書藝協會の視覚言語「ASCA Ink System」。墨を含んだ紺と控えめな金、宣紙の地、そして落款の朱印。サイトと印刷物のすべてがこの規則に従います。',
+    '東洋書藝協會の視覚言語「ASCA Ink System」。墨を含んだ紺と控えめな金、韓紙の地、そして落款の朱印。サイトと印刷物のすべてがこの規則に従います。',
   brandSloganGloss: '古法に学び新しきを拓き、書と人がともに深まる。',
   brandOnThisPage: 'このページ',
   brandNavEssence: 'ブランドの精神',
@@ -57,7 +57,7 @@ const brand: Record<string, string> = {
 
   brandColorTitle: 'カラー',
   brandColorLede:
-    '墨を含んだ紺が地となり、金は控えめなアクセントです。宣紙の色が明るい面をつくり、朱印の赤は落款とエラー表示にだけ使います。',
+    '墨を含んだ紺が地となり、金は控えめなアクセントです。韓紙の色が明るい面をつくり、朱印の赤は落款とエラー表示にだけ使います。',
   brandColorCore: '基本色',
   brandColorNavy: '紺のスケール',
   brandColorGold: '金のスケール',

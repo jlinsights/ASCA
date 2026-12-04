@@ -156,7 +156,7 @@
      Brand-named vars (--celadon-green, --scholar-red …) keep their names so existing
      classes keep working; their values are now Ink System colors (DESIGN.md §2). */
   :root {
-    --background: #fbf8ef; /* paper · 宣紙 */
+    --background: #fbf8ef; /* paper · 韓紙 */
     --foreground: #0b1733; /* navy-900 · ink */
 
     --card: #ffffff;

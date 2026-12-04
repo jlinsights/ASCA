@@ -58,7 +58,7 @@ const config = {
         // ASCA Ink System (Navy & Gold) — DESIGN.md §2. 이름은 기존 클래스를 그대로 살리기 위해
         // 유지하고 값만 바꿨다. 이름의 원래 색(청자·선비홍)은 더 이상 의미하지 않는다.
         'ink-black': '#0b1733', // navy-900 · 본문 먹색
-        'rice-paper': '#fbf8ef', // paper · 宣紙
+        'rice-paper': '#fbf8ef', // paper · 韓紙
         // 다크 모드에서 gold-400 으로 바뀐다 — 남색 바탕 위 남색 글자가 사라지지 않도록.
         // 값은 app/globals.css --scholar-red-rgb, 검증은 scripts/design-diff.ts
         'scholar-red': 'rgb(var(--scholar-red-rgb) / <alpha-value>)', // navy-900 · 주 CTA (구 Scholar Red)
