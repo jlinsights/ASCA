@@ -3,7 +3,7 @@ const brand: Record<string, string> = {
   brandEyebrow: 'Brand & Style Guide',
   brandTitle: '브랜드 · 스타일 가이드',
   brandLede:
-    '동양서예협회의 시각 언어 ASCA Ink System — 먹을 머금은 남색과 절제된 금색, 선지의 바탕, 낙관의 붉은 인장. 사이트와 인쇄물의 모든 화면이 이 규칙을 따릅니다.',
+    '동양서예협회의 시각 언어 ASCA Ink System — 먹을 머금은 남색과 절제된 금색, 한지의 바탕, 낙관의 붉은 인장. 사이트와 인쇄물의 모든 화면이 이 규칙을 따릅니다.',
   brandSloganGloss: '옛 법을 익혀 새로움을 열고, 글씨와 사람이 함께 깊어집니다',
   brandOnThisPage: '이 페이지',
   brandNavEssence: '브랜드 정신',
@@ -47,7 +47,7 @@ const brand: Record<string, string> = {
   brandLogoTitle: '로고',
   brandLogoLede:
     '붓글씨 로고타입 ‘Oriental Calligraphy’에 영문 태그라인을 더한 표지입니다. 바탕에 따라 세 가지 색 중 하나를 고릅니다.',
-  brandLogoNavy: '남색 — 선지 바탕',
+  brandLogoNavy: '남색 — 한지 바탕',
   brandLogoWhite: '흰색 — 먹 바탕',
   brandLogoGold: '금색 — 먹 바탕, 의례용',
   brandLogoRule1: '로고 높이의 1/3 이상 여백을 사방에 둡니다.',
@@ -58,7 +58,7 @@ const brand: Record<string, string> = {
 
   brandColorTitle: '색',
   brandColorLede:
-    '먹을 머금은 남색이 바탕이고 금색은 절제된 강조입니다. 선지색이 밝은 면을 이루고, 붉은 인장색은 낙관과 오류 표시에만 씁니다.',
+    '먹을 머금은 남색이 바탕이고 금색은 절제된 강조입니다. 한지색이 밝은 면을 이루고, 붉은 인장색은 낙관과 오류 표시에만 씁니다.',
   brandColorCore: '핵심 색',
   brandColorNavy: '남색 단계',
   brandColorGold: '금색 단계',
@@ -72,7 +72,7 @@ const brand: Record<string, string> = {
   brandSwatchPaper: '밝은 바탕',
   brandSwatchSeal: '낙관·오류 전용',
   brandColorRule:
-    '작은 금색 글자는 Gold 800(#8a661c)을 씁니다. Gold 500은 선지 위에서 대비가 부족합니다.',
+    '작은 금색 글자는 Gold 800(#8a661c)을 씁니다. Gold 500은 한지 위에서 대비가 부족합니다.',
   brandCopied: '복사됨',
   brandCopyHex: '색상값 복사',
 
@@ -138,7 +138,7 @@ const brand: Record<string, string> = {
 
   brandImageryTitle: '이미지',
   brandImageryLede:
-    '사진은 서예를 다룬 것만 씁니다 — 붓, 벼루, 화선지 위의 먹, 인장, 족자. 모든 사진에 세 가지 처리 중 하나를 적용하고, 획 중간에서 자르지 않습니다.',
+    '사진은 서예를 다룬 것만 씁니다 — 붓, 벼루, 한지 위의 먹, 인장, 족자. 모든 사진에 세 가지 처리 중 하나를 적용하고, 획 중간에서 자르지 않습니다.',
   brandPhotoInk: '먹 — 히어로, 글자를 얹는 사진',
   brandPhotoPaper: '종이 — 밝은 구역·인쇄',
   brandPhotoWarm: '온기 — 편집용, 글자 얹기 금지',

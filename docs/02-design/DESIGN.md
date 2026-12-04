@@ -36,7 +36,7 @@ colors:
   muted-foreground: '#424a5e' # stone-700 — muted 위 7.69:1
 
   # Surface (라이트 모드 기준)
-  background: '#fbf8ef' # paper 宣紙
+  background: '#fbf8ef' # paper 韓紙
   foreground: '#0b1733' # navy-900
   card: '#ffffff'
   border: '#e5e0ce' # warm paper border
@@ -44,7 +44,7 @@ colors:
   ring: '#c89729' # gold-600
 
   # Ink System 기본면 (Tailwind bg-paper / bg-seal — 사다리 navy-* gold-* stone-* 는 §2.0)
-  paper: '#fbf8ef' # 宣紙 — bg-paper, bg-paper-2(#f4efdd)
+  paper: '#fbf8ef' # 韓紙 — bg-paper, bg-paper-2(#f4efdd)
   seal: '#a8201a' # 朱印 — bg-seal, bg-seal-soft(#c94a3f). 낙관·오류 전용
 
   # 아래 장식색은 2026-10-13 부터 이름만 유지하고 값은 Ink System 으로 옮겼다.
@@ -64,7 +64,7 @@ colors:
 
   # Calligraphy Materials (서예 재료)
   ink-black: '#0b1733' # navy-900 · 본문 먹색
-  rice-paper: '#fbf8ef' # paper 宣紙
+  rice-paper: '#fbf8ef' # paper 韓紙
   bamboo-green: '#3f7a4e' # = success
   silk-cream: '#fbf5e4' # gold-100 cream paper
   lacquer-black: '#070d1a' # navy-950 墨玄
@@ -249,7 +249,7 @@ ASCA는 서예라는 **무형의 정신성**을 디지털 인터페이스로 옮
 ### 2.0 ASCA Ink System 채택 (2026-10-10)
 
 깊은 남색(`#0b1733`)을 바탕, 절제된 금색(`#d4a84a`)을 강조, 따뜻한
-宣紙(`#fbf8ef`)를 밝은 면으로 쓰고, 朱印 홍색(`#a8201a`)은 낙관·오류에만 쓴다.
+韓紙(`#fbf8ef`)를 밝은 면으로 쓰고, 朱印 홍색(`#a8201a`)은 낙관·오류에만 쓴다.
 박물관 도록 같은 절제가 원칙이다.
 
 **토큰 이름은 유지하고 값만 바꿨다.** 기존 클래스(`bg-scholar-red`,
@@ -263,7 +263,7 @@ ASCA는 서예라는 **무형의 정신성**을 디지털 인터페이스로 옮
 | `ink-black`     | `#0b1733` | navy-900        | 본문 먹색                                              |
 | `celadon-green` | `#a77d24` | gold-700 古金   | 글자·배경 겸용 금색 (구 청자). paper 위 글자 3.53:1    |
 | `temple-gold`   | `#d4a84a` | gold-500 正金   | 시그니처 금색 — 장식·큰 글자                           |
-| `rice-paper`    | `#fbf8ef` | paper 宣紙      | 밝은 면                                                |
+| `rice-paper`    | `#fbf8ef` | paper 韓紙      | 밝은 면                                                |
 | `silk-cream`    | `#fbf5e4` | gold-100        | cream paper                                            |
 | `lacquer-black` | `#070d1a` | navy-950 墨玄   | 가장 깊은 바탕                                         |
 | `vermillion`    | `#a8201a` | seal-red 朱印   | 낙관 전용 — 버튼·글자 강조 금지                        |

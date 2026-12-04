@@ -3,7 +3,7 @@ const brand: Record<string, string> = {
   brandEyebrow: 'Brand & Style Guide',
   brandTitle: 'Brand & Style Guide',
   brandLede:
-    'The ASCA Ink System is the Society’s visual language — ink-soaked navy and restrained gold, rice-paper grounds, and a red seal kept for mark-making. Every page and printed piece follows these rules.',
+    'The ASCA Ink System is the Society’s visual language — ink-soaked navy and restrained gold, hanji (Korean mulberry paper) grounds, and a red seal kept for mark-making. Every page and printed piece follows these rules.',
   brandSloganGloss:
     'Creating anew through tradition, where calligraphy and character mature together.',
   brandOnThisPage: 'On this page',
@@ -59,7 +59,7 @@ const brand: Record<string, string> = {
 
   brandColorTitle: 'Colour',
   brandColorLede:
-    'Ink-soaked navy is the ground and gold a restrained accent. Rice-paper warmth forms the light surface; seal red appears only on seals and errors.',
+    'Ink-soaked navy is the ground and gold a restrained accent. The warmth of hanji forms the light surface; seal red appears only on seals and errors.',
   brandColorCore: 'Core colours',
   brandColorNavy: 'Navy ladder',
   brandColorGold: 'Gold ladder',

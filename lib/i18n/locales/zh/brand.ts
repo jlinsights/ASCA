@@ -3,7 +3,7 @@ const brand: Record<string, string> = {
   brandEyebrow: 'Brand & Style Guide',
   brandTitle: '品牌與風格指南',
   brandLede:
-    '「ASCA Ink System」是本會的視覺語言——飽含墨色的深藍與節制的金色、宣紙般的底色，以及僅用於落款的朱印。網站與印刷品皆依此規範。',
+    '「ASCA Ink System」是本會的視覺語言——飽含墨色的深藍與節制的金色、韓紙般的底色，以及僅用於落款的朱印。網站與印刷品皆依此規範。',
   // 번체 화면에서는 슬로건이 이미 모국어라 풀이를 숨긴다(brand-hero). 키 대칭을 위해 값은 둔다.
   brandSloganGloss: '師法古人以開新境，人與書藝一同深化。',
   brandOnThisPage: '本頁內容',
@@ -48,7 +48,7 @@ const brand: Record<string, string> = {
   brandLogoTitle: '標誌',
   brandLogoLede:
     '以毛筆書寫的「Oriental Calligraphy」字標，搭配英文標語。依底色從三種配色中擇一使用。',
-  brandLogoNavy: '深藍——用於宣紙底',
+  brandLogoNavy: '深藍——用於韓紙底',
   brandLogoWhite: '白色——用於墨色底',
   brandLogoGold: '金色——墨色底，典禮用',
   brandLogoRule1: '四周保留至少標誌高度三分之一的留白。',
@@ -58,7 +58,7 @@ const brand: Record<string, string> = {
 
   brandColorTitle: '色彩',
   brandColorLede:
-    '飽含墨色的深藍為底，金色是節制的點綴。宣紙色構成明亮的版面，朱印紅僅用於落款與錯誤提示。',
+    '飽含墨色的深藍為底，金色是節制的點綴。韓紙色構成明亮的版面，朱印紅僅用於落款與錯誤提示。',
   brandColorCore: '核心色',
   brandColorNavy: '深藍色階',
   brandColorGold: '金色色階',
@@ -71,7 +71,7 @@ const brand: Record<string, string> = {
   brandSwatchGold: '細線、裝飾與大字——不用於小字',
   brandSwatchPaper: '淺色底',
   brandSwatchSeal: '僅用於落款與錯誤',
-  brandColorRule: '小字金色請用 Gold 800（#8a661c）——Gold 500 在宣紙底上對比不足。',
+  brandColorRule: '小字金色請用 Gold 800（#8a661c）——Gold 500 在韓紙底上對比不足。',
   brandCopied: '已複製',
   brandCopyHex: '複製色碼',
 

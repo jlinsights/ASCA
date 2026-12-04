@@ -109,7 +109,7 @@ export interface CoreSwatch extends Swatch {
 export const CORE_SWATCHES: readonly CoreSwatch[] = [
   { name: 'Navy 900 · 深藍', hex: '#0b1733', on: 'light', usageKey: 'brandSwatchNavy' },
   { name: 'Gold 500 · 正金', hex: '#d4a84a', on: 'dark', usageKey: 'brandSwatchGold' },
-  { name: 'Paper · 宣紙', hex: '#fbf8ef', on: 'dark', usageKey: 'brandSwatchPaper' },
+  { name: 'Paper · 韓紙', hex: '#fbf8ef', on: 'dark', usageKey: 'brandSwatchPaper' },
   { name: 'Seal Red · 朱印', hex: '#a8201a', on: 'light', usageKey: 'brandSwatchSeal' },
 ]
 

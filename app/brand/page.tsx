@@ -12,7 +12,7 @@ const metadata: Metadata = {
   openGraph: {
     title: '동양서예협회 브랜드 · 스타일 가이드',
     description:
-      '남색과 금색, 선지의 바탕, 낙관의 붉은 인장 — 동양서예협회의 시각 언어 ASCA Ink System 을 소개합니다.',
+      '남색과 금색, 한지의 바탕, 낙관의 붉은 인장 — 동양서예협회의 시각 언어 ASCA Ink System 을 소개합니다.',
     images: [{ url: '/logo/asca-logo-navy.png', width: 505, height: 325 }],
   },
 }
