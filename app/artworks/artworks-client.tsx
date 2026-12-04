@@ -351,7 +351,11 @@ export function ArtworksClient() {
                         className={`relative ${getImageAspectRatio(artwork)} overflow-hidden bg-muted`}
                       >
                         <Image
-                          src={artwork.image_url || '/images/programs/calligraphy-scene-1.jpg'}
+                          src={
+                            artwork.thumb_url ||
+                            artwork.image_url ||
+                            '/images/programs/calligraphy-scene-1.jpg'
+                          }
                           alt={artwork.title}
                           fill
                           sizes='(max-width: 767px) 50vw, (max-width: 1023px) 33vw, 25vw'

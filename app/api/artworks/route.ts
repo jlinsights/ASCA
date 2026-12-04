@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { fetchArtworks, fetchArtworksByArtist } from '@/lib/api/artworks'
 import { getSupabaseClient } from '@/lib/supabase'
-import { artworkImageUrl } from '@/lib/api/artwork-image'
+import { artworkImageUrl, artworkThumbUrl } from '@/lib/api/artwork-image'
 
 // 기본으로 전부 준다 — 예전 기본값 12 때문에 134점 중 12점만 보였다 (2026-10-23)
 const DEFAULT_LIMIT = 500
@@ -18,6 +18,7 @@ async function withArtists<T extends ArtworkRow>(rows: T[]) {
   const display = (row: T) => ({
     ...row,
     image_url: artworkImageUrl(row.images),
+    thumb_url: artworkThumbUrl(row.images),
     year: row.year_created ?? undefined,
   })
   if (!supabase || ids.length === 0) return rows.map(row => ({ ...display(row), artist: null }))

@@ -86,7 +86,7 @@ function WallWork({ work, title }: { work: ArtistWork; title: string }) {
           <span className='ap-work__frame' style={{ aspectRatio: ratio }}>
             {work.imageUrl ? (
               <Image
-                src={work.imageUrl}
+                src={work.thumbUrl ?? work.imageUrl}
                 alt={title}
                 fill
                 sizes={wallImageSizes(work.width, work.height)}

@@ -565,7 +565,11 @@ import { getArtistById, createArtwork } from '@/lib/db/queries'
   `images.unoptimized: true`(Vercel 최적화 한도 초과로 402) 때문에 `next/image`
   가 줄여 주지 않는다. `public/` 에 넣는 사진은 미리 WebP 로 줄인다. 로그인 패널
   사진·머리글 로고의 상한은 `components/__tests__/served-image-weight.test.ts`
-  가 지킨다. 옛 PNG·JPG 는 `/brand`·OG 이미지가 쓰므로 지우지 않는다.
+  가 지킨다. 옛 PNG·JPG 는 `/brand`·OG 이미지가 쓰므로 지우지 않는다. 작품
+  카드·목록은 `artworkThumbUrl()`(`lib/api/artwork-image.ts`)로
+  `images.main.thumbnailPath` 썸네일을 쓰고, 상세·라이트박스만 원본을 쓴다. 새
+  작품을 올린 뒤 `npm run images:artwork-thumbs` 로 썸네일을 만든다(사용자
+  터미널, 키 필요).
 - **FlipHTML5 플립북은 누를 때 싣는다.**
   `components/flipbook/flipbook-embed.tsx` 는 버튼을 누르기 전까지 iframe 을
   만들지 않는다(외부 서비스 요청·쿠키가 첫 화면에 붙었다). 열면 iframe 으로
