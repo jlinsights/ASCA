@@ -74,6 +74,55 @@ describe('외부 전시와 실제 연혁을 구분한 공개 목록', () => {
     ).toBe('past')
   })
 
+  it('2026 書境 특별기획전에 포스터를 싣는다', () => {
+    const item = getExhibitionListings('ko', '2026-12-04').find(entry => entry.id === '2026-4')
+    expect(item).toMatchObject({
+      title: '서경(書境) 새로운 지평 - 동양서예의 현재와 미래',
+      status: 'past',
+      poster: '/images/business-plan/poster-2026.webp',
+    })
+  })
+
+  it('희랑글씨 회원전은 게시일부터 예정 전시로, 기간 중 현재 전시로 보인다', () => {
+    const find = (today: string) =>
+      getExhibitionListings('ko', today).find(item => item.id === 'promotion-heelang-members-2026')
+    expect(find('2026-12-03')).toBeUndefined()
+    expect(find('2026-12-04')).toMatchObject({
+      title: '희랑글씨 회원전',
+      venue: '작은미술관 보구곶',
+      organizer: '희랑글씨',
+      source: 'external',
+      status: 'upcoming',
+      paidPromotion: false,
+      date: '2026-12-25 — 2026-12-31',
+      poster: '/images/exhibitions/heelang-members-2026.webp',
+    })
+    expect(find('2026-12-25')?.status).toBe('current')
+    expect(find('2027-01-01')?.status).toBe('past')
+    for (const language of ['en', 'ja', 'zh'] as const)
+      expect(
+        getExhibitionListings(language, '2026-12-04').some(
+          item => item.id === 'promotion-heelang-members-2026'
+        )
+      ).toBe(true)
+  })
+
+  it('동방문화대학원대학교 졸업작품전은 협회 참여 작가를 안내하고 기간에 맞춰 분류된다', () => {
+    const find = (today: string) =>
+      getExhibitionListings('ko', today).find(
+        item => item.id === 'promotion-dongbang-graduation-2026'
+      )
+    expect(find('2026-12-04')).toMatchObject({
+      venue: '백악미술관 1·2층',
+      organizer: '동방문화대학원대학교',
+      status: 'upcoming',
+      date: '2026-12-10 — 2026-12-16',
+    })
+    expect(find('2026-12-04')?.subtitle).toMatch(/소정아.*손지영/)
+    expect(find('2026-12-16')?.status).toBe('current')
+    expect(find('2026-12-17')?.status).toBe('past')
+  })
+
   it('아직 의뢰된 외부 광고가 없으며 목업은 실제 목록·통계에 들어가지 않는다', () => {
     const items = getExhibitionListings('ko', '2026-11-08')
     expect(items.some(item => item.source === 'external')).toBe(false)

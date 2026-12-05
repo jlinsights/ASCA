@@ -34,15 +34,118 @@ export interface ExhibitionPromotion {
   paidPromotion: boolean
   online?: boolean
   poster?: string
+  /** 포스터 픽셀 크기 — 공지 상세에 포스터를 그릴 때 자리를 미리 잡는다 */
+  posterSize?: { width: number; height: number }
   href?: string
   copy: Record<Language, { title: string; subtitle?: string; venue: string; organizer: string }>
 }
 
 // 사무국이 자료·공개 권한·계약을 확인한 실제 전시만 추가한다. 예시 전시는 공개하지 않는다.
-// 현재 승인된 외부 홍보 자료는 제공되지 않았다. 결제만으로 자동 게시하지 않는다.
-export const exhibitionPromotions: readonly ExhibitionPromotion[] = []
+// 결제만으로 자동 게시하지 않는다.
+export const exhibitionPromotions: readonly ExhibitionPromotion[] = [
+  {
+    // 협회 진호 소정아 이사·홍원 손지영 회원작가 참여. 이사장이 포스터와 함께 게시를 요청했다(2026-12-04)
+    id: 'dongbang-graduation-2026',
+    publication: 'approved',
+    publishFrom: '2026-12-04',
+    publishUntil: '2027-12-31',
+    startDate: '2026-12-10',
+    endDate: '2026-12-16',
+    paidPromotion: false,
+    poster: '/images/exhibitions/dongbang-graduation-2026.webp',
+    posterSize: { width: 900, height: 1236 },
+    href: '/notice/e83c5787-92ce-4de3-bb0b-9825e5c2f587',
+    copy: {
+      ko: {
+        title: '卒業作品展 — 제17기 서예·문인화 교육강사과정',
+        subtitle: '진호 소정아 이사 · 홍원 손지영 회원작가 참여',
+        venue: '백악미술관 1·2층',
+        organizer: '동방문화대학원대학교',
+      },
+      en: {
+        title: 'Graduation Exhibition — 17th Calligraphy & Literati Painting Instructor Course',
+        subtitle: 'With ASCA director Jinho So Jeong-a and member artist Hongwon Son Ji-young',
+        venue: 'Baekak Art Museum, 1F–2F',
+        organizer: 'Dongbang Culture Graduate University',
+      },
+      ja: {
+        title: '卒業作品展 — 第17期 書芸・文人画 教育講師課程',
+        subtitle: '協会理事 蘇貞娥（ジンホ）・会員作家 孫芝英（ホンウォン）出品',
+        venue: '白岳美術館 1・2階',
+        organizer: '東方文化大学院大学',
+      },
+      zh: {
+        title: '卒業作品展 — 第17期 書藝·文人畫 教育講師課程',
+        subtitle: '協會理事 蘇貞娥（Jinho）· 會員作家 孫芝英（Hongwon）參展',
+        venue: '白岳美術館 1、2樓',
+        organizer: '東方文化大學院大學',
+      },
+    },
+  },
+  {
+    // 이사장이 포스터를 받아 게시를 요청했다(2026-12-04). 같은 내용의 공지가 notices 표에 있다
+    id: 'heelang-members-2026',
+    publication: 'approved',
+    publishFrom: '2026-12-04',
+    publishUntil: '2027-12-31',
+    startDate: '2026-12-25',
+    endDate: '2026-12-31',
+    paidPromotion: false,
+    poster: '/images/exhibitions/heelang-members-2026.webp',
+    posterSize: { width: 675, height: 960 },
+    href: '/notice/4c71550b-0b85-4c4b-8478-4514672e510d',
+    copy: {
+      ko: {
+        title: '희랑글씨 회원전',
+        subtitle: '작은미술관 보구곶 지역 협력전시',
+        venue: '작은미술관 보구곶',
+        organizer: '희랑글씨',
+      },
+      en: {
+        title: "Heelang Geulssi Members' Exhibition",
+        subtitle: 'Regional partnership exhibition at Small Art Museum Bogugot',
+        venue: 'Small Art Museum Bogugot',
+        organizer: 'Heelang Geulssi',
+      },
+      ja: {
+        title: 'ヒラン書会 会員展',
+        subtitle: '小さな美術館ボググッ 地域協力展',
+        venue: '小さな美術館ボググッ（Bogugot）',
+        organizer: 'ヒラン書会（Heelang Geulssi）',
+      },
+      zh: {
+        title: '熙勆書會 會員展',
+        subtitle: '小美術館 Bogugot 地區合作展',
+        venue: '小美術館 Bogugot',
+        organizer: '熙勆書會（Heelang Geulssi）',
+      },
+    },
+  },
+]
+
+export interface NoticePoster {
+  src: string
+  width: number
+  height: number
+  /** 한국어 전시명 — 대체 글에 쓴다 */
+  title: string
+}
+
+/** 공지 상세에 붙일 전시 포스터 — 홍보 항목의 링크가 그 공지(/notice/<id>)를 가리킬 때만 */
+export function noticePoster(
+  noticeId: string,
+  promotions: readonly ExhibitionPromotion[] = exhibitionPromotions
+): NoticePoster | undefined {
+  const promotion = promotions.find(
+    item => item.publication === 'approved' && item.href === `/notice/${noticeId}`
+  )
+  const src = safeHref(promotion?.poster)
+  if (!promotion?.posterSize || !src?.startsWith('/')) return undefined
+  return { src, ...promotion.posterSize, title: promotion.copy.ko.title }
+}
 
 const POSTERS: Record<string, string> = {
+  '2026-4': '/images/business-plan/poster-2026.webp',
   '2025-6': '/images/business-plan/poster-2025.webp',
   '2024-9': '/images/business-plan/poster-2024.webp',
   '2023-5': '/images/business-plan/poster-2023.webp',

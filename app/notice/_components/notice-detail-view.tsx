@@ -1,6 +1,8 @@
 'use client'
 
+import Image from 'next/image'
 import Link from 'next/link'
+import type { NoticePoster } from '@/app/exhibitions/_data/exhibition-listings'
 import { CONTACT_LABELS } from '@/app/contests/_components/contest-i18n'
 import { ApplySectionHead, ContactList, LedgerTable } from '@/components/apply/apply-parts'
 import { HeroFacts, PageHero } from '@/components/layout/page-hero'
@@ -27,9 +29,11 @@ interface NoticeDetailViewProps {
   lead: string
   facts: readonly NoticeFact[]
   related: readonly NoticeRow[]
+  /** 전시 공지의 포스터 — 예정 전시 홍보 항목에서 온다 */
+  poster?: NoticePoster
 }
 
-export function NoticeDetailView({ notice, lead, facts, related }: NoticeDetailViewProps) {
+export function NoticeDetailView({ notice, lead, facts, related, poster }: NoticeDetailViewProps) {
   const { language } = useLanguage()
   const copy = NOTICE_COPY[language]
   const { detail } = copy
@@ -86,6 +90,18 @@ export function NoticeDetailView({ notice, lead, facts, related }: NoticeDetailV
                   <p key={paragraph}>{paragraph}</p>
                 ))}
               </div>
+            )}
+
+            {poster && (
+              <figure className='asca-notice__poster'>
+                <Image
+                  src={poster.src}
+                  width={poster.width}
+                  height={poster.height}
+                  alt={detail.posterAlt(poster.title)}
+                  sizes='(max-width: 640px) 100vw, 420px'
+                />
+              </figure>
             )}
 
             <NoticeShare title={notice.title} labels={detail} />

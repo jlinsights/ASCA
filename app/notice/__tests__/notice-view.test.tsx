@@ -4,6 +4,7 @@ import { NoticeArchive } from '../_components/notice-archive'
 import { NOTICE_COPY } from '../_components/notice-copy'
 import { NoticeShare } from '../_components/notice-share'
 import { NoticeDetailView } from '../_components/notice-detail-view'
+import { noticePoster } from '@/app/exhibitions/_data/exhibition-listings'
 import { NoticeView } from '../_components/notice-view'
 
 let language = 'ko'
@@ -183,6 +184,23 @@ describe('공지 상세', () => {
     const first = screen.getByText(/신청 방법/)
     expect(first.textContent).toBe('신청 방법\n1. 신청서 작성\n2. 이메일 제출')
     expect(screen.getByText('문의는 사무국으로')).toBeInTheDocument()
+  })
+
+  it('전시 홍보가 가리키는 공지에는 그 포스터를 싣고, 다른 공지에는 싣지 않는다', () => {
+    const poster = noticePoster('4c71550b-0b85-4c4b-8478-4514672e510d')
+    expect(poster).toMatchObject({
+      src: '/images/exhibitions/heelang-members-2026.webp',
+      width: 675,
+      height: 960,
+    })
+    const { unmount } = render(
+      <NoticeDetailView notice={ROWS[1]!} lead='' facts={[]} related={[]} poster={poster} />
+    )
+    expect(screen.getByRole('img', { name: '희랑글씨 회원전 포스터' })).toBeInTheDocument()
+    unmount()
+    expect(noticePoster('00000000-0000-0000-0000-000000000000')).toBeUndefined()
+    detail([])
+    expect(screen.queryByRole('img', { name: /포스터/ })).not.toBeInTheDocument()
   })
 })
 

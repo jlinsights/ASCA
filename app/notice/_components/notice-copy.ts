@@ -38,6 +38,7 @@ export interface NoticeCopy {
     relatedTitle: (category: string) => string
     relatedFallback: string
     back: string
+    posterAlt: (title: string) => string
     share: string
     copy: string
     copied: string
@@ -100,6 +101,7 @@ export const NOTICE_COPY: Record<Language, NoticeCopy> = {
       relatedTitle: category => `다른 ${category} 공지`,
       relatedFallback: '공지 기록',
       back: '← 공지 목록으로',
+      posterAlt: (title: string) => `${title} 포스터`,
       share: '공유하기',
       copy: '주소 복사',
       copied: '공지 주소를 복사했습니다.',
@@ -160,6 +162,7 @@ export const NOTICE_COPY: Record<Language, NoticeCopy> = {
       relatedTitle: category => `More ${category.toLowerCase()} notices`,
       relatedFallback: 'Notice archive',
       back: '← Back to notices',
+      posterAlt: (title: string) => `Poster: ${title}`,
       share: 'Share',
       copy: 'Copy link',
       copied: 'Link copied.',
@@ -220,6 +223,7 @@ export const NOTICE_COPY: Record<Language, NoticeCopy> = {
       relatedTitle: category => `ほかの${category}のお知らせ`,
       relatedFallback: 'お知らせの記録',
       back: '← お知らせ一覧へ',
+      posterAlt: (title: string) => `${title} ポスター`,
       share: '共有',
       copy: 'リンクをコピー',
       copied: 'リンクをコピーしました。',
@@ -280,6 +284,7 @@ export const NOTICE_COPY: Record<Language, NoticeCopy> = {
       relatedTitle: category => `其他${category}公告`,
       relatedFallback: '公告紀錄',
       back: '← 返回公告列表',
+      posterAlt: (title: string) => `${title} 海報`,
       share: '分享',
       copy: '複製連結',
       copied: '已複製連結。',

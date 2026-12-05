@@ -12,6 +12,7 @@ import {
 } from '@/lib/notices/notice-view'
 import type { Notice } from '@/lib/types/cms-legacy'
 import { log } from '@/lib/utils/logger'
+import { noticePoster } from '@/app/exhibitions/_data/exhibition-listings'
 import { NoticeDetailView } from '../_components/notice-detail-view'
 import '@/components/apply/apply.css'
 import '@/app/events/_components/events.css'
@@ -57,8 +58,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     title,
     description,
     alternates: { canonical: `/notice/${notice.id}` },
-    // openGraph 를 쓰면 레이아웃의 openGraph 를 통째로 덮는다 — 이미지도 여기서 다시 단다
-    openGraph: { title, description, images: [defaultSEO.image] },
+    // openGraph 를 쓰면 레이아웃의 openGraph 를 통째로 덮는다 — 이미지도 여기서 다시 단다.
+    // 전시 포스터가 있는 공지는 공유 미리보기에 포스터를 쓴다
+    openGraph: {
+      title,
+      description,
+      images: [noticePoster(notice.id)?.src ?? defaultSEO.image],
+    },
   }
 }
 
@@ -76,6 +82,7 @@ export default async function NoticeDetailPage({ params }: PageProps) {
         lead={parseNoticeContent(notice.content).lead}
         facts={noticeFacts(notice.content)}
         related={related}
+        poster={noticePoster(notice.id)}
       />
       <LayoutFooter />
     </div>
