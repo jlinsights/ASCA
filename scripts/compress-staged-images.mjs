@@ -21,6 +21,7 @@ for (const file of process.argv.slice(2)) {
   try {
     const r = await compressImage(file)
     if (r.skipped === 'animated') console.log(`⏭  ${file} — 움직이는 PNG 라 그대로 둠`)
+    else if (r.skipped === 'palette') console.log(`⏭  ${file} — 이미 줄인 PNG 라 그대로 둠`)
     else if (r.changed) console.log(`🗜  ${file} — ${kb(r.before)} → ${kb(r.after)}`)
     else if (r.after) console.warn(`⚠  ${file} — ${kb(r.before)}, 더 줄지 않아 그대로 둠`)
   } catch (error) {
