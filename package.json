@@ -218,5 +218,8 @@
     "typescript": "^5",
     "webpack-bundle-analyzer": "^4.10.1",
     "yaml": "^2.8.3"
+  },
+  "lint-staged": {
+    "public/**/*.{jpg,jpeg,png,JPG,JPEG,PNG}": "node scripts/compress-staged-images.mjs"
   }
 }

@@ -1,0 +1,10 @@
+#!/usr/bin/env sh
+# husky.sh 는 npm install 때 생긴다 — 없는 작업 폴더(워크트리)에서도 커밋이 막히지 않게 있을 때만 읽는다
+[ -f "$(dirname -- "$0")/_/husky.sh" ] && . "$(dirname -- "$0")/_/husky.sh"
+
+# public/ 의 500KB 넘는 JPG·PNG 를 커밋 직전에 줄인다 (scripts/compress-staged-images.mjs)
+if [ -x node_modules/.bin/lint-staged ]; then
+  node_modules/.bin/lint-staged
+else
+  echo "lint-staged 가 설치되지 않아 이미지 압축을 건너뜁니다 (npm install 후 동작)"
+fi
