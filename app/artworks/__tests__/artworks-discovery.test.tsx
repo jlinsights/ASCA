@@ -61,6 +61,21 @@ afterAll(() => {
 })
 
 describe('Artworks discovery states', () => {
+  // 히어로는 화면 너비 12~33vw 로만 보이는데 2400px 원본 5장(약 733KB)을 먼저 받았다 — /artworks 2026-12-05
+  it('히어로는 썸네일이 있으면 썸네일을, 없으면 원본을 쓴다', async () => {
+    const withThumb = [{ ...artworks[0], thumb_url: '/thumbs/1.webp' }, artworks[1]]
+    fetchMock.mockResolvedValue({ ok: true, json: async () => ({ artworks: withThumb }) })
+    render(<ArtworksClient />)
+    expect(await screen.findByRole('img', { name: '산수 — 김작가' })).toHaveAttribute(
+      'src',
+      '/thumbs/1.webp'
+    )
+    expect(screen.getByRole('img', { name: '묵향 — 박작가' })).toHaveAttribute(
+      'src',
+      '/images/programs/calligraphy-scene-2.jpg'
+    )
+  })
+
   it('검색·구매 가능 조건과 개별 해제 후 결과 수 및 상세 링크가 일치한다', async () => {
     fetchMock.mockResolvedValue({ ok: true, json: async () => ({ artworks }) })
     const user = userEvent.setup()
