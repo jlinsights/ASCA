@@ -174,6 +174,7 @@ export function ArtworksClient() {
   }, [visibleCount])
 
   // 히어로 — 이미지가 실제로 있는 작품만 걸고(추천작 먼저), 숫자는 불러온 목록에서 센다
+  // 12~33vw 로만 보이므로 썸네일(1024px)이면 충분하다 — 원본 5장은 약 733KB 였다
   const heroImages = useMemo(
     () =>
       [...artworks]
@@ -181,7 +182,7 @@ export function ArtworksClient() {
         .sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0))
         .slice(0, 5)
         .map(artwork => ({
-          src: artwork.image_url as string,
+          src: (artwork.thumb_url || artwork.image_url) as string,
           alt: artwork.artist?.name ? `${artwork.title} — ${artwork.artist.name}` : artwork.title,
           href: `/artworks/${artwork.id}`,
         })),
