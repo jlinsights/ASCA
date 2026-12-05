@@ -82,7 +82,11 @@ async function loadRecentWorksRail(): Promise<ArtistRail | null> {
     if (covers.has(row.artist_id)) continue
     const work = toArtistWork(row)
     if (!work.imageUrl) continue
-    covers.set(row.artist_id, { src: work.imageUrl, width: work.width, height: work.height })
+    covers.set(row.artist_id, {
+      src: work.thumbUrl ?? work.imageUrl,
+      width: work.width,
+      height: work.height,
+    })
     if (covers.size >= RAIL_SIZE * 2) break
   }
   if (covers.size < RAIL_MIN) return null

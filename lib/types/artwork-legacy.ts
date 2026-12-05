@@ -175,4 +175,6 @@ export interface ArtworkWithArtist extends Artwork {
   orientation?: 'portrait' | 'landscape' | 'square'
   collection_status?: string
   image_url?: string
+  /** 카드용 작은 이미지(/api/artworks) — 없으면 image_url 을 쓴다 */
+  thumb_url?: string | null
 }

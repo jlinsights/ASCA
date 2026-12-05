@@ -89,6 +89,7 @@
     "images:optimize": "node scripts/optimize-gallery-images.js",
     "images:optimize:force": "node scripts/optimize-gallery-images.js --force",
     "images:shrink-portraits": "node scripts/shrink-artist-portraits.mjs",
+    "images:artwork-thumbs": "node scripts/make-artwork-thumbnails.mjs",
     "gallery:split": "node scripts/split-gallery-data.js",
     "gallery:upload": "node scripts/upload-gallery-to-supabase.js",
     "gallery:upload:test": "node scripts/upload-gallery-to-supabase.js --test",
