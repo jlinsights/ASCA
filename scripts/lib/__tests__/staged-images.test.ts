@@ -68,6 +68,22 @@ describe('compressImage', () => {
     expect(fs.statSync(file).size).toBeLessThan(before)
   })
 
+  // sharp 는 APNG 의 첫 프레임만 읽는다 — 다시 저장하면 애니메이션이 정지 이미지가 된다
+  it('움직이는 PNG(APNG)는 건드리지 않는다', async () => {
+    const png = await photo(1400, 800, 'png')
+    // IHDR(8바이트 서명 + 25바이트 청크) 바로 뒤에 acTL 청크를 넣어 APNG 로 만든다
+    const acTL = Buffer.concat([
+      Buffer.from([0, 0, 0, 8]),
+      Buffer.from('acTL'),
+      Buffer.from([0, 0, 0, 2, 0, 0, 0, 0]),
+      Buffer.from([0, 0, 0, 0]),
+    ])
+    const apng = Buffer.concat([png.subarray(0, 33), acTL, png.subarray(33)])
+    const file = tempFile('motion.png', apng)
+    expect((await compressImage(file)).changed).toBe(false)
+    expect(fs.readFileSync(file).equals(apng)).toBe(true)
+  })
+
   it('작은 파일은 건드리지 않는다', async () => {
     const data = await sharp({
       create: { width: 200, height: 100, channels: 3, background: '#123456' },

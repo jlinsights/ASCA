@@ -19,9 +19,23 @@ function needsWork(file, bytes) {
   return (JPEG.has(ext) || ext === '.png') && bytes > MAX_BYTES
 }
 
+/** APNG 는 첫 IDAT 앞에 acTL 청크가 있다 — sharp 는 첫 프레임만 읽어 정지 이미지로 저장하므로 건너뛴다 */
+function isAnimatedPng(buffer) {
+  let offset = 8 // PNG 서명
+  while (offset + 8 <= buffer.length) {
+    const type = buffer.toString('latin1', offset + 4, offset + 8)
+    if (type === 'acTL') return true
+    if (type === 'IDAT' || type === 'IEND') return false
+    offset += 12 + buffer.readUInt32BE(offset)
+  }
+  return false
+}
+
 async function compressImage(file) {
   const input = fs.readFileSync(file)
   if (!needsWork(file, input.length)) return { changed: false, before: input.length }
+  if (path.extname(file).toLowerCase() === '.png' && isAnimatedPng(input))
+    return { changed: false, before: input.length, skipped: 'animated' }
   // rotate() 로 EXIF 방향을 픽셀에 반영한다 — sharp 는 메타데이터(위치 정보 포함)를 기본으로 버린다
   const pipeline = sharp(input)
     .rotate()
