@@ -84,6 +84,25 @@ describe('compressImage', () => {
     expect(fs.readFileSync(file).equals(apng)).toBe(true)
   })
 
+  // 팔레트 PNG 를 다시 양자화하면 색이 또 깎인다 — 실제로 773KB → 669KB 로 두 번째에도 덮어썼다(2026-12-05)
+  it('이미 줄인 PNG(팔레트)는 다시 압축하지 않는다', async () => {
+    const width = 3000
+    const height = 2000
+    const raw = Buffer.alloc(width * height * 3)
+    let seed = 7
+    for (let i = 0; i < raw.length; i++) {
+      seed = (seed * 1103515245 + 12345) & 0x7fffffff
+      raw[i] = seed >> 23
+    }
+    const palette = await sharp(raw, { raw: { width, height, channels: 3 } })
+      .png({ palette: true, colours: 256 })
+      .toBuffer()
+    expect(palette.length).toBeGreaterThan(MAX_BYTES)
+    const file = tempFile('already.png', palette)
+    expect(await compressImage(file)).toMatchObject({ changed: false, skipped: 'palette' })
+    expect(fs.readFileSync(file).equals(palette)).toBe(true)
+  })
+
   it('작은 파일은 건드리지 않는다', async () => {
     const data = await sharp({
       create: { width: 200, height: 100, channels: 3, background: '#123456' },

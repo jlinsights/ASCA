@@ -3,6 +3,7 @@
  * public/ 에 압축 안 된 JPG·PNG 가 그대로 커밋돼 화면에 원본이 나갔다(500KB 넘는 파일 502개, 2026-12-05).
  * 이름·형식은 그대로 두고 그 자리에서 줄인다 — 코드가 가리키는 경로가 깨지지 않게.
  * 결과가 10% 이상 가볍지 않으면 원본을 그대로 둔다(다시 커밋할 때마다 화질이 깎이지 않게 500KB 이하는 보지 않는다).
+ * 이미 팔레트로 줄인 PNG 도 건너뛴다 — JPEG 와 달리 다시 양자화하면 10% 넘게 더 줄며 색이 깎인다.
  */
 const fs = require('node:fs')
 const path = require('node:path')
@@ -34,8 +35,12 @@ function isAnimatedPng(buffer) {
 async function compressImage(file) {
   const input = fs.readFileSync(file)
   if (!needsWork(file, input.length)) return { changed: false, before: input.length }
-  if (path.extname(file).toLowerCase() === '.png' && isAnimatedPng(input))
-    return { changed: false, before: input.length, skipped: 'animated' }
+  if (path.extname(file).toLowerCase() === '.png') {
+    if (isAnimatedPng(input)) return { changed: false, before: input.length, skipped: 'animated' }
+    // 이미 팔레트로 줄인 PNG 를 다시 양자화하면 색이 또 깎인다(두 번째에도 10% 넘게 줄어 덮어썼다)
+    if ((await sharp(input).metadata()).isPalette)
+      return { changed: false, before: input.length, skipped: 'palette' }
+  }
   // rotate() 로 EXIF 방향을 픽셀에 반영한다 — sharp 는 메타데이터(위치 정보 포함)를 기본으로 버린다
   const pipeline = sharp(input)
     .rotate()
