@@ -1,1 +1,1 @@
-🗜️ Compress 21 large JPG/PNG in public/images in place
+🖼️ 2026 서경 특별전·제23회 대전 포스터 추가, 테스트 next/image 경고 정리·개인정보처리방침 페이지 분할

@@ -10,7 +10,10 @@ const RETENTION = '문의 처리 완료 후 1년'
 
 describe('문의 보유 기간', () => {
   it('동의 문구와 개인정보처리방침 제7조가 같은 기간을 말한다', () => {
-    const policy = readFileSync(path.join(process.cwd(), 'app/privacy-policy/page.tsx'), 'utf8')
+    const policy = readFileSync(
+      path.join(process.cwd(), 'app/privacy-policy/_components/privacy-articles-collection.tsx'),
+      'utf8'
+    )
     expect(policy).toContain(`<strong>문의 답변:</strong> ${RETENTION}`)
     expect(inquiryTranslations.ko.inqConsentDetail).toContain(RETENTION)
   })

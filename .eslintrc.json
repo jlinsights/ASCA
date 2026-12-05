@@ -52,7 +52,7 @@
       }
     },
     {
-      "files": ["lib/db/schema.ts", "lib/db/schema-pg.ts"],
+      "files": ["lib/db/schema.ts", "lib/db/schema-pg.ts", "lib/types/database.generated.ts"],
       "rules": {
         "max-lines": "off"
       }

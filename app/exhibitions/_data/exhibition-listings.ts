@@ -43,6 +43,8 @@ export interface ExhibitionPromotion {
 export const exhibitionPromotions: readonly ExhibitionPromotion[] = []
 
 const POSTERS: Record<string, string> = {
+  'contest-23': '/images/business-plan/poster-2027.webp',
+  '2026-4': '/images/business-plan/poster-2026.webp',
   '2025-6': '/images/business-plan/poster-2025.webp',
   '2024-9': '/images/business-plan/poster-2024.webp',
   '2023-5': '/images/business-plan/poster-2023.webp',
