@@ -40,6 +40,11 @@ function withThumbnail(images, path) {
   return { ...images, main: { ...images.main, thumbnailPath: path } }
 }
 
+/** 원본도 실행마다 새 이름 — 덮어쓰지 않아 1년 캐시가 상세 화면에 옛 그림을 주지 않는다 */
+function mainPath(artworkId, runId) {
+  return `${artworkId}/main-${runId}.webp`
+}
+
 function worthThumb(thumbBytes, mainBytes) {
   return thumbBytes < mainBytes * MIN_SAVING
 }
@@ -74,5 +79,6 @@ module.exports = {
   thumbPath,
   withThumbnail,
   worthThumb,
+  mainPath,
   mainImages,
 }

@@ -7,6 +7,7 @@ const {
   thumbPath,
   withThumbnail,
   worthThumb,
+  mainPath,
   mainImages,
 } = require('../artwork-thumbs')
 
@@ -42,6 +43,13 @@ describe('thumbPath', () => {
     expect(thumbPath('w1/main.webp', 'abc123')).toBe('w1/thumb-abc123.webp')
     expect(thumbPath('a/b/web.webp', 'r')).toBe('a/b/thumb-r.webp')
     expect(thumbPath('main.webp', 'r')).toBe('thumb-r.webp')
+  })
+})
+
+// 같은 경로에 덮어쓰면 1년 캐시 때문에 상세 화면이 옛 그림을 줄 수 있었다 — 실행마다 새 이름
+describe('mainPath', () => {
+  it('작품 폴더에 실행 표식을 붙인 원본 이름을 준다', () => {
+    expect(mainPath('w1', 'abc123')).toBe('w1/main-abc123.webp')
   })
 })
 
