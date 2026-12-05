@@ -12,7 +12,7 @@
  *
  * - 이 프로젝트 artwork-images 버킷에 경로(images.main.path)가 있는 작품만 다룬다. 원본은 건드리지 않는다.
  * - 썸네일이 원본보다 10% 이상 가벼울 때만 만든다 — 이미 작은 원본은 그대로 쓴다.
- * - DB 갱신은 원본 경로가 그대로이고 썸네일이 아직 없을 때만 한다.
+ * - DB 갱신은 읽은 뒤 images 가 그대로일 때만 한다 — 그 사이 바뀐 작품은 건너뛴다.
  *
  * 키: ASCA_SUPABASE_SERVICE_ROLE_KEY. .env.local 은 읽지 않는다(옛 프로젝트를 가리킨다).
  * 키는 화면·로그에 찍지 않는다. 터미널에서 직접 export 해서 쓰고, 대화창(!)에는 붙여 넣지 말 것.
@@ -85,8 +85,8 @@ async function addThumb({ artwork, mainPath, buffer }) {
     .from('artworks')
     .update({ images: withThumbnail(artwork.images, objectPath) })
     .eq('id', artwork.id)
-    .eq('images->main->>path', mainPath)
-    .is('images->main->>thumbnailPath', null)
+    // 읽은 뒤 images 가 조금이라도 바뀌었으면(원본 교체·다른 필드 수정) 덮어쓰지 않는다
+    .eq('images', JSON.stringify(artwork.images))
     .select('id')
   if (updateError) {
     // 저장됐는지 알 수 없다 — 연결됐을지 모르는 파일은 지우지 않는다
