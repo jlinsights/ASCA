@@ -11,20 +11,36 @@
  *   node scripts/upload-artwork-images.mjs --apply    # 업로드 + artworks.images 갱신 (백업 먼저)
  *   --dir <폴더>   원본 폴더를 바꾼다 (기본 public/images/artworks/originals)
  *
+ * 원본(긴 변 2400px WebP)과 함께 카드용 썸네일(긴 변 1024px)도 만들어 images.main.thumbnailPath 에 적는다.
+ * 둘 다 실행마다 새 이름(main-<run>.webp, thumb-<run>.webp)으로 올려 덮어쓰지 않는다 — CDN 이 옛 그림을 주지 않게.
+ * 예전 파일은 지우지 않는다(백업 JSON 으로 되돌릴 수 있게).
+ * 따로 images:artwork-thumbs 를 돌리지 않아도 된다. 원본보다 10% 이상 가볍지 않으면 썸네일은 만들지 않는다.
+ *
  * 키: ASCA_SUPABASE_SERVICE_ROLE_KEY (미리 보기·업로드 모두).
  * .env.local 은 읽지 않는다 — 그 파일은 옛 프로젝트를 가리킨다.
  * 키는 화면·로그에 찍지 않는다. 터미널에서 직접 export 해서 쓰고, 대화창(!)에는 붙여 넣지 말 것.
  */
+import { randomBytes } from 'node:crypto'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
 import { createClient } from '@supabase/supabase-js'
+import thumbs from './lib/artwork-thumbs.js'
 
 const PROJECT_REF = 'caxjyimsuvjnbmjoxfad' // ASCA-2026
 const SUPABASE_URL = `https://${PROJECT_REF}.supabase.co`
-const BUCKET = 'artwork-images'
+const {
+  BUCKET,
+  THUMB_EDGE,
+  QUALITY: THUMB_QUALITY,
+  thumbPath,
+  worthThumb,
+  mainPath,
+  mainImages,
+} = thumbs
+const RUN_ID = randomBytes(6).toString('hex')
 const MAX_EDGE = 2400
 const QUALITY = 82
 const EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.webp', '.avif', '.heic', '.tif', '.tiff'])
@@ -118,39 +134,68 @@ async function uploadOne({ file, artwork }) {
     .resize({ width: MAX_EDGE, height: MAX_EDGE, fit: 'inside', withoutEnlargement: true })
     .webp({ quality: QUALITY })
     .toBuffer({ resolveWithObject: true })
-  const objectPath = `${artwork.id}/main.webp`
-  const { error } = await supabase.storage.from(BUCKET).upload(objectPath, buffer, {
-    contentType: 'image/webp',
-    upsert: true,
-    cacheControl: '31536000',
-  })
-  if (error) throw new Error(`${file}: 업로드 실패 — ${error.message}`)
-  const { data } = supabase.storage.from(BUCKET).getPublicUrl(objectPath)
-  // 같은 경로에 다시 올리면 CDN 캐시가 옛 이미지를 줄 수 있어 버전 쿼리를 붙인다
-  const url = `${data.publicUrl}?v=${Date.now()}`
-  const previous = artwork.images?.main ?? {}
-  const images = {
-    ...(artwork.images ?? {}),
-    main: {
-      url,
-      path: objectPath,
-      width: info.width,
-      height: info.height,
-      original_file: file,
-      ...(previous.url && !previous.path ? { original_url: previous.url } : {}),
-      ...(previous.original_url ? { original_url: previous.original_url } : {}),
-    },
+  const thumb = await sharp(input)
+    .rotate()
+    .resize({ width: THUMB_EDGE, height: THUMB_EDGE, fit: 'inside', withoutEnlargement: true })
+    .webp({ quality: THUMB_QUALITY })
+    .toBuffer()
+
+  // 원본·썸네일 모두 이번 실행만 쓰는 새 이름 — 덮어쓰지 않으니 DB 를 바꾸기 전까지 화면은 옛 짝을 그대로 보여 준다
+  const objectPath = mainPath(artwork.id, RUN_ID)
+  const thumbObject = worthThumb(thumb.length, buffer.length) ? thumbPath(objectPath, RUN_ID) : null
+  const uploaded = []
+  try {
+    await put(objectPath, buffer, file)
+    uploaded.push(objectPath)
+    if (thumbObject) {
+      await put(thumbObject, thumb, file)
+      uploaded.push(thumbObject)
+    }
+  } catch (error) {
+    await discard(uploaded, file)
+    throw error
   }
+
+  const { data } = supabase.storage.from(BUCKET).getPublicUrl(objectPath)
+  const images = mainImages(artwork.images, {
+    url: data.publicUrl,
+    objectPath,
+    width: info.width,
+    height: info.height,
+    file,
+    thumbnailPath: thumbObject ?? undefined,
+  })
   const { error: updateError } = await supabase
     .from('artworks')
     .update({ images })
     .eq('id', artwork.id)
-  if (updateError) throw new Error(`${file}: DB 갱신 실패 — ${updateError.message}`)
+  if (updateError) {
+    // 저장됐는지 알 수 없다 — 연결됐을지 모르는 파일은 지우지 않는다
+    console.error(`  ⚠ ${file}: 결과를 알 수 없어 파일을 남김 — ${uploaded.join(', ')}`)
+    throw new Error(`${file}: DB 갱신 실패 — ${updateError.message}`)
+  }
   return {
     title: artwork.title,
     kb: Math.round(buffer.length / 1024),
     size: `${info.width}×${info.height}`,
+    thumbKb: thumbObject ? Math.round(thumb.length / 1024) : null,
   }
+}
+
+async function put(objectPath, data, file) {
+  const { error } = await supabase.storage.from(BUCKET).upload(objectPath, data, {
+    contentType: 'image/webp',
+    upsert: false,
+    cacheControl: '31536000',
+  })
+  if (error) throw new Error(`${file}: 업로드 실패(${objectPath}) — ${error.message}`)
+}
+
+// DB 에 연결되지 않은 것이 확실한 이번 실행의 파일만 지운다
+async function discard(paths, file) {
+  if (!paths.length) return
+  const { error } = await supabase.storage.from(BUCKET).remove(paths)
+  if (error) console.error(`  ⚠ ${file}: 올린 파일 회수 실패 — ${paths.join(', ')}`)
 }
 
 function writeBackup(matched) {
@@ -194,7 +239,8 @@ let failed = 0
 for (const m of matched) {
   try {
     const r = await uploadOne(m)
-    console.log(`  ⬆ ${r.title} — ${r.size}, ${r.kb}KB`)
+    const thumbNote = r.thumbKb === null ? '썸네일 없음(원본이 작음)' : `썸네일 ${r.thumbKb}KB`
+    console.log(`  ⬆ ${r.title} — ${r.size}, ${r.kb}KB · ${thumbNote}`)
   } catch (error) {
     failed += 1
     console.error(`  ❌ ${error.message}`)
