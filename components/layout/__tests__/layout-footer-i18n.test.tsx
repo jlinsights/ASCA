@@ -9,12 +9,6 @@ import { translations } from '@/lib/i18n/translations'
 import { findRegulation } from '@/lib/regulations/catalog'
 import { setTestLanguage } from '@/lib/i18n/testing'
 
-jest.mock('next/image', () => ({
-  __esModule: true,
-  // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text
-  default: (props: React.ImgHTMLAttributes<HTMLImageElement>) => <img {...props} />,
-}))
-
 function renderFooter(lang: string) {
   setTestLanguage(lang)
   return render(

@@ -5,7 +5,7 @@ import type { ImageProps } from 'next/image'
 
 jest.mock('next/image', () => ({
   __esModule: true,
-  default: ({ fill, ...props }: ImageProps) => {
+  default: ({ fill, priority: _priority, unoptimized: _unoptimized, ...props }: ImageProps) => {
     const React = jest.requireActual<typeof import('react')>('react')
     return React.createElement('img', { ...props, 'data-fill': String(fill) })
   },

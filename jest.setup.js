@@ -64,9 +64,22 @@ jest.mock('next/navigation', () => ({
 }))
 
 // Mock Next.js Image component
+// Strip next/image-only props so React does not warn about unknown <img> attributes.
 jest.mock('next/image', () => ({
   __esModule: true,
-  default: props => {
+  default: ({
+    fill: _fill,
+    priority: _priority,
+    preload: _preload,
+    unoptimized: _unoptimized,
+    quality: _quality,
+    placeholder: _placeholder,
+    blurDataURL: _blurDataURL,
+    loader: _loader,
+    overrideSrc: _overrideSrc,
+    onLoadingComplete: _onLoadingComplete,
+    ...props
+  }) => {
     const React = require('react')
     return React.createElement('img', props)
   },

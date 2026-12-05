@@ -3,12 +3,6 @@ import { LanguageProvider } from '@/contexts/language-context'
 import { LayoutFooter } from '../layout-footer'
 import { setTestLanguage } from '@/lib/i18n/testing'
 
-jest.mock('next/image', () => ({
-  __esModule: true,
-  // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text
-  default: (props: React.ImgHTMLAttributes<HTMLImageElement>) => <img {...props} />,
-}))
-
 function setViewport(desktop: boolean) {
   Object.defineProperty(window, 'matchMedia', {
     configurable: true,
