@@ -7,6 +7,8 @@ const BUCKET = 'artwork-images'
 /** 카드 높이 최대 280px(데스크톱)·작가 상세 액자 최대 440px 을 2배 화면에서 채우는 크기 */
 const THUMB_EDGE = 1024
 const QUALITY = 80
+/** 썸네일이 원본의 90% 미만일 때만 만든다 — 이미 작은 원본은 그대로 쓴다 */
+const MIN_SAVING = 0.9
 
 function safePath(path) {
   return (
@@ -38,4 +40,39 @@ function withThumbnail(images, path) {
   return { ...images, main: { ...images.main, thumbnailPath: path } }
 }
 
-module.exports = { BUCKET, THUMB_EDGE, QUALITY, thumbSource, thumbPath, withThumbnail }
+function worthThumb(thumbBytes, mainBytes) {
+  return thumbBytes < mainBytes * MIN_SAVING
+}
+
+/**
+ * 원본을 새로 올린 뒤의 images — 옛 썸네일은 버리고(옛 그림이 카드에 남지 않게) 새 썸네일이 있으면 적는다.
+ * 옛 Drive 주소는 original_url 로 남긴다. 다른 키는 그대로 둔다.
+ */
+function mainImages(images, { url, objectPath, width, height, file, thumbnailPath }) {
+  const previous = images?.main ?? {}
+  return {
+    ...(images ?? {}),
+    main: {
+      url,
+      path: objectPath,
+      width,
+      height,
+      original_file: file,
+      ...(previous.url && !previous.path ? { original_url: previous.url } : {}),
+      ...(previous.original_url ? { original_url: previous.original_url } : {}),
+      ...(thumbnailPath ? { thumbnailPath } : {}),
+    },
+  }
+}
+
+module.exports = {
+  BUCKET,
+  THUMB_EDGE,
+  QUALITY,
+  MIN_SAVING,
+  thumbSource,
+  thumbPath,
+  withThumbnail,
+  worthThumb,
+  mainImages,
+}

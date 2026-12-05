@@ -567,8 +567,9 @@ import { getArtistById, createArtwork } from '@/lib/db/queries'
   사진·머리글 로고의 상한은 `components/__tests__/served-image-weight.test.ts`
   가 지킨다. 옛 PNG·JPG 는 `/brand`·OG 이미지가 쓰므로 지우지 않는다. 작품
   카드·목록은 `artworkThumbUrl()`(`lib/api/artwork-image.ts`)로
-  `images.main.thumbnailPath` 썸네일을 쓰고, 상세·라이트박스만 원본을 쓴다. 새
-  작품을 올린 뒤 `npm run images:artwork-thumbs` 로 썸네일을 만든다(사용자
+  `images.main.thumbnailPath` 썸네일을 쓰고, 상세·라이트박스만 원본을 쓴다.
+  `scripts/upload-artwork-images.mjs` 가 원본과 썸네일을 함께 올린다.
+  `npm run images:artwork-thumbs` 는 썸네일이 빠진 작품을 채울 때만 쓴다(사용자
   터미널, 키 필요).
 - **FlipHTML5 플립북은 누를 때 싣는다.**
   `components/flipbook/flipbook-embed.tsx` 는 버튼을 누르기 전까지 iframe 을

@@ -10,6 +10,8 @@
  *   node scripts/make-artwork-thumbnails.mjs            # 미리 보기 — 만들 썸네일과 예상 크기만 출력, 아무것도 쓰지 않는다
  *   node scripts/make-artwork-thumbnails.mjs --apply    # 썸네일 업로드 + images.main.thumbnailPath 기록 (백업 먼저)
  *
+ * 새로 올리는 작품은 upload-artwork-images.mjs 가 썸네일까지 만든다. 이 스크립트는 빠진 작품을 채울 때 쓴다.
+ *
  * - 이 프로젝트 artwork-images 버킷에 경로(images.main.path)가 있는 작품만 다룬다. 원본은 건드리지 않는다.
  * - 썸네일이 원본보다 10% 이상 가벼울 때만 만든다 — 이미 작은 원본은 그대로 쓴다.
  * - DB 갱신은 읽은 뒤 images 가 그대로일 때만 한다 — 그 사이 바뀐 작품은 건너뛴다.
@@ -25,13 +27,12 @@ import sharp from 'sharp'
 import { createClient } from '@supabase/supabase-js'
 import thumbs from './lib/artwork-thumbs.js'
 
-const { BUCKET, THUMB_EDGE, QUALITY, thumbSource, thumbPath, withThumbnail } = thumbs
+const { BUCKET, THUMB_EDGE, QUALITY, thumbSource, thumbPath, withThumbnail, worthThumb } = thumbs
 
 const PROJECT_REF = 'caxjyimsuvjnbmjoxfad' // ASCA-2026
 const SUPABASE_URL = `https://${PROJECT_REF}.supabase.co`
 const RUN_ID = randomBytes(6).toString('hex')
 const PAGE = 500
-const MIN_SAVING = 0.9
 const apply = process.argv.includes('--apply')
 
 const key = process.env.ASCA_SUPABASE_SERVICE_ROLE_KEY
@@ -68,7 +69,7 @@ async function inspect(artwork) {
     .resize({ width: THUMB_EDGE, height: THUMB_EDGE, fit: 'inside', withoutEnlargement: true })
     .webp({ quality: QUALITY })
     .toBuffer({ resolveWithObject: true })
-  if (buffer.length >= input.length * MIN_SAVING)
+  if (!worthThumb(buffer.length, input.length))
     return { artwork, skip: `원본이 이미 작음 (${kb(input.length)})` }
   return { artwork, mainPath: source.path, oldBytes: input.length, buffer, info }
 }
