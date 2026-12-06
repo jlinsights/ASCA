@@ -39,9 +39,11 @@ export function ExhibitionListingCard({
             alt={t('exPosterAlt').replace('{title}', item.title)}
             fill
             sizes={
-              featured || tile
-                ? '(max-width: 700px) 80vw, 340px'
-                : '(max-width: 700px) 104px, 150px'
+              tile
+                ? '(max-width: 800px) 90vw, 560px'
+                : featured
+                  ? '(max-width: 700px) 80vw, 340px'
+                  : '(max-width: 700px) 104px, 150px'
             }
             className={styles.posterImage}
             priority={featured || tile}
