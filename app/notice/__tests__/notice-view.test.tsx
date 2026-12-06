@@ -226,3 +226,26 @@ describe('공지 문구', () => {
     }
   })
 })
+
+describe('포스터가 있는 공지', () => {
+  it('정회원 전시 공지는 작은 포스터와 함께 전시 목록 카드로 간다', () => {
+    const { container } = render(
+      <NoticeArchive
+        rows={[
+          row({
+            id: 'exhibition-x',
+            title: '가상 회원전',
+            href: '/exhibitions#promotion-x',
+            poster: '/images/x.webp',
+          }),
+          row({ id: 'plain', title: '일반 공지' }),
+        ]}
+      />
+    )
+    const link = screen.getByRole('link', { name: /가상 회원전/ })
+    expect(link).toHaveAttribute('href', '/exhibitions#promotion-x')
+    expect(link.querySelector('img')).toHaveAttribute('src', '/images/x.webp')
+    expect(screen.getByRole('link', { name: /일반 공지/ }).querySelector('img')).toBeNull()
+    expect(container.querySelectorAll('img')).toHaveLength(1)
+  })
+})

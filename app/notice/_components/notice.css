@@ -143,3 +143,20 @@
     transition: none;
   }
 }
+
+/* 포스터가 있는 공지(정회원 이사 전시) — 작은 포스터를 제목 왼쪽에 */
+.asca-notice__row-main--poster {
+  grid-template-columns: 56px minmax(0, 1fr);
+  column-gap: 14px;
+}
+.asca-notice__row-main--poster > * {
+  grid-column: 2;
+}
+.asca-notice__row-main--poster > .asca-notice__row-poster {
+  grid-column: 1;
+  grid-row: 1 / span 3;
+  width: 56px;
+  height: auto;
+  border: 1px solid var(--ap-rule);
+  background: var(--ap-surface);
+}

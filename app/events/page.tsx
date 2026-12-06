@@ -3,7 +3,8 @@ import { defaultSEO } from '@/lib/seo-constants'
 import { LayoutFooter } from '@/components/layout/layout-footer'
 import { listPublishedEvents } from '@/lib/events/events-data'
 import { todayKst } from '@/lib/events/event-view'
-import { toEventRow } from './_components/event-rows'
+import { memberExhibitionEventRows } from '@/app/exhibitions/_data/member-exhibition-rows'
+import { toEventRow, type EventRow } from './_components/event-rows'
 import { EventsView } from './_components/events-view'
 import {
   CALENDAR_EVENT_ROW,
@@ -29,6 +30,9 @@ export const metadata: Metadata = {
   openGraph: { title: '행사 | 동양서예협회', description: DESCRIPTION, images: [defaultSEO.image] },
 }
 
+const startKey = (row: EventRow): string =>
+  `${row.year}-${String(row.month).padStart(2, '0')}-${String(row.day).padStart(2, '0')}`
+
 type PageProps = { searchParams: Promise<Record<string, string | string[] | undefined>> }
 
 const firstParam = (value: string | string[] | undefined): string | undefined =>
@@ -43,8 +47,11 @@ export default async function EventsPage({ searchParams }: PageProps) {
   const upcoming = [
     // DB 행사가 아닌 정적 안내 페이지 — 신청 기간에만 맨 앞에 둔다
     ...(isCalendarEventOpen() ? [CALENDAR_EVENT_ROW] : []),
-    // 목록은 최신순 — 다가오는 행사는 가까운 날부터
-    ...rows.filter(row => row.phase === 'upcoming' || row.phase === 'ongoing').reverse(),
+    // 목록은 최신순 — 다가오는 행사는 가까운 날부터. 정회원 이사 전시(전시 홍보)도 날짜 순으로 끼운다
+    // 게재 기간이 전시보다 길어도 끝난 전시는 넣지 않는다(Codex #338)
+    ...[...memberExhibitionEventRows(today), ...rows]
+      .filter(row => row.phase === 'upcoming' || row.phase === 'ongoing')
+      .sort((a, b) => startKey(a).localeCompare(startKey(b))),
   ]
   const past = rows.filter(row => row.phase === 'past' || row.phase === 'cancelled')
   const firstYear = past.at(-1)?.year

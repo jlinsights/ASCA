@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import EventsPage from '../page'
 import type { Event } from '@/lib/types/cms-legacy'
+import type { EventRow } from '../_components/event-rows'
 
 const listPublishedEvents = jest.fn()
 const replace = jest.fn()
@@ -23,6 +24,10 @@ jest.mock('@/contexts/language-context', () => {
 })
 jest.mock('@/lib/events/events-data', () => ({
   listPublishedEvents: () => listPublishedEvents(),
+}))
+let mockMemberRows: EventRow[] = []
+jest.mock('@/app/exhibitions/_data/member-exhibition-rows', () => ({
+  memberExhibitionEventRows: () => mockMemberRows,
 }))
 jest.mock('@/lib/events/event-view', () => ({
   ...jest.requireActual('@/lib/events/event-view'),
@@ -232,5 +237,47 @@ describe('행사 목록 화면 틀 번역', () => {
     for (const phase of Object.keys(PHASE_LABELS)) {
       expect(eventsTranslations.ko[`evPhase_${phase}`]).toBe(PHASE_LABELS[phase])
     }
+  })
+})
+
+describe('정회원 이사 전시 행사 줄', () => {
+  const member = (id: string, phase: EventRow['phase'], day: number): EventRow => ({
+    id,
+    href: `/exhibitions#promotion-${id}`,
+    title: `회원전 ${id}`,
+    summary: '',
+    type: 'exhibition',
+    typeLabel: '전시',
+    phase,
+    year: 2026,
+    monthDay: `11.${day}`,
+    month: 11,
+    day,
+    period: '',
+    place: '',
+    organizer: '',
+    link: null,
+  })
+  beforeEach(() => {
+    mockLanguage = 'ko'
+    listPublishedEvents.mockResolvedValue(EVENTS)
+  })
+  afterEach(() => {
+    mockMemberRows = []
+  })
+
+  it('예정·진행 중인 전시만 다가오는 행사에 날짜 순으로 넣고, 끝난 전시는 뺀다', async () => {
+    mockMemberRows = [member('ended', 'past', 1), member('soon', 'upcoming', 20)]
+    await renderPage()
+    const upcoming = screen.getByRole('region', { name: '곧 열리는 행사' })
+    expect(within(upcoming).getByRole('link', { name: '회원전 soon' })).toHaveAttribute(
+      'href',
+      '/exhibitions#promotion-soon'
+    )
+    expect(within(upcoming).queryByText('회원전 ended')).toBeNull()
+    const titles = within(upcoming)
+      .getAllByRole('heading', { level: 3 })
+      .map(h => h.textContent)
+    expect(titles.indexOf('회원전 soon')).toBeLessThan(titles.indexOf('가상 문화 기행'))
   })
 })

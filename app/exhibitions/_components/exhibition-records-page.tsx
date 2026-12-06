@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { ArrowRight, ArrowUpRight, Search } from 'lucide-react'
@@ -90,8 +90,29 @@ export function ExhibitionRecordsPage({
         .toLocaleLowerCase()
         .includes(term)
   )
+  // 공지·행사의 정회원 전시 줄은 /exhibitions#promotion-… 으로 온다. 그 카드가 첫 쪽(6개) 밖이면
+  // 보일 때까지 쪽을 늘린 뒤 스크롤한다(Codex #338)
+  const [hashId, setHashId] = useState<string | null>(null)
+  useEffect(() => {
+    const id = decodeURIComponent(window.location.hash.slice(1))
+    if (id.startsWith('promotion-')) setHashId(id)
+  }, [])
+  useEffect(() => {
+    if (!hashId) return
+    const index = filtered.findIndex(item => item.id === hashId)
+    if (index >= limit) {
+      setLimit(Math.ceil((index + 1) / PAGE_SIZE) * PAGE_SIZE)
+      return
+    }
+    if (index >= 0) document.getElementById(hashId)?.scrollIntoView({ block: 'start' })
+    setHashId(null)
+  }, [hashId, filtered, limit])
   const shown = filtered.slice(0, limit)
   const [featured, ...rest] = shown
+  // 예정 전시는 가까운 셋을 같은 크기로 나란히 — 한 전시만 크게 띄우지 않는다
+  const spotlightCount = variant === 'upcoming' ? 3 : 0
+  const spotlight = shown.slice(0, spotlightCount)
+  const listed = spotlightCount ? shown.slice(spotlightCount) : rest
   const hasFilters = Boolean(term || source !== 'all' || year !== 'all')
   const ledger: PageHeroStat[] = [{ label: t('exLedgerCount'), value: records.length }]
   if (years.length)
@@ -196,9 +217,17 @@ export function ExhibitionRecordsPage({
             <p className={styles.catalogNote}>{t('exCatalogNote')}</p>
             {featured ? (
               <>
-                <ExhibitionListingCard item={featured} featured />
+                {spotlightCount ? (
+                  <div className={styles.spotlight} data-layout='spotlight'>
+                    {spotlight.map(item => (
+                      <ExhibitionListingCard key={item.id} item={item} tile />
+                    ))}
+                  </div>
+                ) : (
+                  <ExhibitionListingCard item={featured} featured />
+                )}
                 <div className={styles.recordList}>
-                  {rest.map(item => (
+                  {listed.map(item => (
                     <ExhibitionListingCard key={item.id} item={item} />
                   ))}
                 </div>

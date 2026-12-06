@@ -22,6 +22,7 @@ const events: Record<string, string> = {
   evFieldPeriod: '일정',
   evFieldPlace: '장소',
   evMore: '행사 자세히 보기 →',
+  evPosterAlt: '{title} 포스터',
   evPhase_upcoming: '예정',
   evPhase_ongoing: '진행 중',
   evPhase_past: '지난 행사',
