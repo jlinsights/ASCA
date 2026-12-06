@@ -39,8 +39,85 @@ export interface ExhibitionPromotion {
 }
 
 // 사무국이 자료·공개 권한·계약을 확인한 실제 전시만 추가한다. 예시 전시는 공개하지 않는다.
-// 현재 승인된 외부 홍보 자료는 제공되지 않았다. 결제만으로 자동 게시하지 않는다.
-export const exhibitionPromotions: readonly ExhibitionPromotion[] = []
+// 결제만으로 자동 게시하지 않는다.
+export const exhibitionPromotions: readonly ExhibitionPromotion[] = [
+  {
+    // Poster supplied by the chairman on 2026-12-06. Free listing; ends with the exhibition.
+    id: 'dongbang-17th-graduation-2026',
+    publication: 'approved',
+    publishFrom: '2026-12-06',
+    publishUntil: '2026-12-16',
+    startDate: '2026-12-10',
+    endDate: '2026-12-16',
+    paidPromotion: false,
+    poster: '/images/exhibitions/promotions/dongbang-17th-graduation-2026.webp',
+    copy: {
+      ko: {
+        title: '제17기 졸업작품전',
+        subtitle: '동방문화대학원대학교 서예·문인화 교육강사과정',
+        venue: '백악미술관 1·2층',
+        organizer: '동방문화대학원대학교',
+      },
+      en: {
+        title: 'The 17th Graduation Exhibition',
+        subtitle:
+          'Calligraphy & Literati Painting Instructor Program, Dongbang Culture Graduate University',
+        venue: 'Baekak Art Museum, 1F–2F',
+        organizer: 'Dongbang Culture Graduate University',
+      },
+      ja: {
+        title: '第17期 卒業作品展',
+        subtitle: '東方文化大学院大学 書芸・文人画 教育講師課程',
+        venue: '白岳美術館 1・2階',
+        organizer: '東方文化大学院大学',
+      },
+      zh: {
+        title: '第17期 畢業作品展',
+        subtitle: '東方文化大學院大學 書藝・文人畫 教育講師課程',
+        venue: '白岳美術館 1・2樓',
+        organizer: '東方文化大學院大學',
+      },
+    },
+  },
+  {
+    // Poster supplied by the chairman on 2026-12-06. Free listing; ends with the exhibition.
+    id: 'hanhoek-distance-2026',
+    publication: 'approved',
+    publishFrom: '2026-12-06',
+    publishUntil: '2026-12-31',
+    startDate: '2026-12-25',
+    endDate: '2026-12-31',
+    paidPromotion: false,
+    poster: '/images/exhibitions/promotions/hanhoek-distance-2026.webp',
+    copy: {
+      ko: {
+        title: '한획의 거리 展',
+        subtitle: '작은미술관 보구곶 지역 협력전시 · 주관 현대서예작가그룹 브러쉬웨이즈',
+        venue: '작은미술관 보구곶 (김포)',
+        organizer: '희랑글씨',
+      },
+      en: {
+        title: 'The Distance of a Single Stroke',
+        subtitle:
+          'Community partnership exhibition at Bogugot Small Art Museum · Hosted by Brushways',
+        venue: 'Bogugot Small Art Museum, Gimpo',
+        organizer: 'Heelang Geulssi',
+      },
+      ja: {
+        title: '「一画の距離」展',
+        subtitle: '小さな美術館ボグゴッ 地域協力展 · 主管 現代書芸作家グループ Brushways',
+        venue: '小さな美術館ボグゴッ（金浦）',
+        organizer: 'ヒラングルッシ（Heelang Geulssi）',
+      },
+      zh: {
+        title: '「一畫的距離」展',
+        subtitle: 'Bogugot 小美術館 地區合作展 · 承辦 現代書藝作家團體 Brushways',
+        venue: 'Bogugot 小美術館（金浦）',
+        organizer: 'Heelang Geulssi',
+      },
+    },
+  },
+]
 
 const POSTERS: Record<string, string> = {
   'contest-23': '/images/business-plan/poster-2027.webp',
