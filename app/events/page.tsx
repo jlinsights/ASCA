@@ -48,10 +48,10 @@ export default async function EventsPage({ searchParams }: PageProps) {
     // DB 행사가 아닌 정적 안내 페이지 — 신청 기간에만 맨 앞에 둔다
     ...(isCalendarEventOpen() ? [CALENDAR_EVENT_ROW] : []),
     // 목록은 최신순 — 다가오는 행사는 가까운 날부터. 정회원 이사 전시(전시 홍보)도 날짜 순으로 끼운다
-    ...[
-      ...memberExhibitionEventRows(today),
-      ...rows.filter(row => row.phase === 'upcoming' || row.phase === 'ongoing').reverse(),
-    ].sort((a, b) => startKey(a).localeCompare(startKey(b))),
+    // 게재 기간이 전시보다 길어도 끝난 전시는 넣지 않는다(Codex #338)
+    ...[...memberExhibitionEventRows(today), ...rows]
+      .filter(row => row.phase === 'upcoming' || row.phase === 'ongoing')
+      .sort((a, b) => startKey(a).localeCompare(startKey(b))),
   ]
   const past = rows.filter(row => row.phase === 'past' || row.phase === 'cancelled')
   const firstYear = past.at(-1)?.year
