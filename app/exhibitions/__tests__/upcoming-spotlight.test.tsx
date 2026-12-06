@@ -15,14 +15,18 @@ function renderVariant(variant: 'upcoming' | 'all') {
 }
 
 describe('예정 전시 배치', () => {
-  it('가까운 세 전시를 같은 크기 카드로 나란히, 날짜 순으로 보인다', () => {
+  it('가까운 두 전시를 같은 크기 카드로 나란히, 날짜 순으로 보이고 나머지는 아래 목록에 둔다', () => {
     const { container } = renderVariant('upcoming')
     const spotlight = container.querySelector('[data-layout="spotlight"]')
     const titles = [...(spotlight?.querySelectorAll('article h3') ?? [])].map(h =>
       h.textContent?.trim()
     )
-    expect(titles).toEqual(['제17기 졸업작품전', '한획의 거리 展', '第23回 大韓民國 東洋書藝大展'])
-    expect(spotlight?.querySelectorAll('article img')).toHaveLength(3)
+    expect(titles).toEqual(['제17기 졸업작품전', '한획의 거리 展'])
+    expect(spotlight?.querySelectorAll('article img')).toHaveLength(2)
+    const listedTitles = [...container.querySelectorAll('article h3')]
+      .filter(h => !spotlight?.contains(h))
+      .map(h => h.textContent?.trim())
+    expect(listedTitles[0]).toBe('第23回 大韓民國 東洋書藝大展')
   })
 
   it('전체 목록은 예전처럼 한 전시를 크게 보인다', () => {

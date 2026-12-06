@@ -109,8 +109,8 @@ export function ExhibitionRecordsPage({
   }, [hashId, filtered, limit])
   const shown = filtered.slice(0, limit)
   const [featured, ...rest] = shown
-  // 예정 전시는 가까운 셋을 같은 크기로 나란히 — 한 전시만 크게 띄우지 않는다
-  const spotlightCount = variant === 'upcoming' ? 3 : 0
+  // 예정 전시는 가까운 둘을 같은 크기로 나란히 — 포스터가 충분히 크게 보이도록 한 줄에 둘
+  const spotlightCount = variant === 'upcoming' ? 2 : 0
   const spotlight = shown.slice(0, spotlightCount)
   const listed = spotlightCount ? shown.slice(spotlightCount) : rest
   const hasFilters = Boolean(term || source !== 'all' || year !== 'all')

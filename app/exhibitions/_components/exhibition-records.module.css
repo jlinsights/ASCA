@@ -280,11 +280,11 @@
 .recordList {
   margin-top: 8px;
 }
-/* 예정 전시 — 가까운 셋을 같은 무게로 나란히 */
+/* 예정 전시 — 가까운 둘을 같은 무게로 나란히 */
 .spotlight {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-  gap: 22px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px;
   align-items: stretch;
 }
 .tile {
@@ -693,6 +693,15 @@
   .mainGrid {
     grid-template-columns: minmax(0, 1fr);
   }
+  /* 모바일·작은 태블릿에서는 예정 전시를 한 줄에 하나씩 */
+  .spotlight {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tile .poster {
+    width: 100%;
+    max-width: 360px;
+    justify-self: center;
+  }
   .sidebar {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
@@ -747,11 +756,6 @@
   .featured .poster {
     max-width: 260px;
     width: 100%;
-    justify-self: center;
-  }
-  .tile .poster {
-    width: 100%;
-    max-width: 220px;
     justify-self: center;
   }
   .listing:not(.featured):not(.tile) {
