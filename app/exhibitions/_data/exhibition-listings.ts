@@ -35,6 +35,10 @@ export interface ExhibitionPromotion {
   online?: boolean
   poster?: string
   href?: string
+  /**
+   * 협회 정회원(이사)의 전시 — 무료로 싣고, 게재 기간 동안 공지사항·행사 목록에도 같은 포스터로 연결한다.
+   */
+  memberExhibition?: boolean
   copy: Record<Language, { title: string; subtitle?: string; venue: string; organizer: string }>
 }
 
@@ -50,6 +54,7 @@ export const exhibitionPromotions: readonly ExhibitionPromotion[] = [
     startDate: '2026-12-10',
     endDate: '2026-12-16',
     paidPromotion: false,
+    memberExhibition: true,
     poster: '/images/exhibitions/promotions/dongbang-17th-graduation-2026.webp',
     copy: {
       ko: {
@@ -88,6 +93,7 @@ export const exhibitionPromotions: readonly ExhibitionPromotion[] = [
     startDate: '2026-12-25',
     endDate: '2026-12-31',
     paidPromotion: false,
+    memberExhibition: true,
     poster: '/images/exhibitions/promotions/hanhoek-distance-2026.webp',
     copy: {
       ko: {
@@ -164,6 +170,46 @@ function status(start: string, end: string, today: string): ExhibitionStatus {
   return today < start ? 'upcoming' : today > end ? 'past' : 'current'
 }
 
+/** 승인됐고 날짜가 맞으며 오늘이 게재 기간 안인 홍보 — 전시·공지·행사 목록이 같은 문으로 들어온다 */
+export function activePromotions(
+  today: string,
+  promotions: readonly ExhibitionPromotion[] = exhibitionPromotions
+): ExhibitionPromotion[] {
+  const seen = new Set<string>()
+  return promotions.filter(promotion => {
+    if (
+      promotion.publication !== 'approved' ||
+      !validDate(promotion.publishFrom) ||
+      !validDate(promotion.publishUntil) ||
+      promotion.publishUntil < promotion.publishFrom ||
+      today < promotion.publishFrom ||
+      today > promotion.publishUntil ||
+      !validDate(promotion.startDate) ||
+      !validDate(promotion.endDate) ||
+      promotion.endDate < promotion.startDate ||
+      seen.has(promotion.id)
+    )
+      return false
+    seen.add(promotion.id)
+    return true
+  })
+}
+
+export function promotionStatus(promotion: ExhibitionPromotion, today: string): ExhibitionStatus {
+  return status(promotion.startDate, promotion.endDate, today)
+}
+
+/** 내부 경로만 — 외부 주소·프로토콜 상대 주소는 버린다 */
+export function promotionPoster(promotion: ExhibitionPromotion): string | undefined {
+  const href = safeHref(promotion.poster)
+  return href?.startsWith('/') ? href : undefined
+}
+
+/** 전시 목록(전체)에서 이 홍보 카드로 바로 가는 주소 — 상태가 바뀌어도 같은 페이지에 남는다 */
+export function promotionListingHref(promotion: Pick<ExhibitionPromotion, 'id'>): string {
+  return `/exhibitions#promotion-${promotion.id}`
+}
+
 export function getExhibitionListings(
   language: Language,
   today: string,
@@ -195,34 +241,19 @@ export function getExhibitionListings(
         sortDate: exact ? CONTEST_23.exhibitionStart : `${month}-01`,
       }
     })
-  const seen = new Set<string>()
-  for (const promotion of promotions) {
-    if (
-      promotion.publication !== 'approved' ||
-      !validDate(promotion.publishFrom) ||
-      !validDate(promotion.publishUntil) ||
-      promotion.publishUntil < promotion.publishFrom ||
-      today < promotion.publishFrom ||
-      today > promotion.publishUntil ||
-      !validDate(promotion.startDate) ||
-      !validDate(promotion.endDate) ||
-      promotion.endDate < promotion.startDate ||
-      seen.has(promotion.id)
-    )
-      continue
+  for (const promotion of activePromotions(today, promotions)) {
     const copy = promotion.copy[language]
     if (!copy?.title.trim() || !copy.organizer.trim() || !copy.venue.trim()) continue
-    seen.add(promotion.id)
     records.push({
       ...copy,
       id: `promotion-${promotion.id}`,
       source: 'external',
-      status: status(promotion.startDate, promotion.endDate, today),
+      status: promotionStatus(promotion, today),
       date: `${promotion.startDate} — ${promotion.endDate}`,
       year: Number(promotion.startDate.slice(0, 4)),
       paidPromotion: promotion.paidPromotion,
       online: promotion.online === true,
-      poster: safeHref(promotion.poster)?.startsWith('/') ? safeHref(promotion.poster) : undefined,
+      poster: promotionPoster(promotion),
       href: safeHref(promotion.href),
       sortDate: promotion.startDate,
     })

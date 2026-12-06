@@ -34,6 +34,8 @@ export interface EventRow {
   link: EventLink | null
   /** 상세 주소 — 없으면 /events/{id} (정적 안내 페이지용) */
   href?: string
+  /** 포스터 이미지(내부 경로) — 정회원 전시처럼 코드로 둔 행사만 가진다 */
+  poster?: string
 }
 
 type Translate = (key: string) => string

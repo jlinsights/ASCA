@@ -148,6 +148,7 @@
   line-height: 1.8;
 }
 .listing {
+  scroll-margin-top: 96px;
   display: grid;
   grid-template-columns: 130px minmax(0, 1fr);
   gap: 25px;
@@ -278,6 +279,31 @@
 }
 .recordList {
   margin-top: 8px;
+}
+/* 예정 전시 — 가까운 셋을 같은 무게로 나란히 */
+.spotlight {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 22px;
+  align-items: stretch;
+}
+.tile {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  gap: 18px;
+  padding: 18px;
+  background: var(--card);
+  border: 1px solid var(--ex-line);
+}
+.tile .listingBody {
+  align-self: start;
+}
+.tile h3 {
+  font-size: clamp(18px, 1.7vw, 22px);
+  line-height: 1.5;
+}
+.tile .subtitle {
+  font-size: 12px;
 }
 .moreButton {
   display: flex;
@@ -723,7 +749,12 @@
     width: 100%;
     justify-self: center;
   }
-  .listing:not(.featured) {
+  .tile .poster {
+    width: 100%;
+    max-width: 220px;
+    justify-self: center;
+  }
+  .listing:not(.featured):not(.tile) {
     grid-template-columns: 95px minmax(0, 1fr);
     gap: 18px;
   }

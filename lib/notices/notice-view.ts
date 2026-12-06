@@ -54,6 +54,8 @@ export interface NoticeRow {
   searchText: string
   /** 코드로 둔 안내(캘린더 증정 등)가 상세 대신 열 자기 페이지. 없으면 /notice/[id] */
   href?: string
+  /** 포스터 이미지(내부 경로) — 정회원 전시처럼 코드로 둔 안내만 가진다 */
+  poster?: string
 }
 
 /** 목록·고정 띠에서 누르면 갈 주소 */

@@ -20,6 +20,7 @@ const events: Record<string, string> = {
   evFieldPeriod: '日期',
   evFieldPlace: '地點',
   evMore: '活動詳情 →',
+  evPosterAlt: '{title} 海報',
   evPhase_upcoming: '預定',
   evPhase_ongoing: '進行中',
   evPhase_past: '已結束',

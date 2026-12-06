@@ -21,6 +21,7 @@ const events: Record<string, string> = {
   evFieldPeriod: 'Dates',
   evFieldPlace: 'Venue',
   evMore: 'Event details →',
+  evPosterAlt: '{title} poster',
   evPhase_upcoming: 'Upcoming',
   evPhase_ongoing: 'Ongoing',
   evPhase_past: 'Past',

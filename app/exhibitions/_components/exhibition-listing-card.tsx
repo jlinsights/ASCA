@@ -11,9 +11,12 @@ import styles from './exhibition-records.module.css'
 export function ExhibitionListingCard({
   item,
   featured = false,
+  tile = false,
 }: {
   item: ExhibitionListing
   featured?: boolean
+  /** 나란히 놓는 같은 크기 카드 — 포스터 위, 글 아래 */
+  tile?: boolean
 }) {
   const { t } = useLanguage()
   const localHref = useLocalizedHref()
@@ -24,16 +27,24 @@ export function ExhibitionListingCard({
     </>
   )
   return (
-    <article className={`${styles.listing} ${featured ? styles.featured : ''}`}>
+    <article
+      // 공지사항·행사의 정회원 전시 줄이 /exhibitions#promotion-… 으로 이 카드에 닿는다
+      id={item.source === 'external' ? item.id : undefined}
+      className={`${styles.listing} ${featured ? styles.featured : ''} ${tile ? styles.tile : ''}`}
+    >
       <div className={styles.poster}>
         {item.poster ? (
           <Image
             src={item.poster}
             alt={t('exPosterAlt').replace('{title}', item.title)}
             fill
-            sizes={featured ? '(max-width: 700px) 80vw, 340px' : '(max-width: 700px) 104px, 150px'}
+            sizes={
+              featured || tile
+                ? '(max-width: 700px) 80vw, 340px'
+                : '(max-width: 700px) 104px, 150px'
+            }
             className={styles.posterImage}
-            priority={featured}
+            priority={featured || tile}
           />
         ) : (
           <div className={styles.posterType} aria-hidden='true'>

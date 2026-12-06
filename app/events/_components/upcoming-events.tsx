@@ -1,5 +1,6 @@
 'use client'
 
+import Image from 'next/image'
 import Link from 'next/link'
 import { useLanguage } from '@/contexts/language-context'
 import { eventTypeText, type EventRow } from './event-rows'
@@ -23,7 +24,7 @@ export function UpcomingEvents({ rows }: { rows: readonly EventRow[] }) {
   return (
     <ol className='asca-events__upcoming'>
       {rows.map(row => (
-        <li key={row.id} className='asca-events__feature'>
+        <li key={row.id} className={`asca-events__feature${row.poster ? ' has-poster' : ''}`}>
           <p className='asca-events__feature-date' aria-hidden='true'>
             <span className='asca-events__feature-year'>{row.year}</span>
             <span className='asca-events__feature-md'>
@@ -66,6 +67,17 @@ export function UpcomingEvents({ rows }: { rows: readonly EventRow[] }) {
               )}
             </p>
           </div>
+          {row.poster && (
+            <Link href={row.href ?? `/events/${row.id}`} className='asca-events__feature-poster'>
+              <Image
+                src={row.poster}
+                alt={t('evPosterAlt').replace('{title}', row.title)}
+                width={300}
+                height={420}
+                sizes='(max-width: 759px) 140px, 180px'
+              />
+            </Link>
+          )}
         </li>
       ))}
     </ol>

@@ -92,6 +92,10 @@ export function ExhibitionRecordsPage({
   )
   const shown = filtered.slice(0, limit)
   const [featured, ...rest] = shown
+  // 예정 전시는 가까운 셋을 같은 크기로 나란히 — 한 전시만 크게 띄우지 않는다
+  const spotlightCount = variant === 'upcoming' ? 3 : 0
+  const spotlight = shown.slice(0, spotlightCount)
+  const listed = spotlightCount ? shown.slice(spotlightCount) : rest
   const hasFilters = Boolean(term || source !== 'all' || year !== 'all')
   const ledger: PageHeroStat[] = [{ label: t('exLedgerCount'), value: records.length }]
   if (years.length)
@@ -196,9 +200,17 @@ export function ExhibitionRecordsPage({
             <p className={styles.catalogNote}>{t('exCatalogNote')}</p>
             {featured ? (
               <>
-                <ExhibitionListingCard item={featured} featured />
+                {spotlightCount ? (
+                  <div className={styles.spotlight} data-layout='spotlight'>
+                    {spotlight.map(item => (
+                      <ExhibitionListingCard key={item.id} item={item} tile />
+                    ))}
+                  </div>
+                ) : (
+                  <ExhibitionListingCard item={featured} featured />
+                )}
                 <div className={styles.recordList}>
-                  {rest.map(item => (
+                  {listed.map(item => (
                     <ExhibitionListingCard key={item.id} item={item} />
                   ))}
                 </div>

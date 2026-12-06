@@ -1,5 +1,6 @@
 'use client'
 
+import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useLocalizedHref, useRoutePath } from '@/lib/i18n/use-locale-path'
@@ -161,7 +162,19 @@ export function NoticeArchive({ rows, initialCategory, initialQuery = '' }: Noti
                       <time className='asca-events__row-date' dateTime={row.published}>
                         {row.monthDay}
                       </time>
-                      <span className='asca-events__row-main'>
+                      <span
+                        className={`asca-events__row-main${row.poster ? ' asca-notice__row-main--poster' : ''}`}
+                      >
+                        {row.poster && (
+                          <Image
+                            src={row.poster}
+                            alt=''
+                            width={56}
+                            height={78}
+                            sizes='56px'
+                            className='asca-notice__row-poster'
+                          />
+                        )}
                         <span className='asca-events__row-title' lang='ko'>
                           {row.title}
                         </span>
