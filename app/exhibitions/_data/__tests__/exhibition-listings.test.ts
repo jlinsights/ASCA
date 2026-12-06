@@ -74,7 +74,38 @@ describe('외부 전시와 실제 연혁을 구분한 공개 목록', () => {
     ).toBe('past')
   })
 
-  it('아직 의뢰된 외부 광고가 없으며 목업은 실제 목록·통계에 들어가지 않는다', () => {
+  it('동방문화대학원대학교 졸업작품전은 게재 기간에만 포스터와 함께 외부 전시로 보인다', () => {
+    const find = (today: string) =>
+      getExhibitionListings('ko', today).find(
+        item => item.id === 'promotion-dongbang-17th-graduation-2026'
+      )
+    expect(find('2026-12-05')).toBeUndefined()
+    expect(find('2026-12-06')).toMatchObject({
+      source: 'external',
+      status: 'upcoming',
+      paidPromotion: false,
+      title: '제17기 졸업작품전',
+      venue: '백악미술관 1·2층',
+      poster: '/images/exhibitions/promotions/dongbang-17th-graduation-2026.webp',
+    })
+    expect(find('2026-12-10')?.status).toBe('current')
+    expect(find('2026-12-17')).toBeUndefined()
+  })
+
+  it('한획의 거리 展은 12월 25일부터 31일까지 전시 중으로 보이고 이후 내려간다', () => {
+    const find = (today: string) =>
+      getExhibitionListings('ko', today).find(item => item.id === 'promotion-hanhoek-distance-2026')
+    expect(find('2026-12-06')).toMatchObject({
+      status: 'upcoming',
+      organizer: '희랑글씨',
+      poster: '/images/exhibitions/promotions/hanhoek-distance-2026.webp',
+    })
+    expect(find('2026-12-25')?.status).toBe('current')
+    expect(find('2026-12-31')?.status).toBe('current')
+    expect(find('2027-01-01')).toBeUndefined()
+  })
+
+  it('승인 전 기간에는 외부 광고가 없으며 목업은 실제 목록·통계에 들어가지 않는다', () => {
     const items = getExhibitionListings('ko', '2026-11-08')
     expect(items.some(item => item.source === 'external')).toBe(false)
     expect(items.some(item => /먹의 산책|겹쳐진 시간|획의 풍경/.test(item.title))).toBe(false)
