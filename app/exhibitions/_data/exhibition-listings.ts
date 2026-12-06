@@ -98,9 +98,8 @@ export const exhibitionPromotions: readonly ExhibitionPromotion[] = [
       },
       en: {
         title: 'The Distance of a Single Stroke',
-        subtitle:
-          'Community partnership exhibition at Bogugot Small Art Museum · Hosted by Brushways',
-        venue: 'Bogugot Small Art Museum, Gimpo',
+        subtitle: 'Community partnership exhibition at Small Museum Bogugot · Hosted by Brushways',
+        venue: 'Small Museum Bogugot, Gimpo',
         organizer: 'Heelang Geulssi',
       },
       ja: {
