@@ -92,7 +92,7 @@ export const exhibitionPromotions: readonly ExhibitionPromotion[] = [
     copy: {
       ko: {
         title: '한획의 거리 展',
-        subtitle: '작은미술관 보구곶 지역 협력전시 · 주관 현대서예작가그룹 브러쉬웨이즈',
+        subtitle: '작은미술관 보구곶 지역 협력전시 · 주관 현대서예작가그룹 브러시웨이즈',
         venue: '작은미술관 보구곶 (김포)',
         organizer: '희랑글씨',
       },
