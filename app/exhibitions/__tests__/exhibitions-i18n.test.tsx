@@ -99,6 +99,29 @@ describe('전시 하위 페이지 — 실제 연혁 기록만 보여 준다', ()
       expect(screen.getByText('참여 작가')).toBeInTheDocument()
       expect(screen.getByText('진호 소정아 상임이사 · 홍원 손지영 회원작가')).toBeInTheDocument()
     })
+
+    it('한획의 거리 展 카드에 참여 정회원 작가 네 명이 보인다', async () => {
+      pinDate('2026-12-26T03:00:00Z')
+      renderIn('ko', <CurrentPage />)
+      expect(await screen.findByText('한획의 거리 展')).toBeInTheDocument()
+      expect(
+        screen.getByText(
+          '희랑 공경순 상임이사 · 아미 최제인 회원작가 · 서화 허현숙 회원작가 · 호윤 강명희 회원작가'
+        )
+      ).toBeInTheDocument()
+    })
+
+    it('한획의 거리 展 카드는 일본어·중국어에서 한자 이름을 쓰고, 한자 이름이 없는 작가만 한글(lang="ko")로 둔다', async () => {
+      pinDate('2026-12-26T03:00:00Z')
+      for (const lang of ['ja', 'zh']) {
+        const { container, unmount } = renderIn(lang, <CurrentPage />)
+        expect(await screen.findByText(/煕勆 孔慶順/)).toBeInTheDocument()
+        expect(screen.getByText(/湖誾 姜明姬/)).toBeInTheDocument()
+        expect(screen.getByText('아미 최제인')).toHaveAttribute('lang', 'ko')
+        expect(hangulLeft(container)).toEqual([])
+        unmount()
+      }
+    })
   })
 
   it('online: 인터넷 전시로 열린 2020년 회차', async () => {

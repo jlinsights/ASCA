@@ -72,7 +72,7 @@ const boardSections: BoardSection[] = [
       { name: '소정아', artName: '珍湖', artNameReading: '진호', position: '상임이사' },
       { name: '김형석', artName: '井巖', artNameReading: '정암', position: '상임이사' },
       { name: '최은주', artName: '恩惠', artNameReading: '은혜', position: '상임이사' },
-      { name: '공경순', artName: '熙勆', artNameReading: '희랑', position: '상임이사' },
+      { name: '공경순', artName: '煕勆', artNameReading: '희랑', position: '상임이사' },
       { name: '민경배', artName: '香村', artNameReading: '향촌', position: '상임이사' },
     ],
   },

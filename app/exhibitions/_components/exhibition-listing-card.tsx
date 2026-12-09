@@ -8,6 +8,23 @@ import { useLocalizedHref } from '@/lib/i18n/use-locale-path'
 import type { ExhibitionListing } from '../_data/exhibition-listings'
 import styles from './exhibition-records.module.css'
 
+/** 한글 덩어리(띄어쓰기 포함) — 한자 이름이 없는 작가는 다른 언어 화면에서도 한글로 쓴다 */
+const HANGUL_RUN = /([가-힣]+(?:\s+[가-힣]+)*)/
+
+/** 다른 언어 화면에 남긴 한글 이름은 lang="ko" 로 밝혀 화면 읽기 프로그램이 한국어로 읽게 한다 */
+function markHangul(text: string, language: string) {
+  if (language === 'ko') return text
+  return text.split(HANGUL_RUN).map((part, index) =>
+    index % 2 === 1 ? (
+      <span key={index} lang='ko'>
+        {part}
+      </span>
+    ) : (
+      part
+    )
+  )
+}
+
 export function ExhibitionListingCard({
   item,
   featured = false,
@@ -18,7 +35,7 @@ export function ExhibitionListingCard({
   /** 나란히 놓는 같은 크기 카드 — 포스터 위, 글 아래 */
   tile?: boolean
 }) {
-  const { t } = useLanguage()
+  const { t, language } = useLanguage()
   const localHref = useLocalizedHref()
   const title = (
     <>
@@ -91,7 +108,7 @@ export function ExhibitionListingCard({
           {item.participants && (
             <div>
               <dt>{t('exParticipantsLabel')}</dt>
-              <dd>{item.participants}</dd>
+              <dd>{markHangul(item.participants, language)}</dd>
             </div>
           )}
         </dl>

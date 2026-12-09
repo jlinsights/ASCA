@@ -112,6 +112,9 @@ describe('외부 전시와 실제 연혁을 구분한 공개 목록', () => {
       organizer: '희랑글씨',
       poster: '/images/exhibitions/promotions/hanhoek-distance-2026.webp',
     })
+    expect(find('2026-12-06')?.participants).toBe(
+      '희랑 공경순 상임이사 · 아미 최제인 회원작가 · 서화 허현숙 회원작가 · 호윤 강명희 회원작가'
+    )
     expect(find('2026-12-25')?.status).toBe('current')
     expect(find('2026-12-31')?.status).toBe('current')
     expect(find('2027-01-01')).toBeUndefined()
