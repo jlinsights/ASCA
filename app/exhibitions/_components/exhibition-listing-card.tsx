@@ -88,6 +88,12 @@ export function ExhibitionListingCard({
               <dd>{item.organizer}</dd>
             </div>
           )}
+          {item.participants && (
+            <div>
+              <dt>{t('exParticipantsLabel')}</dt>
+              <dd>{item.participants}</dd>
+            </div>
+          )}
         </dl>
         {item.href && (
           <Link href={localHref(item.href)} className={styles.textLink}>

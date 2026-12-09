@@ -16,6 +16,8 @@ export interface ExhibitionListing {
   year: number
   source: ExhibitionSource
   organizer?: string
+  /** 참여하는 협회 정회원 작가 — 호·이름·직위 */
+  participants?: string
   status: ExhibitionStatus
   paidPromotion: boolean
   online: boolean
@@ -39,7 +41,10 @@ export interface ExhibitionPromotion {
    * 협회 정회원(이사)의 전시 — 무료로 싣고, 게재 기간 동안 공지사항·행사 목록에도 같은 포스터로 연결한다.
    */
   memberExhibition?: boolean
-  copy: Record<Language, { title: string; subtitle?: string; venue: string; organizer: string }>
+  copy: Record<
+    Language,
+    { title: string; subtitle?: string; venue: string; organizer: string; participants?: string }
+  >
 }
 
 // 사무국이 자료·공개 권한·계약을 확인한 실제 전시만 추가한다. 예시 전시는 공개하지 않는다.
@@ -62,6 +67,8 @@ export const exhibitionPromotions: readonly ExhibitionPromotion[] = [
         subtitle: '동방문화대학원대학교 서예·문인화 교육강사과정',
         venue: '백악미술관 1·2층',
         organizer: '동방문화대학원대학교',
+        // 참여 정회원 — 이사장 확인 2026-12-10
+        participants: '진호 소정아 상임이사 · 홍원 손지영 회원작가',
       },
       en: {
         title: 'The 17th Graduation Exhibition',
@@ -69,18 +76,21 @@ export const exhibitionPromotions: readonly ExhibitionPromotion[] = [
           'Calligraphy & Literati Painting Instructor Program, Dongbang Culture Graduate University',
         venue: 'Baekak Art Museum, 1F–2F',
         organizer: 'Dongbang Culture Graduate University',
+        participants: 'Jinho So Jeong-a, Executive Director · Hongwon Son Ji-young, Member Artist',
       },
       ja: {
         title: '第17期 卒業作品展',
         subtitle: '東方文化大学院大学 書芸・文人画 教育講師課程',
         venue: '白岳美術館 1・2階',
         organizer: '東方文化大学院大学',
+        participants: '珍湖 蘇貞娥 常任理事 · 紅苑 孫芝英 会員作家',
       },
       zh: {
         title: '第17期 畢業作品展',
         subtitle: '東方文化大學院大學 書藝・文人畫 教育講師課程',
         venue: '白岳美術館 1・2樓',
         organizer: '東方文化大學院大學',
+        participants: '珍湖 蘇貞娥 常任理事 · 紅苑 孫芝英 會員作家',
       },
     },
   },

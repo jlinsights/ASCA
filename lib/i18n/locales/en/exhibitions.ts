@@ -64,6 +64,7 @@ const exhibitions: Record<string, string> = {
   exDateLabel: 'Dates',
   exVenueLabel: 'Venue',
   exOrganizerLabel: 'Organizer',
+  exParticipantsLabel: 'Participating artists',
   exVisitDetails: 'Exhibition information',
   exNoMatches: 'No exhibitions match your filters.',
   exResetFilters: 'Reset filters',

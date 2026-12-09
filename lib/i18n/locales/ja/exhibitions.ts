@@ -63,6 +63,7 @@ const exhibitions: Record<string, string> = {
   exDateLabel: '会期',
   exVenueLabel: '会場',
   exOrganizerLabel: '主催',
+  exParticipantsLabel: '出品作家',
   exVisitDetails: '展覧会案内を見る',
   exNoMatches: '条件に合う展覧会はありません。',
   exResetFilters: '条件をリセット',

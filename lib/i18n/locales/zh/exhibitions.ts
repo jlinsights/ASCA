@@ -63,6 +63,7 @@ const exhibitions: Record<string, string> = {
   exDateLabel: '展期',
   exVenueLabel: '場地',
   exOrganizerLabel: '主辦',
+  exParticipantsLabel: '參展作家',
   exVisitDetails: '查看展覽資訊',
   exNoMatches: '沒有符合條件的展覽。',
   exResetFilters: '重設篩選',
