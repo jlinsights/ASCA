@@ -77,13 +77,28 @@ describe('전시 하위 페이지 — 실제 연혁 기록만 보여 준다', ()
     expect(screen.getByText('第22回 大韓民國 東洋書藝大展')).toBeInTheDocument()
   })
 
-  it('current: 진행 중인 전시가 없으면 지난 전시·연혁으로 안내한다', async () => {
-    renderIn('en', <CurrentPage />)
-    expect(await screen.findByText('No exhibitions are on right now.')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Past exhibitions' })).toHaveAttribute(
-      'href',
-      '/en/exhibitions/past'
-    )
+  describe('current', () => {
+    // 현재 전시는 오늘 날짜(서울)로 갈린다 — 날짜를 고정해야 전시 일정이 바뀌어도 결과가 같다
+    const pinDate = (iso: string) => jest.useFakeTimers({ now: new Date(iso), advanceTimers: true })
+    afterEach(() => jest.useRealTimers())
+
+    it('진행 중인 전시가 없으면 지난 전시·연혁으로 안내한다', async () => {
+      pinDate('2026-12-20T03:00:00Z') // 졸업작품전(12.10–16)과 한획의 거리 展(12.25–31) 사이
+      renderIn('en', <CurrentPage />)
+      expect(await screen.findByText('No exhibitions are on right now.')).toBeInTheDocument()
+      expect(screen.getByRole('link', { name: 'Past exhibitions' })).toHaveAttribute(
+        'href',
+        '/en/exhibitions/past'
+      )
+    })
+
+    it('졸업작품전 카드에 참여 정회원 작가가 보인다', async () => {
+      pinDate('2026-12-12T03:00:00Z')
+      renderIn('ko', <CurrentPage />)
+      expect(await screen.findByText('제17기 졸업작품전')).toBeInTheDocument()
+      expect(screen.getByText('참여 작가')).toBeInTheDocument()
+      expect(screen.getByText('진호 소정아 상임이사 · 홍원 손지영 회원작가')).toBeInTheDocument()
+    })
   })
 
   it('online: 인터넷 전시로 열린 2020년 회차', async () => {

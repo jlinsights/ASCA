@@ -92,6 +92,18 @@ describe('외부 전시와 실제 연혁을 구분한 공개 목록', () => {
     expect(find('2026-12-17')).toBeUndefined()
   })
 
+  it('졸업작품전 카드는 참여 정회원 작가를 네 언어 모두에 싣는다', () => {
+    const participants = (language: 'ko' | 'en' | 'ja' | 'zh') =>
+      getExhibitionListings(language, '2026-12-10').find(
+        item => item.id === 'promotion-dongbang-17th-graduation-2026'
+      )?.participants
+    expect(participants('ko')).toBe('진호 소정아 상임이사 · 홍원 손지영 회원작가')
+    for (const language of ['en', 'ja', 'zh'] as const) {
+      expect(participants(language)).toMatch(/So Jeong-a|蘇貞娥/)
+      expect(participants(language)).toMatch(/Son Ji-young|孫芝英/)
+    }
+  })
+
   it('한획의 거리 展은 12월 25일부터 31일까지 전시 중으로 보이고 이후 내려간다', () => {
     const find = (today: string) =>
       getExhibitionListings('ko', today).find(item => item.id === 'promotion-hanhoek-distance-2026')

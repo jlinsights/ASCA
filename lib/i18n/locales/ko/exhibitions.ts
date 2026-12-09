@@ -63,6 +63,7 @@ const exhibitions: Record<string, string> = {
   exDateLabel: '기간',
   exVenueLabel: '장소',
   exOrganizerLabel: '주최',
+  exParticipantsLabel: '참여 작가',
   exVisitDetails: '전시 안내 보기',
   exNoMatches: '조건에 맞는 전시가 없습니다.',
   exResetFilters: '검색 조건 초기화',
