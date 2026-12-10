@@ -31,7 +31,7 @@ const ARTISTS: FeaturedArtist[] = [
     slug: 'heelang',
     name: '공경순',
     nameEn: null,
-    artNameHanja: '熙勆',
+    artNameHanja: '煕勆',
     profileImage: 'https://example.supabase.co/storage/v1/object/public/a.jpg',
     deathYear: null,
     sites: [

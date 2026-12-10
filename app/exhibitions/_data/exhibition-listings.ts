@@ -111,24 +111,33 @@ export const exhibitionPromotions: readonly ExhibitionPromotion[] = [
         subtitle: '작은미술관 보구곶 지역 협력전시 · 주관 현대서예작가그룹 브러시웨이즈',
         venue: '작은미술관 보구곶 (김포)',
         organizer: '희랑글씨',
+        // 참여 정회원 — 이사장 확인 2026-12-10
+        participants:
+          '희랑 공경순 상임이사 · 아미 최제인 회원작가 · 서화 허현숙 회원작가 · 호윤 강명희 회원작가',
       },
       en: {
         title: 'The Distance of a Single Stroke',
         subtitle: 'Community partnership exhibition at Small Museum Bogugot · Hosted by Brushways',
         venue: 'Small Museum Bogugot, Gimpo',
         organizer: 'Heelang Geulssi',
+        participants:
+          'Heelang Kong Kyung-soon, Executive Director · Ami Choi Je-in, Member Artist · Seohwa Heo Hyun-sook, Member Artist · Hoyun Kang Myung-hee, Member Artist',
       },
       ja: {
         title: '「一画の距離」展',
         subtitle: '小さな美術館ボグゴッ 地域協力展 · 主管 現代書芸作家グループ Brushways',
         venue: '小さな美術館ボグゴッ（金浦）',
         organizer: 'ヒラングルッシ（Heelang Geulssi）',
+        participants:
+          '煕勆 孔慶順 常任理事 · 아미 최제인 会員作家 · 俆花 許玄淑 会員作家 · 湖誾 姜明姬 会員作家',
       },
       zh: {
         title: '「一畫的距離」展',
         subtitle: 'Bogugot 小美術館 地區合作展 · 承辦 現代書藝作家團體 Brushways',
         venue: 'Bogugot 小美術館（金浦）',
         organizer: 'Heelang Geulssi',
+        participants:
+          '煕勆 孔慶順 常任理事 · 아미 최제인 會員作家 · 俆花 許玄淑 會員作家 · 湖誾 姜明姬 會員作家',
       },
     },
   },
