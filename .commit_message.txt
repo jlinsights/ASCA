@@ -1,1 +1,1 @@
-🧪 Add a minimal gstack pregate test policy (jest runner)
+🔧 Remove the gstack pregate policy so test tools are detected per file type again
