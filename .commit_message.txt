@@ -1,1 +1,1 @@
-🔧 Skip local impeccable audit reports in the Prettier check
+🧪 Add a minimal gstack pregate test policy (jest runner)
