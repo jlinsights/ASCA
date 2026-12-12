@@ -1,1 +1,1 @@
-👥 Show the four participating member artists on the Hanhoek exhibition card and correct the 煕勆 art name
+🧪 Add a minimal gstack pregate test policy (jest runner)

@@ -92,3 +92,6 @@ junit.xml
 # Local browser reports and generated repository analysis
 .gstack/
 graphify-out/
+
+# Local audit reports (untracked; ignored by .impeccable/audit/.gitignore)
+.impeccable/audit/
