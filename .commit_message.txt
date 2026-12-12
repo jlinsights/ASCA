@@ -1,1 +1,1 @@
-🧪 Add a minimal gstack pregate test policy (jest runner)
+⚡ Prefetch header submenu links only when open, show gallery captions on touch and focus, and narrow transitions
