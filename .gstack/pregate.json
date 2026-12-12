@@ -1,0 +1,5 @@
+{
+  "$schema": "https://github.com/garrytan/gstack/docs/pregate.md#pregate-v1",
+  "runner": "npx jest {files}",
+  "dependencies": {}
+}
