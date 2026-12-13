@@ -1,1 +1,1 @@
-⚡ Prefetch header submenu links only when open, show gallery captions on touch and focus, and narrow transitions
+🖼️ Give gallery captions their own dark backing, keep them clear of the category badge on narrow screens, and show them on any touch-capable device

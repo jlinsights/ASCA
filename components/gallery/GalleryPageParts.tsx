@@ -230,7 +230,7 @@ export function GalleryCard({
           onLoad={() => setLoaded(true)}
           onError={() => setErrored(true)}
         />
-        <div className='absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity duration-300' />
+        <div className='absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 [@media(any-pointer:coarse)]:opacity-100 transition-opacity duration-300' />
         {showCategory && (
           <div className='absolute top-2 left-2'>
             <span className='text-xs px-2 py-0.5 bg-background/90 backdrop-blur-sm rounded-full font-medium text-foreground'>
@@ -255,9 +255,15 @@ export function GalleryCard({
             </span>
           </div>
         )}
-        <div className='absolute bottom-0 left-0 right-0 p-3 translate-y-1 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 [@media(hover:none)]:translate-y-0 [@media(hover:none)]:opacity-100 transition-[opacity,transform] duration-300'>
-          <p className='text-white text-sm font-semibold line-clamp-2'>{photoDescription(item)}</p>
-          {item.eventDate && <p className='text-white/70 text-xs mt-0.5'>{item.eventDate}</p>}
+        {/* 캡션 자체에 어두운 바탕을 깔아 밝은 사진 위에서도 대비 4.5:1 이상을 지킨다. 좁은 화면(2열, 카드 높이 최소 약 77px)에서는
+            한 줄·날짜 숨김으로 줄여 상단 분류 배지와 겹치지 않게 한다. any-pointer:coarse 는 마우스가 주 입력인 터치 노트북도 잡는다 */}
+        <div className='absolute bottom-0 left-0 right-0 p-2 sm:p-3 bg-gradient-to-t from-black/80 to-black/60 translate-y-1 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 [@media(any-pointer:coarse)]:translate-y-0 [@media(any-pointer:coarse)]:opacity-100 transition-[opacity,transform] duration-300'>
+          <p className='text-white text-sm font-semibold line-clamp-1 sm:line-clamp-2'>
+            {photoDescription(item)}
+          </p>
+          {item.eventDate && (
+            <p className='hidden sm:block text-white/85 text-xs mt-0.5'>{item.eventDate}</p>
+          )}
         </div>
       </div>
     </motion.div>
