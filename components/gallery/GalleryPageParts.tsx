@@ -230,7 +230,9 @@ export function GalleryCard({
           onLoad={() => setLoaded(true)}
           onError={() => setErrored(true)}
         />
-        <div className='absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 [@media(any-pointer:coarse)]:opacity-100 transition-opacity duration-300' />
+        {!errored && (
+          <div className='absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-300 [@media(any-pointer:coarse)]:hidden' />
+        )}
         {showCategory && (
           <div className='absolute top-2 left-2'>
             <span className='text-xs px-2 py-0.5 bg-background/90 backdrop-blur-sm rounded-full font-medium text-foreground'>
@@ -255,16 +257,25 @@ export function GalleryCard({
             </span>
           </div>
         )}
-        {/* 캡션 자체에 어두운 바탕을 깔아 밝은 사진 위에서도 대비 4.5:1 이상을 지킨다. 좁은 화면(2열, 카드 높이 최소 약 77px)에서는
-            한 줄·날짜 숨김으로 줄여 상단 분류 배지와 겹치지 않게 한다. any-pointer:coarse 는 마우스가 주 입력인 터치 노트북도 잡는다 */}
-        <div className='absolute bottom-0 left-0 right-0 p-2 sm:p-3 bg-gradient-to-t from-black/80 to-black/60 translate-y-1 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 [@media(any-pointer:coarse)]:translate-y-0 [@media(any-pointer:coarse)]:opacity-100 transition-[opacity,transform] duration-300'>
-          <p className='text-white text-sm font-semibold line-clamp-1 sm:line-clamp-2'>
-            {photoDescription(item)}
-          </p>
-          {item.eventDate && (
-            <p className='hidden sm:block text-white/85 text-xs mt-0.5'>{item.eventDate}</p>
-          )}
-        </div>
+        {/* 마우스 기기: 호버·키보드 포커스 때만 사진 위에 띄운다. 캡션 자체의 어두운 바탕으로 밝은 사진에서도 대비 4.5:1 이상,
+            max-h 는 상단 배지 자리(top-2 + 배지 1.5rem, rem 이라 글자 확대에 함께 커짐)를 남겨 확대해도 배지를 덮지 않는다.
+            이미지 로딩 실패 시에는 '이미지 없음' 안내를 가리지 않도록 그리지 않는다 */}
+        {!errored && (
+          <div className='absolute bottom-0 left-0 right-0 max-h-[calc(100%-2.25rem)] overflow-hidden p-2 sm:p-3 bg-gradient-to-t from-black/80 to-black/60 translate-y-1 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 transition-[opacity,transform] duration-300 [@media(any-pointer:coarse)]:hidden'>
+            <p className='text-white text-sm font-semibold line-clamp-2'>
+              {photoDescription(item)}
+            </p>
+            {item.eventDate && <p className='text-white/85 text-xs mt-0.5'>{item.eventDate}</p>}
+          </div>
+        )}
+      </div>
+      {/* 터치 기기(any-pointer:coarse, 마우스가 주 입력인 터치 노트북 포함): 호버가 없으니 캡션을 사진 아래 본문으로 둔다.
+          사진 위에 겹치지 않으므로 카드 크기·글자 확대와 무관하게 배지를 덮지 않고 대비도 본문 색을 따른다 */}
+      <div className='hidden [@media(any-pointer:coarse)]:block px-0.5 pt-1.5'>
+        <p className='text-foreground text-sm font-medium leading-snug line-clamp-2'>
+          {photoDescription(item)}
+        </p>
+        {item.eventDate && <p className='text-muted-foreground text-xs mt-0.5'>{item.eventDate}</p>}
       </div>
     </motion.div>
   )
