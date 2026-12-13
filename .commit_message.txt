@@ -1,1 +1,1 @@
-📝 Make the Webflow archive's office-contact title a real link with an accessible name
+🖼️ Size the gallery hover-caption breakpoint in em so larger default fonts fall back to below-photo captions, and show the similar-photo count in the caption

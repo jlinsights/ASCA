@@ -187,6 +187,9 @@ export function GalleryCard({
   const [loaded, setLoaded] = useState(false)
   const [errored, setErrored] = useState(false)
   const similarCount = item.similar?.length ?? 0
+  const hoverMeta = [item.eventDate, similarCount > 1 && `비슷한 사진 ${similarCount}장`]
+    .filter(Boolean)
+    .join(' · ')
   const caption = photoCaption(item)
 
   return (
@@ -230,16 +233,18 @@ export function GalleryCard({
           onLoad={() => setLoaded(true)}
           onError={() => setErrored(true)}
         />
-        <div className='absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 [@media(any-pointer:coarse)]:opacity-100 transition-opacity duration-300' />
+        {!errored && (
+          <div className='absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-300 hidden [@media_(min-width:48em)_and_(not_(any-pointer:coarse))]:block' />
+        )}
         {showCategory && (
-          <div className='absolute top-2 left-2'>
+          <div className={`absolute top-2 left-2 ${errored ? '' : HOVER_HIDE}`}>
             <span className='text-xs px-2 py-0.5 bg-background/90 backdrop-blur-sm rounded-full font-medium text-foreground'>
               {catIcon(item.category)} {catName(item.category)}
             </span>
           </div>
         )}
         {similarCount > 1 && (
-          <div className='absolute top-2 right-2'>
+          <div className={`absolute top-2 right-2 ${errored ? '' : HOVER_HIDE}`}>
             <span className='inline-flex items-center gap-1 text-xs px-2 py-0.5 bg-black/60 backdrop-blur-sm rounded-full font-medium text-white'>
               <svg
                 aria-hidden='true'
@@ -255,20 +260,32 @@ export function GalleryCard({
             </span>
           </div>
         )}
-        {/* 캡션 자체에 어두운 바탕을 깔아 밝은 사진 위에서도 대비 4.5:1 이상을 지킨다. 좁은 화면(2열, 카드 높이 최소 약 77px)에서는
-            한 줄·날짜 숨김으로 줄여 상단 분류 배지와 겹치지 않게 한다. any-pointer:coarse 는 마우스가 주 입력인 터치 노트북도 잡는다 */}
-        <div className='absolute bottom-0 left-0 right-0 p-2 sm:p-3 bg-gradient-to-t from-black/80 to-black/60 translate-y-1 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 [@media(any-pointer:coarse)]:translate-y-0 [@media(any-pointer:coarse)]:opacity-100 transition-[opacity,transform] duration-300'>
-          <p className='text-white text-sm font-semibold line-clamp-1 sm:line-clamp-2'>
-            {photoDescription(item)}
-          </p>
-          {item.eventDate && (
-            <p className='hidden sm:block text-white/85 text-xs mt-0.5'>{item.eventDate}</p>
-          )}
-        </div>
+        {/* HOVER_MQ(em 기준, 기본 글자 확대에 따라감) 호버 캡션: 배지가 숨으니 전체 높이·사진 수 표시. 실패 카드엔 없다 */}
+        {!errored && (
+          <div className='absolute bottom-0 left-0 right-0 max-h-full overflow-hidden p-2 sm:p-3 bg-gradient-to-t from-black/80 to-black/60 translate-y-1 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 transition-[opacity,transform] duration-300 hidden [@media_(min-width:48em)_and_(not_(any-pointer:coarse))]:block'>
+            <p className='text-white text-sm font-semibold line-clamp-2'>
+              {photoDescription(item)}
+            </p>
+            {hoverMeta && <p className='text-white/85 text-xs mt-0.5'>{hoverMeta}</p>}
+          </div>
+        )}
+      </div>
+      {/* 사진 아래 캡션: HOVER_MQ 밖(좁은 화면·터치 기기·옛 브라우저)과 이미지 실패 카드. 잘리거나 배지를 덮지 않는다 */}
+      <div
+        className={`px-0.5 pt-1.5 ${errored ? '' : '[@media_(min-width:48em)_and_(not_(any-pointer:coarse))]:hidden'}`}
+      >
+        <p className='text-foreground text-sm font-medium leading-snug line-clamp-2'>
+          {photoDescription(item)}
+        </p>
+        {item.eventDate && <p className='text-muted-foreground text-xs mt-0.5'>{item.eventDate}</p>}
       </div>
     </motion.div>
   )
 }
+
+// HOVER_MQ = [@media_(min-width:48em)_and_(not_(any-pointer:coarse))], 자리마다 그대로 적는다(Tailwind 스캔). 호버 캡션 동안 배지를 숨긴다
+const HOVER_HIDE =
+  'transition-opacity duration-300 [@media_(min-width:48em)_and_(not_(any-pointer:coarse))]:group-hover:opacity-0 [@media_(min-width:48em)_and_(not_(any-pointer:coarse))]:group-focus-visible:opacity-0'
 
 export function Lightbox({
   item,
