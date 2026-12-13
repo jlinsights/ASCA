@@ -1,1 +1,1 @@
-🖼️ Give gallery captions their own dark backing, keep them clear of the category badge on narrow screens, and show them on any touch-capable device
+📝 Make the Webflow archive's office-contact title a real link with an accessible name
