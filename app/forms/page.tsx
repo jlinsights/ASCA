@@ -1,6 +1,13 @@
 import { Metadata } from 'next'
 import { LayoutFooter } from '@/components/layout/layout-footer'
-import { FileDown, Download, FileText, ExternalLink, MousePointerClick } from 'lucide-react'
+import {
+  FileDown,
+  Download,
+  FileText,
+  ExternalLink,
+  MousePointerClick,
+  MessageCircle,
+} from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import Link from 'next/link'
@@ -27,7 +34,7 @@ interface FormItem {
   downloads: {
     label: string
     href: string
-    type: 'pdf' | 'hwp' | 'hwpx' | 'docx' | 'online'
+    type: 'pdf' | 'hwp' | 'hwpx' | 'docx' | 'online' | 'inquiry'
     note: string
   }[]
 }
@@ -89,18 +96,6 @@ const FORM_ITEMS: FormItem[] = [
         href: 'https://tally.so/r/wvDE8D',
         type: 'online',
         note: '입력하신 후 전송하시면 완료',
-      },
-      {
-        label: '한글 문서로 다운로드',
-        href: 'https://www.dropbox.com/scl/fi/ubbjdanb604ot6bbgdnok/_2023.hwp?rlkey=f4iruynrk0nnuwxn8hu1xmvry&dl=0',
-        type: 'hwp',
-        note: '작성하신 후 동양서협에 제출',
-      },
-      {
-        label: 'PDF 문서로 다운로드',
-        href: 'https://www.dropbox.com/scl/fi/43fbehts9a6o3h98m3pv7/_2023.pdf?rlkey=jh148g3qn6d3fyoru7wix52gn&dl=0',
-        type: 'pdf',
-        note: '작성하신 후 동양서협에 제출',
       },
     ],
   },
@@ -236,10 +231,11 @@ const FORM_ITEMS: FormItem[] = [
       '협회 임원에 취임하실 때 주무관청인 문화체육관광부에 통보하기 위해 필요한 양식입니다.',
     downloads: [
       {
-        label: 'PDF 문서로 다운로드',
-        href: 'https://www.dropbox.com/scl/fi/8b49t8bfvum22bk60w4ct/A4.pdf?rlkey=s2a40lvsrwtdgl57bqgxjb7zw&dl=0',
-        type: 'pdf',
-        note: '작성하신 후 동양서협에 제출',
+        // 서식 원본(개인정보가 기입되지 않은 현행 빈 양식)을 확인할 때까지 파일 대신 사무국 문의로 안내한다
+        label: '사무국에 문의',
+        href: '/contact',
+        type: 'inquiry',
+        note: '서식과 제출 방법은 사무국에 문의해 주세요.',
       },
     ],
   },
@@ -256,11 +252,14 @@ function getTypeBadge(type: FormItem['downloads'][number]['type']) {
       return <Badge variant='secondary'>Word</Badge>
     case 'online':
       return <Badge className='bg-scholar-red text-white hover:bg-scholar-red/90'>온라인</Badge>
+    case 'inquiry':
+      return <Badge variant='outline'>문의</Badge>
   }
 }
 
 function getTypeIcon(type: FormItem['downloads'][number]['type']) {
   if (type === 'online') return <ExternalLink className='h-4 w-4' />
+  if (type === 'inquiry') return <MessageCircle className='h-4 w-4' />
   return <Download className='h-4 w-4' />
 }
 
