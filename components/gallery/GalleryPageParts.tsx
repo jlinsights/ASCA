@@ -234,14 +234,14 @@ export function GalleryCard({
           <div className='absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-300 [@media(any-pointer:coarse)]:hidden' />
         )}
         {showCategory && (
-          <div className='absolute top-2 left-2'>
+          <div className={`absolute top-2 left-2 ${errored ? '' : HOVER_HIDE}`}>
             <span className='text-xs px-2 py-0.5 bg-background/90 backdrop-blur-sm rounded-full font-medium text-foreground'>
               {catIcon(item.category)} {catName(item.category)}
             </span>
           </div>
         )}
         {similarCount > 1 && (
-          <div className='absolute top-2 right-2'>
+          <div className={`absolute top-2 right-2 ${errored ? '' : HOVER_HIDE}`}>
             <span className='inline-flex items-center gap-1 text-xs px-2 py-0.5 bg-black/60 backdrop-blur-sm rounded-full font-medium text-white'>
               <svg
                 aria-hidden='true'
@@ -257,11 +257,12 @@ export function GalleryCard({
             </span>
           </div>
         )}
-        {/* 마우스 기기: 호버·키보드 포커스 때만 사진 위에 띄운다. 캡션 자체의 어두운 바탕으로 밝은 사진에서도 대비 4.5:1 이상,
-            max-h 는 상단 배지 자리(top-2 + 배지 1.5rem, rem 이라 글자 확대에 함께 커짐)를 남겨 확대해도 배지를 덮지 않는다.
+        {/* 마우스 기기: 호버·키보드 포커스 때만 사진 위에 띄운다. 캡션 자체의 어두운 바탕으로 밝은 사진에서도 대비 4.5:1 이상.
+            그동안 상단 배지는 HOVER_HIDE 로 사라지므로 캡션은 카드 높이 전체를 쓸 수 있다. 배지 자리를 남기면 짧은 카드에서
+            캡션이 잘리고, 배지가 두 줄로 접히면 결국 겹친다.
             이미지 로딩 실패 시에는 '이미지 없음' 안내를 가리지 않도록 그리지 않는다 */}
         {!errored && (
-          <div className='absolute bottom-0 left-0 right-0 max-h-[calc(100%-2.25rem)] overflow-hidden p-2 sm:p-3 bg-gradient-to-t from-black/80 to-black/60 translate-y-1 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 transition-[opacity,transform] duration-300 [@media(any-pointer:coarse)]:hidden'>
+          <div className='absolute bottom-0 left-0 right-0 max-h-full overflow-hidden p-2 sm:p-3 bg-gradient-to-t from-black/80 to-black/60 translate-y-1 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 transition-[opacity,transform] duration-300 [@media(any-pointer:coarse)]:hidden'>
             <p className='text-white text-sm font-semibold line-clamp-2'>
               {photoDescription(item)}
             </p>
@@ -280,6 +281,11 @@ export function GalleryCard({
     </motion.div>
   )
 }
+
+// 호버 캡션이 뜨는 동안 상단 배지를 숨긴다. 터치 기기(any-pointer:coarse)에서는 캡션이 사진 아래에 있어
+// 겹칠 일이 없고 탭이 남기는 hover 상태로 배지만 사라지면 안 되므로 마우스 전용 기기에서만 적용한다
+const HOVER_HIDE =
+  'transition-opacity duration-300 [@media_not_(any-pointer:coarse)]:group-hover:opacity-0 [@media_not_(any-pointer:coarse)]:group-focus-visible:opacity-0'
 
 export function Lightbox({
   item,

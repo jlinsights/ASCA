@@ -1,1 +1,1 @@
-🖼️ Put gallery captions under the photo on touch devices, keep hover captions clear of the badge at any text size, and hide them on failed images
+🖼️ Hide gallery card badges while the hover caption shows so the caption can use the full card height
