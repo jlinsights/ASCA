@@ -88,14 +88,16 @@ describe('갤러리 카드 — 비슷한 사진 묶음', () => {
     for (const badge of [screen.getByText(/🏛️/), screen.getByText('3')]) {
       const wrapper = badge.closest('div')!
       expect(wrapper.className).toContain(
-        '[@media_(min-width:640px)_and_(not_(any-pointer:coarse))]:group-hover:opacity-0'
+        '[@media_(min-width:48em)_and_(not_(any-pointer:coarse))]:group-hover:opacity-0'
       )
       expect(wrapper.className).toContain(
-        '[@media_(min-width:640px)_and_(not_(any-pointer:coarse))]:group-focus-visible:opacity-0'
+        '[@media_(min-width:48em)_and_(not_(any-pointer:coarse))]:group-focus-visible:opacity-0'
       )
     }
     const caption = screen.getAllByText(photoDescription(photo('a')))[0].parentElement!
     expect(caption.className).toContain('max-h-full')
+    // 배지가 숨는 동안에도 묶음 사진 수를 알 수 있어야 한다
+    expect(within(caption).getByText('2026-04-19 · 비슷한 사진 3장')).toBeInTheDocument()
     expect(caption.className).not.toContain('2.25rem')
   })
 
@@ -121,7 +123,7 @@ describe('갤러리 카드 — 비슷한 사진 묶음', () => {
         .getAllByText(photoDescription(photo('a')))
         .map(el => el.parentElement!)
         .find(el => el.className.includes('pt-1.5'))!
-    expect(below().className).toContain('(min-width:640px)_and_(not_(any-pointer:coarse))]:hidden')
+    expect(below().className).toContain('(min-width:48em)_and_(not_(any-pointer:coarse))]:hidden')
     fireEvent.error(screen.getByRole('img'))
     expect(screen.getAllByText(photoDescription(photo('a')))).toHaveLength(1)
     expect(below().className).not.toContain('hidden')

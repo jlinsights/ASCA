@@ -187,6 +187,9 @@ export function GalleryCard({
   const [loaded, setLoaded] = useState(false)
   const [errored, setErrored] = useState(false)
   const similarCount = item.similar?.length ?? 0
+  const hoverMeta = [item.eventDate, similarCount > 1 && `비슷한 사진 ${similarCount}장`]
+    .filter(Boolean)
+    .join(' · ')
   const caption = photoCaption(item)
 
   return (
@@ -231,7 +234,7 @@ export function GalleryCard({
           onError={() => setErrored(true)}
         />
         {!errored && (
-          <div className='absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-300 hidden [@media_(min-width:640px)_and_(not_(any-pointer:coarse))]:block' />
+          <div className='absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-300 hidden [@media_(min-width:48em)_and_(not_(any-pointer:coarse))]:block' />
         )}
         {showCategory && (
           <div className={`absolute top-2 left-2 ${errored ? '' : HOVER_HIDE}`}>
@@ -257,24 +260,19 @@ export function GalleryCard({
             </span>
           </div>
         )}
-        {/* 640px 이상의 터치 없는 기기(HOVER_MQ)에서만 호버·키보드 포커스 때 사진 위에 띄운다. 캡션 자체의 어두운 바탕으로
-            밝은 사진에서도 대비 4.5:1 이상. 그동안 상단 배지는 HOVER_HIDE 로 사라지므로 캡션은 카드 높이 전체를 쓸 수 있다.
-            좁은 화면에서는 가로 사진 카드가 74px 남짓이라 글자를 키우면 캡션이 잘리므로 사진 아래 캡션을 쓴다.
-            이미지 로딩 실패 시에는 '이미지 없음' 안내를 가리지 않도록 그리지 않고, 사진 아래 캡션이 대신 보인다 */}
+        {/* HOVER_MQ(em 기준, 기본 글자 확대에 따라감) 호버 캡션: 배지가 숨으니 전체 높이·사진 수 표시. 실패 카드엔 없다 */}
         {!errored && (
-          <div className='absolute bottom-0 left-0 right-0 max-h-full overflow-hidden p-2 sm:p-3 bg-gradient-to-t from-black/80 to-black/60 translate-y-1 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 transition-[opacity,transform] duration-300 hidden [@media_(min-width:640px)_and_(not_(any-pointer:coarse))]:block'>
+          <div className='absolute bottom-0 left-0 right-0 max-h-full overflow-hidden p-2 sm:p-3 bg-gradient-to-t from-black/80 to-black/60 translate-y-1 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 transition-[opacity,transform] duration-300 hidden [@media_(min-width:48em)_and_(not_(any-pointer:coarse))]:block'>
             <p className='text-white text-sm font-semibold line-clamp-2'>
               {photoDescription(item)}
             </p>
-            {item.eventDate && <p className='text-white/85 text-xs mt-0.5'>{item.eventDate}</p>}
+            {hoverMeta && <p className='text-white/85 text-xs mt-0.5'>{hoverMeta}</p>}
           </div>
         )}
       </div>
-      {/* 사진 아래 캡션: 640px 미만, 터치 기기(any-pointer:coarse, 마우스가 주 입력인 터치 노트북 포함), 이미지 실패 카드.
-          사진 위에 겹치지 않으므로 카드 크기·글자 확대와 무관하게 잘리거나 배지를 덮지 않고 대비도 본문 색을 따른다.
-          HOVER_MQ 를 모르는 옛 브라우저는 규칙을 버리므로 이 캡션이 보이고 호버 캡션은 숨는다 */}
+      {/* 사진 아래 캡션: HOVER_MQ 밖(좁은 화면·터치 기기·옛 브라우저)과 이미지 실패 카드. 잘리거나 배지를 덮지 않는다 */}
       <div
-        className={`px-0.5 pt-1.5 ${errored ? '' : '[@media_(min-width:640px)_and_(not_(any-pointer:coarse))]:hidden'}`}
+        className={`px-0.5 pt-1.5 ${errored ? '' : '[@media_(min-width:48em)_and_(not_(any-pointer:coarse))]:hidden'}`}
       >
         <p className='text-foreground text-sm font-medium leading-snug line-clamp-2'>
           {photoDescription(item)}
@@ -285,12 +283,9 @@ export function GalleryCard({
   )
 }
 
-// HOVER_MQ = [@media_(min-width:640px)_and_(not_(any-pointer:coarse))]: 호버 캡션을 쓰는 화면. Tailwind 가 클래스를
-// 소스에서 찾으므로 각 자리에 그대로 적는다.
-// 호버 캡션이 뜨는 동안 상단 배지를 숨긴다. 사진 아래 캡션을 쓰는 화면에서는 겹칠 일이 없고 탭이 남기는 hover 상태로
-// 배지만 사라지면 안 되므로 HOVER_MQ 에서만 적용한다
+// HOVER_MQ = [@media_(min-width:48em)_and_(not_(any-pointer:coarse))], 자리마다 그대로 적는다(Tailwind 스캔). 호버 캡션 동안 배지를 숨긴다
 const HOVER_HIDE =
-  'transition-opacity duration-300 [@media_(min-width:640px)_and_(not_(any-pointer:coarse))]:group-hover:opacity-0 [@media_(min-width:640px)_and_(not_(any-pointer:coarse))]:group-focus-visible:opacity-0'
+  'transition-opacity duration-300 [@media_(min-width:48em)_and_(not_(any-pointer:coarse))]:group-hover:opacity-0 [@media_(min-width:48em)_and_(not_(any-pointer:coarse))]:group-focus-visible:opacity-0'
 
 export function Lightbox({
   item,

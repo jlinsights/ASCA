@@ -1,1 +1,1 @@
-🖼️ Show gallery captions below the photo on narrow screens, touch devices and failed images; overlay only on wide mouse screens
+🖼️ Size the gallery hover-caption breakpoint in em so larger default fonts fall back to below-photo captions, and show the similar-photo count in the caption
