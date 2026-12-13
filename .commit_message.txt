@@ -1,1 +1,1 @@
-🖼️ Give gallery captions their own dark backing, keep them clear of the category badge on narrow screens, and show them on any touch-capable device
+🔗 Remove three broken Dropbox form links from /forms and its Webflow archive, and point the executive personal-info form to the office contact page
