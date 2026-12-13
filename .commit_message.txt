@@ -1,1 +1,1 @@
-🖼️ Hide gallery card badges while the hover caption shows so the caption can use the full card height
+🖼️ Show gallery captions below the photo on narrow screens, touch devices and failed images; overlay only on wide mouse screens

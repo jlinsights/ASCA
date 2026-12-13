@@ -87,9 +87,11 @@ describe('갤러리 카드 — 비슷한 사진 묶음', () => {
     )
     for (const badge of [screen.getByText(/🏛️/), screen.getByText('3')]) {
       const wrapper = badge.closest('div')!
-      expect(wrapper.className).toContain('[@media_not_(any-pointer:coarse)]:group-hover:opacity-0')
       expect(wrapper.className).toContain(
-        '[@media_not_(any-pointer:coarse)]:group-focus-visible:opacity-0'
+        '[@media_(min-width:640px)_and_(not_(any-pointer:coarse))]:group-hover:opacity-0'
+      )
+      expect(wrapper.className).toContain(
+        '[@media_(min-width:640px)_and_(not_(any-pointer:coarse))]:group-focus-visible:opacity-0'
       )
     }
     const caption = screen.getAllByText(photoDescription(photo('a')))[0].parentElement!
@@ -109,6 +111,20 @@ describe('갤러리 카드 — 비슷한 사진 묶음', () => {
     fireEvent.error(screen.getByRole('img'))
     expect(screen.getByText(/🏛️/).closest('div')!.className).not.toContain('opacity-0')
     expect(screen.getByText('3').closest('div')!.className).not.toContain('opacity-0')
+  })
+
+  // 회귀(#345 Codex 리뷰): 실패 카드는 호버 캡션을 그리지 않는데 사진 아래 캡션도 터치 기기에만 보여 설명이 사라졌다
+  it('이미지를 못 불러온 카드는 어느 기기에서든 사진 아래에 설명을 보인다', () => {
+    render(<GalleryCard item={photo('a')} index={0} showCategory onClick={jest.fn()} />)
+    const below = () =>
+      screen
+        .getAllByText(photoDescription(photo('a')))
+        .map(el => el.parentElement!)
+        .find(el => el.className.includes('pt-1.5'))!
+    expect(below().className).toContain('(min-width:640px)_and_(not_(any-pointer:coarse))]:hidden')
+    fireEvent.error(screen.getByRole('img'))
+    expect(screen.getAllByText(photoDescription(photo('a')))).toHaveLength(1)
+    expect(below().className).not.toContain('hidden')
   })
 
   // 회귀: 480px 썸네일을 Next 이미지 최적화가 w=3840 으로 다시 요청했다
