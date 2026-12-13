@@ -1,1 +1,1 @@
-🧪 Add a minimal gstack pregate test policy (jest runner)
+🖼️ Give gallery captions their own dark backing, keep them clear of the category badge on narrow screens, and show them on any touch-capable device

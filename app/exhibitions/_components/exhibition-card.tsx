@@ -21,7 +21,7 @@ export function ExhibitionCard({ exhibition, featured = false }: ExhibitionCardP
   const statusKey = statusLabelKeys[exhibition.status as keyof typeof statusLabelKeys]
   return (
     <Card
-      className={`group overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 ${
+      className={`group overflow-hidden shadow-sm hover:shadow-lg transition-[box-shadow,border-color] duration-300 ${
         featured ? 'border-warning/30 bg-warning/5' : 'border-border/50 hover:border-border'
       }`}
     >

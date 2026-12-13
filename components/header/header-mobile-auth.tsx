@@ -24,14 +24,14 @@ export function HeaderMobileAuth({ onCloseMenu }: HeaderMobileAuthProps) {
 
   if (!isLoaded) {
     return (
-      <div className='border-t border-[#222222]/10 dark:border-[#fcfcfc]/10 pt-4 mt-4'>
+      <div className='border-t border-foreground/10 pt-4 mt-4'>
         <div className='h-12 bg-muted animate-pulse rounded' />
       </div>
     )
   }
 
   return (
-    <div className='border-t border-[#222222]/10 dark:border-[#fcfcfc]/10 pt-4 mt-4'>
+    <div className='border-t border-foreground/10 pt-4 mt-4'>
       {isSignedIn && user ? (
         <div className='space-y-3'>
           <div className='p-3 bg-muted/50 rounded-lg'>

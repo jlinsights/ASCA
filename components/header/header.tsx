@@ -141,7 +141,7 @@ export function Header({ transparentOnTop = false }: { transparentOnTop?: boolea
     <>
       <header
         ref={headerRef}
-        className={`${positionClass} z-50 transition-all duration-300 border-b ${headerClass}`}
+        className={`${positionClass} z-50 transition-[background-color,border-color,box-shadow,color,backdrop-filter] duration-300 border-b ${headerClass}`}
       >
         <div className='container'>
           <div className='flex items-center justify-between h-14 md:h-16'>
@@ -182,7 +182,7 @@ export function Header({ transparentOnTop = false }: { transparentOnTop?: boolea
                     <div
                       role='menu'
                       aria-label={`${t(menu.labelKey)} ${t('siteSubmenu')}`}
-                      className={`absolute top-full left-0 w-48 bg-background border border-border shadow-lg rounded-lg transition-all duration-200 z-50 ${
+                      className={`absolute top-full left-0 w-48 bg-background border border-border shadow-lg rounded-lg transition-[opacity,transform,visibility] duration-200 z-50 ${
                         activeDropdown === menu.key
                           ? 'opacity-100 visible translate-y-0'
                           : 'opacity-0 invisible -translate-y-2'
@@ -199,6 +199,7 @@ export function Header({ transparentOnTop = false }: { transparentOnTop?: boolea
                           menu={menu}
                           t={t}
                           variant='desktop'
+                          open={activeDropdown === menu.key}
                           itemClassName='block px-4 py-2 text-sm text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors focus:outline-none focus:ring-2 focus:ring-celadon-green focus:ring-inset'
                         />
                       </div>
@@ -252,7 +253,7 @@ export function Header({ transparentOnTop = false }: { transparentOnTop?: boolea
         {isMenuOpen && (
           <div
             id='mobile-menu'
-            className='xl:hidden bg-background border-t border-[#222222]/10 dark:border-[#fcfcfc]/10 shadow-lg'
+            className='xl:hidden bg-background border-t border-foreground/10 shadow-lg'
           >
             <nav
               className='container py-6 space-y-2'
@@ -301,6 +302,7 @@ export function Header({ transparentOnTop = false }: { transparentOnTop?: boolea
                         menu={menu}
                         t={t}
                         variant='mobile'
+                        open={isMenuOpen && Boolean(mobileDropdowns[menu.key])}
                         itemClassName='block text-sm text-muted-foreground py-3 px-3 min-h-[44px] flex items-center hover:bg-foreground/5 hover:text-foreground rounded transition-colors focus:outline-none focus:ring-2 focus:ring-celadon-green focus:ring-inset'
                         onSelect={() => setIsMenuOpen(false)}
                       />

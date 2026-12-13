@@ -104,7 +104,7 @@ export function FilterBar({
           <button
             key={y}
             onClick={() => onChange({ year: y })}
-            className={`px-4 py-1.5 rounded-full text-xs font-semibold border transition-all ${
+            className={`px-4 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
               year === y
                 ? 'bg-primary text-primary-foreground border-primary'
                 : 'bg-background text-foreground border-border hover:border-primary/50'
@@ -118,7 +118,7 @@ export function FilterBar({
       <div className='flex flex-wrap justify-center gap-2' role='group' aria-label='카테고리 필터'>
         <button
           onClick={() => onChange({ category: 'all' })}
-          className={`px-4 py-1.5 rounded-full text-xs font-semibold border transition-all ${
+          className={`px-4 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
             category === 'all'
               ? 'bg-accent text-accent-foreground border-accent'
               : 'bg-background text-foreground border-border hover:border-accent/60'
@@ -130,7 +130,7 @@ export function FilterBar({
           <button
             key={cat.id}
             onClick={() => onChange({ category: cat.id })}
-            className={`px-4 py-1.5 rounded-full text-xs font-semibold border transition-all ${
+            className={`px-4 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
               category === cat.id
                 ? 'bg-accent text-accent-foreground border-accent'
                 : 'bg-background text-foreground border-border hover:border-accent/60'
@@ -223,14 +223,14 @@ export function GalleryCard({
           src={item.thumbnail || item.src}
           alt={`${photoDescription(item)} — ${caption}`}
           fill
-          className={`object-cover transition-all duration-500 group-hover:scale-105 ${loaded ? 'opacity-100' : 'opacity-0'}`}
+          className={`object-cover transition-[opacity,transform] duration-500 group-hover:scale-105 ${loaded ? 'opacity-100' : 'opacity-0'}`}
           // Storage 썸네일은 이미 가로 480px WebP(평균 19KB)다. 다시 최적화하면 같은 화질을 w=3840 로 재인코딩할 뿐
           unoptimized
           loading={index < 8 ? 'eager' : 'lazy'}
           onLoad={() => setLoaded(true)}
           onError={() => setErrored(true)}
         />
-        <div className='absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300' />
+        <div className='absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 [@media(any-pointer:coarse)]:opacity-100 transition-opacity duration-300' />
         {showCategory && (
           <div className='absolute top-2 left-2'>
             <span className='text-xs px-2 py-0.5 bg-background/90 backdrop-blur-sm rounded-full font-medium text-foreground'>
@@ -255,9 +255,15 @@ export function GalleryCard({
             </span>
           </div>
         )}
-        <div className='absolute bottom-0 left-0 right-0 p-3 translate-y-1 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-300'>
-          <p className='text-white text-sm font-semibold line-clamp-2'>{photoDescription(item)}</p>
-          {item.eventDate && <p className='text-white/70 text-xs mt-0.5'>{item.eventDate}</p>}
+        {/* 캡션 자체에 어두운 바탕을 깔아 밝은 사진 위에서도 대비 4.5:1 이상을 지킨다. 좁은 화면(2열, 카드 높이 최소 약 77px)에서는
+            한 줄·날짜 숨김으로 줄여 상단 분류 배지와 겹치지 않게 한다. any-pointer:coarse 는 마우스가 주 입력인 터치 노트북도 잡는다 */}
+        <div className='absolute bottom-0 left-0 right-0 p-2 sm:p-3 bg-gradient-to-t from-black/80 to-black/60 translate-y-1 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 [@media(any-pointer:coarse)]:translate-y-0 [@media(any-pointer:coarse)]:opacity-100 transition-[opacity,transform] duration-300'>
+          <p className='text-white text-sm font-semibold line-clamp-1 sm:line-clamp-2'>
+            {photoDescription(item)}
+          </p>
+          {item.eventDate && (
+            <p className='hidden sm:block text-white/85 text-xs mt-0.5'>{item.eventDate}</p>
+          )}
         </div>
       </div>
     </motion.div>
