@@ -1,1 +1,1 @@
-🖼️ Size the gallery hover-caption breakpoint in em so larger default fonts fall back to below-photo captions, and show the similar-photo count in the caption
+📝 Switch the .commit_message.txt language rule to English in AGENTS.md and docs/CLAUDE.md
