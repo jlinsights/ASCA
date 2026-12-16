@@ -1,1 +1,1 @@
-📝 Document gallery:similar arguments, Turnstile rollout order, and the required Brevo key
+🔧 Remove the gstack pregate policy so test tools are detected per file type again
