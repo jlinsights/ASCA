@@ -1,1 +1,1 @@
-📝 Switch the .commit_message.txt language rule to English in AGENTS.md and docs/CLAUDE.md
+📝 Refresh README and agent docs for admin screens, Supabase Auth, and external services
