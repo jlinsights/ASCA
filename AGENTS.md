@@ -13,7 +13,8 @@ ASCA is a sophisticated Korean Calligraphy Association website featuring:
   detected and logged (see "Sync System")
 - **Multi-language Support**: Korean (default), English, Japanese, Chinese
   (Traditional, `zh-TW`) — see "UI 번역 (i18n)"
-- **Admin**: `/admin/artists` 작가 회비 관리만 동작한다 (see "Admin System")
+- **Admin**: 문의 접수·작가 회비·작가 신청 심사 등 관리 화면 (see "Admin
+  System")
 - **Advanced Gallery**: Filtering, categorization, and viewing features
 
 ## 작업 원칙
@@ -57,7 +58,9 @@ ASCA is a sophisticated Korean Calligraphy Association website featuring:
   루트다. 운영 확인은 루트 주소나 배포 자체의 주소로 한다. 하위 도메인
   anam·heelang·catalog2025·jury 는 각각 다른 Vercel 프로젝트. 옛 Webflow
   사이트는 해지 전까지 Webflow 쪽에만 남아 있다.
-- 운영도 Clerk **개발용 인스턴스**(`pk_test_…`)로 돈다.
+- 로그인은 **Supabase Auth** 다(see "Authentication"). 런타임 코드는 Clerk 를
+  불러오지 않는다. `@clerk/*` 패키지·`app/api/webhooks/clerk`·`env.ts` 의 선택
+  Clerk 키는 롤백 대비로 남아 있다.
 - `proxy.ts` 의 CSRF 검사(`lib/security/origin-check.ts`)는 POST·PUT·PATCH·
   DELETE 의 Origin 을 허용 목록과 대조한다. 허용 목록은 `NEXT_PUBLIC_APP_URL`·
   `VERCEL_URL`·`VERCEL_PROJECT_PRODUCTION_URL`·`VERCEL_BRANCH_URL`·
@@ -102,6 +105,32 @@ ASCA is a sophisticated Korean Calligraphy Association website featuring:
   마이그레이션으로만 한다.
 - 🔴 **DB 덤프를 커밋하지 말 것.** 이 저장소는 공개다. 2026-07 덤프(개인정보
   포함)가 커밋돼 있어 2026-10-11 에 이력에서 지웠다.
+
+### 외부 서비스와 환경 변수
+
+전체 목록은 `.env.example` 이다. `lib/config/env.ts` 는 **앱이 뜨는 데** 필요한
+값만 강제한다. 기능별 필수 값(아래 Brevo 키 등)은 비어 있어도 빌드·배포가
+통과하므로 그 기능을 쓰는 환경에서 따로 확인한다.
+
+- **온라인 신청서** — 출품원서(`/application`), 추천·초대작가
+  (`/application-for-recommended-invited-calligrapher`), 위촉
+  (`/commissioning-application`)은 `app/api/applications/*` 로 접수하고
+  `lib/applications/mail.ts` 가 Brevo 로 사무국에 메일을 보낸다
+  (`BREVO_API_KEY`·`APPLICATION_MAIL_TO`·`APPLICATION_MAIL_FROM`).
+  **`BREVO_API_KEY`(서버 전용)가 없으면 모든 신청 접수가 503 이다**
+  (`lib/applications/route-handler.ts`). Tally 를 대체했다. 요청 본문은 실제로
+  읽은 바이트로 크기를 제한한다.
+- **CAPTCHA** — Cloudflare Turnstile. 사이트 키는
+  `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, 비밀키는 Supabase Auth 설정에 있다. **사이트
+  키를 먼저 배포한 뒤** Supabase 의 CAPTCHA 검증을 켠다. 반대 순서면 위젯이 없어
+  토큰이 빠지고 가입·로그인·복구가 모두 거부된다. CSP 허용은
+  테스트(`turnstile-csp.test.ts`)가 지킨다.
+- **분석 태그** — GA4·Meta Pixel 은 `NEXT_PUBLIC_GA_ID`·
+  `NEXT_PUBLIC_META_PIXEL_ID` 가 형식에 맞을 때만 켜진다
+  (`components/third-party/analytics-tags.tsx`). 비어 있으면 태그를 넣지 않는다.
+- **도너스** — `DONUS_*`·`CRON_SECRET` (see "도너스(DONUS) 회원 동기화").
+- 이용자 정보를 받는 새 외부 서비스를 붙이면 개인정보처리방침의 수탁자·국외 이전
+  항목도 함께 고친다.
 
 ### 규정과 개정안
 
@@ -320,8 +349,11 @@ security:
 
 ### Authentication
 
-- 이 브랜치의 런타임은 **Supabase Auth**다. 운영 제공자 전환·배포는 아직
-  수행하지 않았다.
+- 런타임은 **Supabase Auth**다. `main` 이 운영에 배포되므로 운영 로그인도
+  Supabase Auth 다(2026-12 기준). 가입·로그인·복구 폼은 Cloudflare Turnstile
+  CAPTCHA 를 거친다(`components/auth/turnstile.tsx`,
+  `NEXT_PUBLIC_TURNSTILE_SITE_KEY`). 인증 메일은 Supabase 가 Resend SMTP 로
+  보낸다.
 - 계획: `docs/01-plan/features/supabase-auth-migration.plan.md`.
   로그인·가입·복구·MFA· cookie 갱신과 API의 공통 계정 계층을 연결했다. 검증
   범위는 `docs/03-analysis/supabase-auth-session-migration.md`, 실제
@@ -447,7 +479,12 @@ security:
 
 ### 동작하는 관리 화면
 
-- `/admin` → `/admin/artists` 로 보낸다.
+- `/admin` 은 메뉴의 첫 화면(`ADMIN_HOME`, 현재 `/admin/inquiries`)으로 보낸다.
+- 메뉴의 화면(단일 출처는 `components/admin/admin-nav-items.ts`):
+  `/admin/inquiries` 문의 접수함, `/admin/artists` 작가 회비 관리,
+  `/admin/artist-claims` 작가 페이지 연결, `/admin/artist-applications` 작가
+  신청 심사, `/admin/contest-entries` 출품 작가 연결, `/admin/profile-changes`
+  프로필 수정 기록, `/admin/board-hidden` 게시판 숨긴 글.
 - **`/admin/artists` — 작가 회비 관리**: 이름 검색·등급·회비 상태 필터, 행마다
   `dues_status` 변경(`PATCH /api/admin/artists/[id]`, Origin 검사·분당 60회·
   `auditTrail.trackDataChange` 기록). 회비 상태를 바꾸면 트리거가 공개 여부를

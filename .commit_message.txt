@@ -1,1 +1,1 @@
-📝 Switch the .commit_message.txt language rule to English in AGENTS.md and docs/CLAUDE.md
+📝 Document gallery:similar arguments, Turnstile rollout order, and the required Brevo key

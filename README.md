@@ -34,8 +34,11 @@
 
 ### 🔐 회원·관리
 
-- 이 브랜치의 로그인: Supabase Auth (운영 전환 전)
-- 관리자: `/admin/artists` 작가 회비 관리
+- 로그인: Supabase Auth + Cloudflare Turnstile CAPTCHA
+- 온라인 신청서: 출품원서(`/application`), 추천·초대작가, 위촉 신청 — 접수하면
+  사무국에 메일이 간다
+- 관리자: 문의 접수함, 작가 회비 관리, 작가 페이지 연결, 작가 신청 심사, 출품
+  작가 연결, 프로필 수정 기록, 게시판 숨긴 글
 
 ## 🛠️ 기술 스택
 
@@ -44,10 +47,10 @@
 | 프레임워크  | Next.js 16 (App Router), React, TypeScript 5                                     |
 | 스타일      | Tailwind CSS 3, Radix UI + shadcn/ui, Framer Motion                              |
 | 데이터      | Supabase PostgreSQL (`ASCA-2026`), supabase-js(공개 조회) + Drizzle ORM(서버)    |
-| 인증        | Supabase Auth + DB 역할·MFA (운영 전환 전)                                       |
+| 인증        | Supabase Auth + DB 역할·MFA, Cloudflare Turnstile                                |
 | 테스트      | Jest + React Testing Library, Playwright(E2E), 실제 Postgres 검사(`archive-db`)  |
 | 배포        | Vercel (`asca-main`), GitHub Actions                                             |
-| 외부 서비스 | ChannelIO(채팅), Cal.com(상담 예약)                                              |
+| 외부 서비스 | ChannelIO(채팅), Cal.com(상담 예약), Brevo(신청서 메일), Resend(인증 메일)       |
 | 글꼴        | Pretendard·Noto KR·Noto Serif TC 모두 자체 호스팅(`app/fonts/`, `public/fonts/`) |
 
 정확한 버전은 `package.json` 을 본다.
@@ -81,13 +84,30 @@ SUPABASE_SERVICE_ROLE_KEY=        # 서버 전용 — 필요한 관리자 작업
 # PostgreSQL (필수 — 배포 빌드 build:full 은 없으면 실패한다)
 DATABASE_URL=                     # Supabase 트랜잭션 풀러(6543)
 
-# Clerk 키와 ADMIN_EMAILS는 이 브랜치 실행에 필요하지 않다.
-# 기존 운영 설정은 롤백 검증까지 보존한다.
+# 로그인 CAPTCHA — 사이트 키를 먼저 배포한 뒤 Supabase Auth 의 CAPTCHA 검증을
+# 켠다(비밀키는 Supabase 설정에 둔다). 순서가 바뀌면 위젯 없이 토큰이 빠져
+# 가입·로그인·복구가 모두 거부된다
+NEXT_PUBLIC_TURNSTILE_SITE_KEY=
+
+# 온라인 신청서 메일 (Brevo) — 앱은 이 키 없이도 뜨지만, 없으면 모든 신청
+# 접수가 503 이다. 신청서를 받는 환경에는 필수
+BREVO_API_KEY=                    # 서버 전용
+APPLICATION_MAIL_TO=
+APPLICATION_MAIL_FROM=
+
+# 분석 태그 — 비우면 태그를 넣지 않는다
+NEXT_PUBLIC_GA_ID=
+NEXT_PUBLIC_META_PIXEL_ID=
+
+# Clerk 키와 ADMIN_EMAILS는 필요하지 않다 (롤백 대비로 선택 항목만 남아 있다)
 
 # 앱 주소 — CSRF 허용 목록에도 쓰인다
 NEXT_PUBLIC_APP_URL=http://localhost:3000
 # CSRF_ALLOWED_ORIGINS=           # 추가로 허용할 출처(쉼표 구분)
 ```
+
+도너스 동기화(`DONUS_*`·`CRON_SECRET`)와 자료실 버킷 등 나머지는
+`.env.example`을 본다.
 
 ⚠️ 자격 증명은 커밋하지 않는다. 이 저장소는 공개다.
 
@@ -95,7 +115,7 @@ NEXT_PUBLIC_APP_URL=http://localhost:3000
 
 ```
 ├── app/                       # Next.js App Router
-│   ├── admin/                 # 관리자 — artists(회비 관리)
+│   ├── admin/                 # 관리자 — 메뉴는 components/admin/admin-nav-items.ts
 │   ├── api/                   # API 라우트 (artists, admin, archive …)
 │   ├── artists/               # 작가 목록·상세
 │   ├── exhibitions/           # 전시 (_data/exhibition-listings.ts, planned-exhibitions.ts)
@@ -147,8 +167,12 @@ NEXT_PUBLIC_APP_URL=http://localhost:3000
   모두 요구한다
 - 가입·이메일 확인 → 서버에서 역할 부여 → `/auth/mfa` TOTP 등록·검증 순서다.
   [관리자 전환 절차](docs/03-analysis/supabase-auth-admin-cutover.md)를 따른다.
-- `/admin` → **`/admin/artists` 작가 회비 관리** — 이름·등급·회비 상태로 찾고,
-  작가별 회비 상태를 바꾼다. 바꾸면 공개 여부가 함께 맞춰지고 감사 로그에 남는다
+- `/admin` 은 메뉴의 첫 화면(문의 접수함)으로 보낸다. 메뉴의 단일 출처는
+  `components/admin/admin-nav-items.ts` 다.
+- **`/admin/artists` 작가 회비 관리** — 이름·등급·회비 상태로 찾고, 작가별 회비
+  상태를 바꾼다. 바꾸면 공개 여부가 함께 맞춰지고 감사 로그에 남는다
+- 작가 신청 심사·작가 페이지 연결·출품 작가 연결·프로필 수정 기록·게시판 숨긴
+  글·문의 접수함도 메뉴에 있다
 - 공모전·회원 관리 화면은 아직 동작하지 않아 메뉴에서 뺐다
 
 ## 🎨 디자인 시스템 — ASCA Ink System (Navy & Gold)
@@ -201,6 +225,19 @@ CI(`.github/workflows/`)는 `ci.yml`(품질·테스트·빌드), `e2e-tests.yml`
 2. 메타데이터를 다시 만든다: `node scripts/generate-gallery-data.js` →
    `lib/data/gallery-data.json`
 3. 이미지 최적화: `npm run images:optimize`
+4. 사진을 Storage 에 올린다: `npm run gallery:upload` (먼저 `gallery:upload:dry`
+   로 확인)
+5. 올린 뒤 비슷한 사진 묶음을 다시 계산한다. 공개 Storage 의 썸네일을 내려받아
+   `lib/data/gallery-similar.json` 을 만든다. 내려받는 폴더는 저장소 밖에 둔다:
+
+   ```bash
+   NEXT_PUBLIC_SUPABASE_URL=https://<project>.supabase.co \
+     npm run gallery:similar -- --cache <저장소 밖 폴더>
+   ```
+
+`public/` 의 500KB 넘는 JPG·PNG 는 커밋 직전 훅(lint-staged →
+`scripts/compress-staged-images.mjs`)이 줄인다. 작품 이미지는
+`scripts/upload-artwork-images.mjs` 가 올리면서 카드용 썸네일도 만든다.
 
 이미지 최적화(`images.unoptimized`)가 꺼져 있어 `public/` 원본이 그대로 나간다.
 새 사진은 올리기 전에 WebP 로 줄인다. 글꼴·이미지·플립북 로딩 규칙은
@@ -237,9 +274,17 @@ CI(`.github/workflows/`)는 `ci.yml`(품질·테스트·빌드), `e2e-tests.yml`
 
 - ✅ 첫 화면 성능 개선 — 글꼴 자체 호스팅(외부 글꼴 스타일시트 제거), 로그인
   사진·로고 WebP, FlipHTML5 플립북은 누를 때 불러오기
+- ✅ 작품 카드·히어로에 썸네일 사용, 업로드 때 썸네일 생성, 커밋 때 큰 이미지
+  압축
+- ✅ 전시 — 예정 전시 포스터, 회원 전시와 공지·행사 연결, 참여 회원 작가 표시
+- ✅ 갤러리 — 터치 기기는 사진 아래 설명, 넓은 화면은 마우스를 올리면 설명
+- ✅ 서식 자료실의 깨진 Dropbox 링크 제거, 헤더 하위 메뉴는 열 때만 미리 받기
+- ✅ 관리자 작가 신청 심사 화면, GA4·Meta Pixel 태그(환경 변수로 켬)
 
 **2026.11**
 
+- ✅ Tally 를 대체하는 다국어 온라인 신청서(출품원서·추천/초대작가·위촉)
+- ✅ 로그인·가입·복구에 Cloudflare Turnstile, 개인정보처리방침 수탁자 정비
 - 언어별 URL과 메타데이터·사이트맵 적용
 - 협회 및 외부 전시 홍보 영역, 예시 포스터와 유관업체 광고 문의 화면 추가
 - 규정 통합 개정안에 선택 서비스·홍보 및 광고 수입 사용 원칙 추가 (이사회
@@ -257,9 +302,8 @@ CI(`.github/workflows/`)는 `ci.yml`(품질·테스트·빌드), `e2e-tests.yml`
 
 **진행 중**
 
-- 🔄 Clerk → Supabase Auth 전환
-- 🔄 회원 계정과 작가 정보 연결 (연결 전까지 `/profile/edit` 저장은 동작하지
-  않는다)
+- 🔄 Clerk 잔여물 정리 — 런타임은 Supabase Auth 로 바뀌었고, `@clerk/*` 패키지와
+  webhook 은 롤백 대비로 남아 있다
 
 ---
 
