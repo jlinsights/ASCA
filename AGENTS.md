@@ -22,8 +22,8 @@ ASCA is a sophisticated Korean Calligraphy Association website featuring:
 - 변경 전 대상 파일과 관련 코드를 읽고, 시작 시 `git status --short --branch`로
   기존 변경을 확인한다. 사용자의 미커밋 변경은 보존한다.
 - 명시적 요청 없이 커밋·푸시·병합하지 않는다.
-- 변경 시 `.commit_message.txt`를 먼저 읽고, 이모지를 포함한 한국어 한 줄로
-  덮어쓴다. revert 작업이면 비운다.
+- 변경 시 `.commit_message.txt`를 먼저 읽고, 이모지를 포함한 영어 한 줄로
+  덮어쓴다(커밋 메시지는 영어). revert 작업이면 비운다.
 - `AGENTS.md`와 `docs/CLAUDE.md`의 공통 본문은 함께 갱신한다. 루트 `CLAUDE.md`는
   `docs/CLAUDE.md`를 불러오는 진입 문서로 유지한다.
 - 형제 작업 폴더의 변경·병합 여부는 현재 `git worktree list`와 해당 폴더의 Git
