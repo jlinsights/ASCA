@@ -108,17 +108,23 @@ ASCA is a sophisticated Korean Calligraphy Association website featuring:
 
 ### 외부 서비스와 환경 변수
 
-전체 목록은 `.env.example`, 필수 여부는 `lib/config/env.ts` 가 정한다.
+전체 목록은 `.env.example` 이다. `lib/config/env.ts` 는 **앱이 뜨는 데** 필요한
+값만 강제한다. 기능별 필수 값(아래 Brevo 키 등)은 비어 있어도 빌드·배포가
+통과하므로 그 기능을 쓰는 환경에서 따로 확인한다.
 
 - **온라인 신청서** — 출품원서(`/application`), 추천·초대작가
   (`/application-for-recommended-invited-calligrapher`), 위촉
   (`/commissioning-application`)은 `app/api/applications/*` 로 접수하고
   `lib/applications/mail.ts` 가 Brevo 로 사무국에 메일을 보낸다
-  (`BREVO_API_KEY`·`APPLICATION_MAIL_TO`·`APPLICATION_MAIL_FROM`). Tally 를
-  대체했다. 요청 본문은 실제로 읽은 바이트로 크기를 제한한다.
+  (`BREVO_API_KEY`·`APPLICATION_MAIL_TO`·`APPLICATION_MAIL_FROM`).
+  **`BREVO_API_KEY`(서버 전용)가 없으면 모든 신청 접수가 503 이다**
+  (`lib/applications/route-handler.ts`). Tally 를 대체했다. 요청 본문은 실제로
+  읽은 바이트로 크기를 제한한다.
 - **CAPTCHA** — Cloudflare Turnstile. 사이트 키는
-  `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, 비밀키는 Supabase Auth 설정에 있다. CSP
-  허용은 테스트(`turnstile-csp.test.ts`)가 지킨다.
+  `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, 비밀키는 Supabase Auth 설정에 있다. **사이트
+  키를 먼저 배포한 뒤** Supabase 의 CAPTCHA 검증을 켠다. 반대 순서면 위젯이 없어
+  토큰이 빠지고 가입·로그인·복구가 모두 거부된다. CSP 허용은
+  테스트(`turnstile-csp.test.ts`)가 지킨다.
 - **분석 태그** — GA4·Meta Pixel 은 `NEXT_PUBLIC_GA_ID`·
   `NEXT_PUBLIC_META_PIXEL_ID` 가 형식에 맞을 때만 켜진다
   (`components/third-party/analytics-tags.tsx`). 비어 있으면 태그를 넣지 않는다.

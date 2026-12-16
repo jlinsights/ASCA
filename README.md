@@ -84,11 +84,14 @@ SUPABASE_SERVICE_ROLE_KEY=        # 서버 전용 — 필요한 관리자 작업
 # PostgreSQL (필수 — 배포 빌드 build:full 은 없으면 실패한다)
 DATABASE_URL=                     # Supabase 트랜잭션 풀러(6543)
 
-# 로그인 CAPTCHA (비밀키는 Supabase Auth 설정에 둔다)
+# 로그인 CAPTCHA — 사이트 키를 먼저 배포한 뒤 Supabase Auth 의 CAPTCHA 검증을
+# 켠다(비밀키는 Supabase 설정에 둔다). 순서가 바뀌면 위젯 없이 토큰이 빠져
+# 가입·로그인·복구가 모두 거부된다
 NEXT_PUBLIC_TURNSTILE_SITE_KEY=
 
-# 온라인 신청서 메일 (Brevo)
-BREVO_API_KEY=
+# 온라인 신청서 메일 (Brevo) — 앱은 이 키 없이도 뜨지만, 없으면 모든 신청
+# 접수가 503 이다. 신청서를 받는 환경에는 필수
+BREVO_API_KEY=                    # 서버 전용
 APPLICATION_MAIL_TO=
 APPLICATION_MAIL_FROM=
 
@@ -222,7 +225,15 @@ CI(`.github/workflows/`)는 `ci.yml`(품질·테스트·빌드), `e2e-tests.yml`
 2. 메타데이터를 다시 만든다: `node scripts/generate-gallery-data.js` →
    `lib/data/gallery-data.json`
 3. 이미지 최적화: `npm run images:optimize`
-4. 비슷한 사진 묶음을 다시 계산한다: `npm run gallery:similar`
+4. 사진을 Storage 에 올린다: `npm run gallery:upload` (먼저 `gallery:upload:dry`
+   로 확인)
+5. 올린 뒤 비슷한 사진 묶음을 다시 계산한다. 공개 Storage 의 썸네일을 내려받아
+   `lib/data/gallery-similar.json` 을 만든다. 내려받는 폴더는 저장소 밖에 둔다:
+
+   ```bash
+   NEXT_PUBLIC_SUPABASE_URL=https://<project>.supabase.co \
+     npm run gallery:similar -- --cache <저장소 밖 폴더>
+   ```
 
 `public/` 의 500KB 넘는 JPG·PNG 는 커밋 직전 훅(lint-staged →
 `scripts/compress-staged-images.mjs`)이 줄인다. 작품 이미지는

@@ -1,1 +1,1 @@
-📝 Refresh README and agent docs for admin screens, Supabase Auth, and external services
+📝 Document gallery:similar arguments, Turnstile rollout order, and the required Brevo key
