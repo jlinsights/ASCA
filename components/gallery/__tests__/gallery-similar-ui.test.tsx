@@ -1,5 +1,5 @@
 import type { ImageProps } from 'next/image'
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { FilterBar, GalleryCard, Lightbox } from '../GalleryPageParts'
 import { cardRatio, photoDescription } from '../gallery-photo'
@@ -72,6 +72,61 @@ describe('갤러리 카드 — 비슷한 사진 묶음', () => {
     expect(screen.getByText(/🏛️/)).toBeInTheDocument()
     rerender(<GalleryCard item={photo('a')} index={0} showCategory={false} onClick={jest.fn()} />)
     expect(screen.queryByText(/🏛️/)).not.toBeInTheDocument()
+  })
+
+  // 회귀(#345 리뷰): 호버 캡션이 배지 자리를 남기려 높이를 줄여 짧은 카드에서 잘렸고,
+  // 두 줄로 접힌 배지는 그래도 덮였다. 이제 호버 중에는 배지를 숨기고 캡션이 카드 높이 전체를 쓴다
+  it('마우스 호버 캡션이 뜨는 동안 상단 배지를 숨기고 캡션 높이를 배지 몫만큼 줄이지 않는다', () => {
+    render(
+      <GalleryCard
+        item={photo('a', { similar: frames })}
+        index={0}
+        showCategory
+        onClick={jest.fn()}
+      />
+    )
+    for (const badge of [screen.getByText(/🏛️/), screen.getByText('3')]) {
+      const wrapper = badge.closest('div')!
+      expect(wrapper.className).toContain(
+        '[@media_(min-width:48em)_and_(not_(any-pointer:coarse))]:group-hover:opacity-0'
+      )
+      expect(wrapper.className).toContain(
+        '[@media_(min-width:48em)_and_(not_(any-pointer:coarse))]:group-focus-visible:opacity-0'
+      )
+    }
+    const caption = screen.getAllByText(photoDescription(photo('a')))[0].parentElement!
+    expect(caption.className).toContain('max-h-full')
+    // 배지가 숨는 동안에도 묶음 사진 수를 알 수 있어야 한다
+    expect(within(caption).getByText('2026-04-19 · 비슷한 사진 3장')).toBeInTheDocument()
+    expect(caption.className).not.toContain('2.25rem')
+  })
+
+  it('이미지를 못 불러온 카드는 캡션이 없으니 배지도 숨기지 않는다', () => {
+    render(
+      <GalleryCard
+        item={photo('a', { similar: frames })}
+        index={0}
+        showCategory
+        onClick={jest.fn()}
+      />
+    )
+    fireEvent.error(screen.getByRole('img'))
+    expect(screen.getByText(/🏛️/).closest('div')!.className).not.toContain('opacity-0')
+    expect(screen.getByText('3').closest('div')!.className).not.toContain('opacity-0')
+  })
+
+  // 회귀(#345 Codex 리뷰): 실패 카드는 호버 캡션을 그리지 않는데 사진 아래 캡션도 터치 기기에만 보여 설명이 사라졌다
+  it('이미지를 못 불러온 카드는 어느 기기에서든 사진 아래에 설명을 보인다', () => {
+    render(<GalleryCard item={photo('a')} index={0} showCategory onClick={jest.fn()} />)
+    const below = () =>
+      screen
+        .getAllByText(photoDescription(photo('a')))
+        .map(el => el.parentElement!)
+        .find(el => el.className.includes('pt-1.5'))!
+    expect(below().className).toContain('(min-width:48em)_and_(not_(any-pointer:coarse))]:hidden')
+    fireEvent.error(screen.getByRole('img'))
+    expect(screen.getAllByText(photoDescription(photo('a')))).toHaveLength(1)
+    expect(below().className).not.toContain('hidden')
   })
 
   // 회귀: 480px 썸네일을 Next 이미지 최적화가 w=3840 으로 다시 요청했다

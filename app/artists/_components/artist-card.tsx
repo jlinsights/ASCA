@@ -65,7 +65,7 @@ export function ArtistCard({ artist, variant }: ArtistCardProps) {
     : 'text-xs text-muted-foreground line-clamp-2 leading-relaxed'
 
   const cardShadowClass = isPc
-    ? 'group overflow-hidden border-0 shadow-md hover:shadow-xl transition-all duration-300 dark:shadow-black/20 dark:hover:shadow-black/40'
+    ? 'group overflow-hidden border-0 shadow-md hover:shadow-xl transition-shadow duration-300 dark:shadow-black/20 dark:hover:shadow-black/40'
     : 'group overflow-hidden border-0 shadow-md dark:shadow-black/20'
 
   const cardContentClass = isPc
@@ -192,7 +192,7 @@ export function ArtistCard({ artist, variant }: ArtistCardProps) {
               <Badge
                 key={index}
                 variant='outline'
-                className={`text-xs px-3 py-1 font-medium border transition-all duration-200 ${getSpecialtyBadgeStyle(specialty)}`}
+                className={`text-xs px-3 py-1 font-medium border transition-colors duration-200 ${getSpecialtyBadgeStyle(specialty)}`}
               >
                 {specialty}
               </Badge>
@@ -241,8 +241,8 @@ export function ArtistCard({ artist, variant }: ArtistCardProps) {
                 size={isPc ? 'default' : 'sm'}
                 className={
                   isPc
-                    ? 'w-full hover:bg-scholar-red hover:text-white hover:border-scholar-red dark:hover:bg-scholar-red dark:hover:text-white dark:hover:border-scholar-red transition-all duration-200'
-                    : 'w-full text-xs h-8 hover:bg-scholar-red hover:text-white hover:border-scholar-red dark:hover:bg-scholar-red dark:hover:text-white dark:hover:border-scholar-red transition-all duration-200'
+                    ? 'w-full hover:bg-scholar-red hover:text-white hover:border-scholar-red dark:hover:bg-scholar-red dark:hover:text-white dark:hover:border-scholar-red transition-colors duration-200'
+                    : 'w-full text-xs h-8 hover:bg-scholar-red hover:text-white hover:border-scholar-red dark:hover:bg-scholar-red dark:hover:text-white dark:hover:border-scholar-red transition-colors duration-200'
                 }
               >
                 {isPc ? copy.viewArtist : copy.viewArtistShort}

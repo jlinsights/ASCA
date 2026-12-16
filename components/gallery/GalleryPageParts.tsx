@@ -104,7 +104,7 @@ export function FilterBar({
           <button
             key={y}
             onClick={() => onChange({ year: y })}
-            className={`px-4 py-1.5 rounded-full text-xs font-semibold border transition-all ${
+            className={`px-4 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
               year === y
                 ? 'bg-primary text-primary-foreground border-primary'
                 : 'bg-background text-foreground border-border hover:border-primary/50'
@@ -118,7 +118,7 @@ export function FilterBar({
       <div className='flex flex-wrap justify-center gap-2' role='group' aria-label='카테고리 필터'>
         <button
           onClick={() => onChange({ category: 'all' })}
-          className={`px-4 py-1.5 rounded-full text-xs font-semibold border transition-all ${
+          className={`px-4 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
             category === 'all'
               ? 'bg-accent text-accent-foreground border-accent'
               : 'bg-background text-foreground border-border hover:border-accent/60'
@@ -130,7 +130,7 @@ export function FilterBar({
           <button
             key={cat.id}
             onClick={() => onChange({ category: cat.id })}
-            className={`px-4 py-1.5 rounded-full text-xs font-semibold border transition-all ${
+            className={`px-4 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
               category === cat.id
                 ? 'bg-accent text-accent-foreground border-accent'
                 : 'bg-background text-foreground border-border hover:border-accent/60'
@@ -187,6 +187,9 @@ export function GalleryCard({
   const [loaded, setLoaded] = useState(false)
   const [errored, setErrored] = useState(false)
   const similarCount = item.similar?.length ?? 0
+  const hoverMeta = [item.eventDate, similarCount > 1 && `비슷한 사진 ${similarCount}장`]
+    .filter(Boolean)
+    .join(' · ')
   const caption = photoCaption(item)
 
   return (
@@ -223,23 +226,25 @@ export function GalleryCard({
           src={item.thumbnail || item.src}
           alt={`${photoDescription(item)} — ${caption}`}
           fill
-          className={`object-cover transition-all duration-500 group-hover:scale-105 ${loaded ? 'opacity-100' : 'opacity-0'}`}
+          className={`object-cover transition-[opacity,transform] duration-500 group-hover:scale-105 ${loaded ? 'opacity-100' : 'opacity-0'}`}
           // Storage 썸네일은 이미 가로 480px WebP(평균 19KB)다. 다시 최적화하면 같은 화질을 w=3840 로 재인코딩할 뿐
           unoptimized
           loading={index < 8 ? 'eager' : 'lazy'}
           onLoad={() => setLoaded(true)}
           onError={() => setErrored(true)}
         />
-        <div className='absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300' />
+        {!errored && (
+          <div className='absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-300 hidden [@media_(min-width:48em)_and_(not_(any-pointer:coarse))]:block' />
+        )}
         {showCategory && (
-          <div className='absolute top-2 left-2'>
+          <div className={`absolute top-2 left-2 ${errored ? '' : HOVER_HIDE}`}>
             <span className='text-xs px-2 py-0.5 bg-background/90 backdrop-blur-sm rounded-full font-medium text-foreground'>
               {catIcon(item.category)} {catName(item.category)}
             </span>
           </div>
         )}
         {similarCount > 1 && (
-          <div className='absolute top-2 right-2'>
+          <div className={`absolute top-2 right-2 ${errored ? '' : HOVER_HIDE}`}>
             <span className='inline-flex items-center gap-1 text-xs px-2 py-0.5 bg-black/60 backdrop-blur-sm rounded-full font-medium text-white'>
               <svg
                 aria-hidden='true'
@@ -255,14 +260,32 @@ export function GalleryCard({
             </span>
           </div>
         )}
-        <div className='absolute bottom-0 left-0 right-0 p-3 translate-y-1 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-300'>
-          <p className='text-white text-sm font-semibold line-clamp-2'>{photoDescription(item)}</p>
-          {item.eventDate && <p className='text-white/70 text-xs mt-0.5'>{item.eventDate}</p>}
-        </div>
+        {/* HOVER_MQ(em 기준, 기본 글자 확대에 따라감) 호버 캡션: 배지가 숨으니 전체 높이·사진 수 표시. 실패 카드엔 없다 */}
+        {!errored && (
+          <div className='absolute bottom-0 left-0 right-0 max-h-full overflow-hidden p-2 sm:p-3 bg-gradient-to-t from-black/80 to-black/60 translate-y-1 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 transition-[opacity,transform] duration-300 hidden [@media_(min-width:48em)_and_(not_(any-pointer:coarse))]:block'>
+            <p className='text-white text-sm font-semibold line-clamp-2'>
+              {photoDescription(item)}
+            </p>
+            {hoverMeta && <p className='text-white/85 text-xs mt-0.5'>{hoverMeta}</p>}
+          </div>
+        )}
+      </div>
+      {/* 사진 아래 캡션: HOVER_MQ 밖(좁은 화면·터치 기기·옛 브라우저)과 이미지 실패 카드. 잘리거나 배지를 덮지 않는다 */}
+      <div
+        className={`px-0.5 pt-1.5 ${errored ? '' : '[@media_(min-width:48em)_and_(not_(any-pointer:coarse))]:hidden'}`}
+      >
+        <p className='text-foreground text-sm font-medium leading-snug line-clamp-2'>
+          {photoDescription(item)}
+        </p>
+        {item.eventDate && <p className='text-muted-foreground text-xs mt-0.5'>{item.eventDate}</p>}
       </div>
     </motion.div>
   )
 }
+
+// HOVER_MQ = [@media_(min-width:48em)_and_(not_(any-pointer:coarse))], 자리마다 그대로 적는다(Tailwind 스캔). 호버 캡션 동안 배지를 숨긴다
+const HOVER_HIDE =
+  'transition-opacity duration-300 [@media_(min-width:48em)_and_(not_(any-pointer:coarse))]:group-hover:opacity-0 [@media_(min-width:48em)_and_(not_(any-pointer:coarse))]:group-focus-visible:opacity-0'
 
 export function Lightbox({
   item,

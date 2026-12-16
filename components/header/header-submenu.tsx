@@ -9,10 +9,12 @@ interface SubmenuLinksProps {
   t: (key: string) => string
   className: string
   onSelect?: () => void
+  /** 닫힌 메뉴의 링크는 미리 받지 않는다 — 안 보이는 채로 늘 그려져 있어 열 때마다 전 메뉴를 받게 된다 */
+  open: boolean
 }
 
 /** 하위 메뉴 링크 — 바깥 주소는 새 탭으로 연다 */
-function SubmenuLinks({ items, t, className, onSelect }: SubmenuLinksProps) {
+function SubmenuLinks({ items, t, className, onSelect, open }: SubmenuLinksProps) {
   const localized = useLocalizedHref()
   return (
     <>
@@ -33,6 +35,7 @@ function SubmenuLinks({ items, t, className, onSelect }: SubmenuLinksProps) {
           <Link
             key={item.href}
             href={localized(item.href)}
+            prefetch={open ? null : false}
             role='menuitem'
             className={className}
             onClick={onSelect}
@@ -52,16 +55,24 @@ interface SubmenuProps {
   variant: 'desktop' | 'mobile'
   itemClassName: string
   onSelect?: () => void
+  /** 메뉴가 열려 있는지 — 열렸을 때만 링크를 미리 받는다 */
+  open: boolean
 }
 
 /**
  * 메뉴 묶음의 하위 메뉴 내용. columns 가 있으면 칸마다 role=group 으로 제목을 달고,
  * 없으면 items 를 그대로 늘어놓는다.
  */
-export function HeaderSubmenu({ menu, t, variant, itemClassName, onSelect }: SubmenuProps) {
+export function HeaderSubmenu({ menu, t, variant, itemClassName, onSelect, open }: SubmenuProps) {
   if (!menu.columns?.length) {
     return (
-      <SubmenuLinks items={menu.items ?? []} t={t} className={itemClassName} onSelect={onSelect} />
+      <SubmenuLinks
+        items={menu.items ?? []}
+        t={t}
+        className={itemClassName}
+        onSelect={onSelect}
+        open={open}
+      />
     )
   }
   const desktop = variant === 'desktop'
@@ -86,6 +97,7 @@ export function HeaderSubmenu({ menu, t, variant, itemClassName, onSelect }: Sub
               t={t}
               className={itemClassName}
               onSelect={onSelect}
+              open={open}
             />
           </div>
         )

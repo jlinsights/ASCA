@@ -43,7 +43,7 @@ export function ArtworkCard({
   const mainImage = artwork.images.main
 
   return (
-    <Card className='group overflow-hidden border border-celadon-green/20 hover:border-celadon-green/40 transition-all duration-300 hover:shadow-lg bg-rice-paper dark:bg-card'>
+    <Card className='group overflow-hidden border border-celadon-green/20 hover:border-celadon-green/40 transition-[border-color,box-shadow] duration-300 hover:shadow-lg bg-rice-paper dark:bg-card'>
       <CardHeader className='p-0 relative'>
         {/* 작품 이미지 */}
         <div className='relative aspect-[4/3] overflow-hidden bg-stone-gray/10'>
@@ -51,7 +51,7 @@ export function ArtworkCard({
             src={artworkImageUrl(artwork.images) || '/placeholder.svg'}
             alt={mainImage?.alt || artwork.title}
             fill
-            className={`object-cover transition-all duration-500 group-hover:scale-105 ${
+            className={`object-cover transition-[opacity,transform] duration-500 group-hover:scale-105 ${
               imageLoaded ? 'opacity-100' : 'opacity-0'
             }`}
             onLoadingComplete={() => setImageLoaded(true)}
