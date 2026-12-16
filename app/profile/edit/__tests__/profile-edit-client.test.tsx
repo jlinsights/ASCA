@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { ProfileEditClient } from '../profile-edit-client'
-import { fetchArtistProfile, updateArtistProfile } from '@/lib/api/profiles'
+import { fetchArtistProfile, updateArtistProfile, uploadArtistPortrait } from '@/lib/api/profiles'
 import { useAccount } from '@/components/auth/session-provider'
 import { profileEditorTranslations } from '@/lib/i18n/translations/profile-editor'
 
@@ -14,19 +14,28 @@ jest.mock('@/components/layout/layout-footer', () => ({ LayoutFooter: () => null
 jest.mock('@/lib/api/profiles', () => ({
   fetchArtistProfile: jest.fn(),
   updateArtistProfile: jest.fn(),
+  uploadArtistPortrait: jest.fn(),
 }))
+jest.mock('@/lib/profile/shrink-photo', () => ({ shrinkPhoto: async (file: Blob) => file }))
 
 const id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
 const profile = {
   id,
   name: '작가',
+  membershipType: '초대작가',
   nameEn: 'Artist',
+  artNameKo: null,
+  artNameHanja: null,
   bio: '소개',
   bioEn: 'Biography',
+  bioJa: null,
+  bioZh: null,
   birthYear: 1970,
   specialization: ['해서'],
-  profileImage: null,
-  visibility: 'hidden' as const,
+  awards: [] as string[],
+  exhibitions: [] as string[],
+  profileImage: null as string | null,
+  visibility: 'hidden' as 'public' | 'members' | 'hidden',
 }
 beforeEach(() => {
   jest.clearAllMocks()
@@ -54,10 +63,16 @@ it('loads the artist UUID and saves only supported fields, including clearing bi
   await waitFor(() =>
     expect(updateArtistProfile).toHaveBeenCalledWith(id, {
       nameEn: 'Updated',
+      artNameKo: '',
+      artNameHanja: '',
       bio: '소개',
       bioEn: 'Biography',
+      bioJa: '',
+      bioZh: '',
       birthYear: null,
       specialization: ['해서', '행서'],
+      awards: [],
+      exhibitions: [],
     })
   )
   expect(await screen.findByRole('status')).toHaveTextContent('profileEditorSaved')
@@ -155,4 +170,94 @@ it('ignores an old save response after the linked account and artist change', as
     )
   )
   expect(jest.mocked(updateArtistProfile).mock.calls.at(-1)?.[1]).not.toHaveProperty('name')
+})
+
+describe('확대된 편집 화면 (2026-12)', () => {
+  it('아호·일본어·중국어 소개를 고치고, 수상·전시는 한 줄에 하나씩 저장한다', async () => {
+    render(<ProfileEditClient />)
+    fireEvent.change(await screen.findByLabelText('profileEditorArtNameKo'), {
+      target: { value: '청산' },
+    })
+    fireEvent.change(screen.getByLabelText('profileEditorArtNameHanja'), {
+      target: { value: '靑山' },
+    })
+    fireEvent.change(screen.getByLabelText('profileEditorBioJa'), { target: { value: '紹介' } })
+    fireEvent.change(screen.getByLabelText('profileEditorAwards'), {
+      target: { value: '제10회(2013) 특선\n\n  제11회(2014) 입선  ' },
+    })
+    fireEvent.change(screen.getByLabelText('profileEditorExhibitions'), {
+      target: { value: '개인전' },
+    })
+    fireEvent.submit(screen.getByRole('button', { name: 'authNativeSave' }).closest('form')!)
+    await waitFor(() =>
+      expect(updateArtistProfile).toHaveBeenCalledWith(
+        id,
+        expect.objectContaining({
+          artNameKo: '청산',
+          artNameHanja: '靑山',
+          bioJa: '紹介',
+          awards: ['제10회(2013) 특선', '제11회(2014) 입선'],
+          exhibitions: ['개인전'],
+        })
+      )
+    )
+    expect(jest.mocked(updateArtistProfile).mock.calls[0][1]).not.toHaveProperty('profileImage')
+  })
+
+  it('공식 이름·등급은 읽기 전용이고, 사무국에 수정을 요청하는 문의 양식 링크가 있다', async () => {
+    render(<ProfileEditClient />)
+    expect(await screen.findByLabelText('profileEditorGrade')).toHaveValue('초대작가')
+    expect(screen.getByLabelText('profileEditorGrade')).toHaveAttribute('readonly')
+    const link = screen.getByRole('link', { name: /profileEditorRequest/ })
+    const url = new URL(link.getAttribute('href')!, 'https://asca.example')
+    expect(url.pathname).toBe('/contact')
+    expect(url.searchParams.get('topic')).toBe('other')
+    expect(url.searchParams.get('about')).toBe('작가 프로필 수정 요청 — 작가')
+  })
+
+  it('숨겨진 작가는 사진을 올릴 수 없고 사무국 안내만 본다', async () => {
+    render(<ProfileEditClient />)
+    expect(await screen.findByText('profileEditorPhotoNotPublic')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'profileEditorPhotoUpload' })).toBeNull()
+  })
+
+  it('공개 작가는 사진을 고르면 바로 올리고, 새 사진으로 바꿔 보여 준다', async () => {
+    const url = 'https://cdn.example/artist-images/profiles/new.webp'
+    jest
+      .mocked(fetchArtistProfile)
+      .mockResolvedValue({ data: { ...profile, visibility: 'public' }, error: null })
+    jest.mocked(uploadArtistPortrait).mockResolvedValue({
+      data: { ...profile, visibility: 'public', profileImage: url },
+      error: null,
+    })
+    const { container } = render(<ProfileEditClient />)
+    await screen.findByRole('button', { name: 'profileEditorPhotoUpload' })
+    const input = container.querySelector('input[type="file"]') as HTMLInputElement
+    const file = new File(['x'], 'me.jpg', { type: 'image/jpeg' })
+    await act(async () => {
+      fireEvent.change(input, { target: { files: [file] } })
+    })
+    expect(uploadArtistPortrait).toHaveBeenCalledWith(id, file)
+    expect(await screen.findByText('profileEditorPhotoSaved')).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: '작가' })).toHaveAttribute('src', url)
+  })
+
+  it('올리기 실패 이유를 알려 주고 성공이라고 하지 않는다', async () => {
+    jest
+      .mocked(fetchArtistProfile)
+      .mockResolvedValue({ data: { ...profile, visibility: 'public' }, error: null })
+    jest.mocked(uploadArtistPortrait).mockResolvedValue({
+      data: null,
+      error: { message: 'x', code: 'PORTRAIT_UNSUPPORTED', status: 415 },
+    })
+    const { container } = render(<ProfileEditClient />)
+    await screen.findByRole('button', { name: 'profileEditorPhotoUpload' })
+    await act(async () => {
+      fireEvent.change(container.querySelector('input[type="file"]')!, {
+        target: { files: [new File(['x'], 'a.gif', { type: 'image/gif' })] },
+      })
+    })
+    expect(await screen.findByRole('alert')).toHaveTextContent('profileEditorPhotoUnsupported')
+    expect(screen.queryByText('profileEditorPhotoSaved')).toBeNull()
+  })
 })

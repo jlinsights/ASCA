@@ -205,3 +205,72 @@ it('preserves auth service failures as 503 without writer access', async () => {
   expect((await read()).status).toBe(503)
   expect(archiveWriter).not.toHaveBeenCalled()
 })
+
+describe('확대된 본인 수정 칸 (2026-12)', () => {
+  it('아호·일본어·중국어 소개·수상·전시를 DB 열로 옮긴다. 빈 아호·소개는 지운다', async () => {
+    const response = await patch({
+      artNameKo: '청산',
+      artNameHanja: '  ',
+      bioJa: '紹介',
+      bioZh: '',
+      awards: ['제10회(2013) 특선'],
+      exhibitions: [],
+    })
+    expect(response.status).toBe(200)
+    expect(query.rpc).toHaveBeenCalledWith('apply_artist_profile_edit', {
+      p_artist: id,
+      p_account: accountId,
+      p_patch: {
+        art_name_ko: '청산',
+        art_name_hanja: null,
+        bio_ja: '紹介',
+        bio_zh: null,
+        awards: ['제10회(2013) 특선'],
+        exhibitions: [],
+      },
+    })
+  })
+
+  it.each(['profileImage', 'profile_image'])(
+    '사진 주소(%s)는 일반 저장으로 받지 않는다 — 사진 올리기 라우트만 넣는다',
+    async key => {
+      expect((await patch({ bio: 'new', [key]: 'https://evil.example/x.png' })).status).toBe(400)
+      expect(archiveWriter).not.toHaveBeenCalled()
+    }
+  )
+
+  it.each([
+    { awards: [''] },
+    { awards: ['x'.repeat(301)] },
+    { exhibitions: Array.from({ length: 201 }, () => '전시') },
+    { artNameKo: 'x'.repeat(51) },
+  ])('경력·아호 길이 한도를 넘으면 거부한다 %#', async body => {
+    expect((await patch(body)).status).toBe(400)
+    expect(archiveWriter).not.toHaveBeenCalled()
+  })
+
+  it('편집 화면에 등급과 새 칸을 돌려준다 (등급은 읽기 전용)', async () => {
+    query.maybeSingle.mockResolvedValue({
+      data: {
+        ...row,
+        art_name_ko: '청산',
+        art_name_hanja: '靑山',
+        bio_ja: null,
+        bio_zh: '簡介',
+        awards: null,
+        exhibitions: ['개인전'],
+      },
+      error: null,
+    })
+    const result = await (await read()).json()
+    expect(result.data).toMatchObject({
+      membershipType: '준회원',
+      artNameKo: '청산',
+      artNameHanja: '靑山',
+      bioJa: null,
+      bioZh: '簡介',
+      awards: [],
+      exhibitions: ['개인전'],
+    })
+  })
+})

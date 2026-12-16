@@ -1,7 +1,4 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { z } from 'zod'
-import { getAccount } from '@/lib/auth/server'
-import { AccountAuthError } from '@/lib/auth/supabase/errors'
 import { archiveWriter } from '@/lib/archive/writer'
 import { checkOrigin } from '@/lib/security/origin-check'
 import { rateLimit } from '@/lib/security/rate-limit'
@@ -12,28 +9,14 @@ import {
   artistProfileResponse,
   artistProfileUpdateSchema,
 } from '@/lib/profile/editor'
+import {
+  profileFailure as failure,
+  profileJson as json,
+  profileOwner as owner,
+} from '@/lib/profile/route-owner'
 
 export const dynamic = 'force-dynamic'
 type Context = { params: Promise<{ id: string }> }
-const headers = { 'Cache-Control': 'private, no-store', Vary: 'Cookie' }
-const json = (body: unknown, status = 200) => NextResponse.json(body, { status, headers })
-
-async function owner(id: string) {
-  const account = await getAccount()
-  if (!account) return json({ error: 'Authentication required', code: 'UNAUTHORIZED' }, 401)
-  if (!z.string().uuid().safeParse(id).success)
-    return json({ error: 'Invalid artist ID', code: 'INVALID_ARTIST_ID' }, 400)
-  // Administrators have no ownership bypass in the self-service editor.
-  if (!account.artistIds.includes(id))
-    return json({ error: 'Artist is not linked to this account', code: 'FORBIDDEN' }, 403)
-  return account
-}
-
-function failure(error: unknown) {
-  if (error instanceof AccountAuthError)
-    return json({ error: error.code, code: error.code }, error.status)
-  return json({ error: 'Profile operation failed', code: 'PROFILE_UNAVAILABLE' }, 500)
-}
 
 export async function GET(_request: NextRequest, { params }: Context) {
   try {

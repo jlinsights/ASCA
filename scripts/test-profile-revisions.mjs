@@ -163,6 +163,62 @@ try {
   })
   checks++
 
+  // 10-1. 확대된 칸(2026-12): 아호·일본어·중국어 소개·수상·전시·사진을 받고, 이력에 남는다
+  const wide = (
+    await edit(owner.id, {
+      art_name_ko: '청산',
+      art_name_hanja: '靑山',
+      bio_ja: '紹介',
+      bio_zh: '簡介',
+      awards: ['제10회(2013) 특선'],
+      exhibitions: ['개인전'],
+      profile_image: 'https://example.test/artist-images/profiles/new.webp',
+    })
+  ).rows[0].id
+  const [wideRow] = await rows(
+    `select art_name_ko, art_name_hanja, bio_ja, bio_zh, awards, exhibitions, profile_image
+       from artists where id=$1`,
+    [artist]
+  )
+  assert.deepEqual(wideRow, {
+    art_name_ko: '청산',
+    art_name_hanja: '靑山',
+    bio_ja: '紹介',
+    bio_zh: '簡介',
+    awards: ['제10회(2013) 특선'],
+    exhibitions: ['개인전'],
+    profile_image: 'https://example.test/artist-images/profiles/new.webp',
+  })
+  const [wideRev] = await rows('select changes from artist_profile_revisions where id=$1', [wide])
+  assert.deepEqual(Object.keys(wideRev.changes).sort(), [
+    'art_name_hanja',
+    'art_name_ko',
+    'awards',
+    'bio_ja',
+    'bio_zh',
+    'exhibitions',
+    'profile_image',
+  ])
+  checks += 2
+
+  // 10-2. 사무국이 되돌리면 사진·경력도 이전 값으로 돌아간다(수상·전시 기본값은 빈 배열)
+  await revert(wide, admin.id)
+  const [restored] = await rows(
+    'select art_name_ko, awards, exhibitions, profile_image from artists where id=$1',
+    [artist]
+  )
+  assert.deepEqual(restored, {
+    art_name_ko: null,
+    awards: [],
+    exhibitions: [],
+    profile_image: null,
+  })
+  checks++
+
+  // 10-3. 공식 이름·등급·공개 상태는 여전히 받지 않는다
+  for (const key of ['name', 'membership_type', 'visibility', 'claimed_by_user_id'])
+    await rejectsCode(edit(owner.id, { [key]: 'x' }), '22023', `protected ${key}`)
+
   // 11. 연결이 해제된 계정은 더 이상 수정하지 못한다
   await db.query('update artists set claimed_by_user_id=null where id=$1', [artist])
   await rejectsCode(edit(owner.id, { bio: '해제 후' }), 'P0002', 'edit after unlink')

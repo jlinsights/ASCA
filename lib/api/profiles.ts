@@ -47,6 +47,39 @@ export function updateArtistProfile(id: string, updates: ArtistProfileUpdates) {
   return profileRequest(id, updates)
 }
 
+/** Upload a new portrait. The server re-encodes it and records a revision the office can revert. */
+export async function uploadArtistPortrait(
+  id: string,
+  file: Blob
+): Promise<{
+  data: ArtistProfileEditorData | null
+  error: { message: string; code?: string; status?: number } | null
+}> {
+  try {
+    const body = new FormData()
+    body.append('file', file, 'portrait')
+    const response = await fetch(`/api/profile/artists/${encodeURIComponent(id)}/portrait`, {
+      method: 'POST',
+      credentials: 'same-origin',
+      cache: 'no-store',
+      body,
+    })
+    const result = await response.json().catch(() => null)
+    if (!response.ok || !result?.data)
+      return {
+        data: null,
+        error: {
+          message: result?.error || 'Portrait upload failed',
+          code: result?.code,
+          status: response.status,
+        },
+      }
+    return { data: result.data, error: null }
+  } catch {
+    return { data: null, error: { message: 'Portrait upload failed', code: 'PROFILE_UNAVAILABLE' } }
+  }
+}
+
 /**
  * Fetch public artist profile (increments view count)
  */

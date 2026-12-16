@@ -1,0 +1,109 @@
+import { randomUUID } from 'node:crypto'
+import { NextRequest, NextResponse } from 'next/server'
+import { archiveWriter } from '@/lib/archive/writer'
+import { auditTrail } from '@/lib/audit/audit-trail'
+import { checkOrigin } from '@/lib/security/origin-check'
+import { rateLimit } from '@/lib/security/rate-limit'
+import { ARTIST_PROFILE_COLUMNS, artistProfileResponse } from '@/lib/profile/editor'
+import {
+  PORTRAIT_BUCKET,
+  PORTRAIT_UPLOAD_MAX_BYTES,
+  PortraitRejected,
+  portraitPath,
+  processPortrait,
+} from '@/lib/profile/portrait'
+import { profileFailure, profileJson as json, profileOwner } from '@/lib/profile/route-owner'
+import { log } from '@/lib/utils/logger'
+
+export const dynamic = 'force-dynamic'
+export const runtime = 'nodejs'
+type Context = { params: Promise<{ id: string }> }
+/** multipart 경계·필드 이름 몫 */
+const FORM_OVERHEAD = 64 * 1024
+
+/**
+ * 작가 본인 프로필 사진 올리기 — 바로 바뀌고, 수정 이력에 전후 주소가 남아 사무국이 되돌릴 수 있다.
+ * - 받은 파일은 다시 인코딩한다(메타데이터 제거, 긴 변 1200px webp).
+ * - 공개 버킷이라 공개(visibility='public') 작가만 올린다 — 숨겨진 작가의 사진을 공개 주소로 두지 않는다.
+ * - 올릴 때마다 새 파일 이름. 옛 파일은 지우지 않는다(되돌리면 옛 주소가 다시 쓰인다).
+ * - 사진 주소는 서버가 만든 Storage 공개 주소만 쓴다 — 일반 저장 API 는 profileImage 를 받지 않는다.
+ */
+export async function POST(request: NextRequest, { params }: Context) {
+  if (!checkOrigin(request).ok)
+    return json({ error: 'Origin rejected', code: 'CSRF_ORIGIN_MISMATCH' }, 403)
+  try {
+    const { id } = await params
+    const account = await profileOwner(id)
+    if (account instanceof NextResponse) return account
+    const declared = Number(request.headers.get('content-length') ?? 0)
+    if (declared > PORTRAIT_UPLOAD_MAX_BYTES + FORM_OVERHEAD)
+      return json({ error: 'Image too large', code: 'PORTRAIT_TOO_LARGE' }, 413)
+    const limited = await rateLimit({
+      maxRequests: 10,
+      windowMs: 60 * 60_000,
+      keyGenerator: () => `artist-portrait:${account.id}`,
+    }).check(request)
+    if (limited) return limited
+
+    const db = archiveWriter()
+    const { data: artist, error: artistError } = await db
+      .from('artists')
+      .select('id,visibility')
+      .eq('id', id)
+      .eq('claimed_by_user_id', account.id)
+      .maybeSingle()
+    if (artistError) throw artistError
+    if (!artist) return json({ error: 'Linked artist not found', code: 'NOT_FOUND' }, 404)
+    if (artist.visibility !== 'public')
+      return json({ error: 'Artist page is not public', code: 'PORTRAIT_NOT_PUBLIC' }, 409)
+
+    const file = (await request.formData().catch(() => null))?.get('file')
+    if (!(file instanceof Blob) || file.size === 0)
+      return json({ error: 'Image required', code: 'PORTRAIT_REQUIRED' }, 400)
+    if (file.size > PORTRAIT_UPLOAD_MAX_BYTES)
+      return json({ error: 'Image too large', code: 'PORTRAIT_TOO_LARGE' }, 413)
+
+    const image = await processPortrait(Buffer.from(await file.arrayBuffer()))
+    const path = portraitPath(id, `${Date.now()}-${randomUUID().slice(0, 8)}`)
+    const bucket = db.storage.from(PORTRAIT_BUCKET)
+    const stored = await bucket.upload(path, image, {
+      contentType: 'image/webp',
+      cacheControl: '31536000',
+      upsert: false,
+    })
+    if (stored.error) throw stored.error
+    const url = bucket.getPublicUrl(path).data.publicUrl
+
+    // 소유권 재확인·저장·이력 기록이 한 트랜잭션 — 실패하면 방금 올린 파일만 지운다
+    const { data: revisionId, error: editError } = await db.rpc('apply_artist_profile_edit', {
+      p_artist: id,
+      p_account: account.id,
+      p_patch: { profile_image: url },
+    })
+    if (editError) {
+      await bucket.remove([path])
+      if (editError.code === 'P0002')
+        return json({ error: 'Linked artist not found', code: 'NOT_FOUND' }, 404)
+      throw editError
+    }
+
+    const { data, error } = await db
+      .from('artists')
+      .select(ARTIST_PROFILE_COLUMNS)
+      .eq('id', id)
+      .eq('claimed_by_user_id', account.id)
+      .maybeSingle()
+    if (error) throw error
+    if (!data) return json({ error: 'Linked artist not found', code: 'NOT_FOUND' }, 404)
+    await auditTrail.trackDataChange(account.id, 'update', 'artist_profile', id, undefined, {
+      fields: ['profile_image'],
+      revisionId,
+    })
+    return json({ data: artistProfileResponse(data) })
+  } catch (error) {
+    if (error instanceof PortraitRejected)
+      return json({ error: 'Unsupported image', code: 'PORTRAIT_UNSUPPORTED' }, 415)
+    log.error('artist portrait upload failed', error)
+    return profileFailure(error)
+  }
+}

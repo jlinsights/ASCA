@@ -79,3 +79,29 @@ it('offers no revert for an office revert entry', async () => {
   expect(item.getByText(/사무국 되돌리기/)).toBeInTheDocument()
   expect(item.queryByRole('button')).not.toBeInTheDocument()
 })
+
+it('사진 변경은 주소 대신 전후 사진으로, 경력은 한 줄씩 보여 준다', async () => {
+  const before = 'https://cdn.example/artist-images/profiles/a1-old.webp'
+  const after = 'https://cdn.example/artist-images/profiles/a1-self-1.webp'
+  fetchMock.mockResolvedValueOnce(
+    json({
+      data: [
+        {
+          ...edit,
+          changes: {
+            profile_image: { before, after },
+            awards: { before: null, after: ['제10회 특선', '제11회 입선'] },
+          },
+        },
+      ],
+    })
+  )
+  const { container } = render(<AdminProfileChangesPage />)
+  const item = within(await card())
+  expect(item.getByText('프로필 사진')).toBeInTheDocument()
+  const srcs = [...container.querySelectorAll('img')].map(img => img.getAttribute('src'))
+  expect(srcs).toEqual([before, after])
+  expect(item.queryByText(after)).toBeNull()
+  expect(item.getByText('수상 경력')).toBeInTheDocument()
+  expect(item.getByText(/제10회 특선\s+제11회 입선/)).toBeInTheDocument()
+})
