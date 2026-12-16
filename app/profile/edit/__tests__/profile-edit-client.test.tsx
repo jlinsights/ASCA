@@ -292,6 +292,32 @@ describe('확대된 편집 화면 (2026-12)', () => {
     expect(container.innerHTML).not.toContain('late.webp')
   })
 
+  it('글 저장이 사진 올리기보다 늦게 끝나도 새 사진을 옛 주소로 되돌리지 않는다', async () => {
+    const pub = { ...profile, visibility: 'public' }
+    const fresh = 'https://cdn.example/artist-images/profiles/fresh.webp'
+    jest.mocked(fetchArtistProfile).mockResolvedValue({ data: pub, error: null })
+    let finishSave: (value: any) => void = () => undefined
+    jest.mocked(updateArtistProfile).mockReturnValue(new Promise(resolve => (finishSave = resolve)))
+    jest
+      .mocked(uploadArtistPortrait)
+      .mockResolvedValue({ data: { ...pub, profileImage: fresh }, error: null })
+    const { container } = render(<ProfileEditClient />)
+    fireEvent.change(await screen.findByLabelText('profileEditorBio'), {
+      target: { value: '새 소개' },
+    })
+    fireEvent.submit(screen.getByRole('button', { name: 'authNativeSave' }).closest('form')!)
+    const input = container.querySelector('input[type="file"]') as HTMLInputElement
+    await act(async () => {
+      fireEvent.change(input, { target: { files: [new File(['x'], 'me.jpg')] } })
+    })
+    expect(await screen.findByText('profileEditorPhotoSaved')).toBeInTheDocument()
+    await act(async () => {
+      finishSave({ data: { ...pub, bio: '새 소개', profileImage: null }, error: null })
+    })
+    expect(await screen.findByText('profileEditorSaved')).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: '작가' })).toHaveAttribute('src', fresh)
+  })
+
   it('올리기 실패 이유를 알려 주고 성공이라고 하지 않는다', async () => {
     jest
       .mocked(fetchArtistProfile)

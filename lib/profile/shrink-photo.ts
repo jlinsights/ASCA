@@ -25,9 +25,9 @@ export async function shrinkPhoto(file: File): Promise<Blob> {
     }
     context.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
     bitmap.close()
-    const blob = await new Promise<Blob | null>(resolve =>
-      canvas.toBlob(resolve, 'image/jpeg', QUALITY)
-    )
+    // JPEG 이 아니면(PNG·WebP) 투명 배경이 검게 바뀌지 않게 WebP 로 — WebP 를 못 만드는 브라우저는 PNG 를 준다
+    const type = file.type === 'image/jpeg' ? 'image/jpeg' : 'image/webp'
+    const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, type, QUALITY))
     return blob ?? file
   } catch {
     return file

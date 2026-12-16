@@ -1,1 +1,1 @@
-🧩 Save only changed profile fields, ignore stale photo uploads, keep names out of the request link, and preview only this project's artist photos
+🖼️ Keep a newer portrait when a slow text save finishes after an upload, and keep PNG/WebP transparency when shrinking photos

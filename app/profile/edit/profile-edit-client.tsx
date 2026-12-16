@@ -93,6 +93,8 @@ export function ProfileEditClient() {
   const currentIdentity = useRef(identity)
   currentIdentity.current = identity
   const generation = useRef(0)
+  /** 사진을 올릴 때마다 늘린다 — 그사이 끝난 글 저장 응답이 새 사진을 옛 주소로 되돌리지 않게 */
+  const photoVersion = useRef(0)
   const [profile, setProfile] = useState<ArtistProfileEditorData | null>(null)
   const [form, setForm] = useState<Form>(empty)
   const [baseline, setBaseline] = useState<Form>(empty)
@@ -152,6 +154,7 @@ export function ProfileEditClient() {
       setMessage('profileEditorNoChanges')
       return
     }
+    const photoAtStart = photoVersion.current
     setSaving(true)
     setMessage('')
     setFailed(false)
@@ -159,7 +162,11 @@ export function ProfileEditClient() {
       const { data, error } = await updateArtistProfile(artistId, updates)
       if (!isCurrent()) return
       if (error || !data) throw new Error('PROFILE_UNAVAILABLE')
-      setProfile(data)
+      setProfile(current =>
+        photoVersion.current !== photoAtStart && current
+          ? { ...data, profileImage: current.profileImage }
+          : data
+      )
       setForm(toForm(data))
       setBaseline(toForm(data))
       setMessage('profileEditorSaved')
@@ -218,6 +225,7 @@ export function ProfileEditClient() {
             onUploaded={next => {
               // 올리는 사이 계정·작가가 바뀌었으면 늦게 온 응답을 버린다
               if (currentIdentity.current !== identity || next.id !== artistId) return
+              photoVersion.current++
               // 사진만 받는다 — 다른 칸은 화면의 값·기준값을 그대로 둔다
               setProfile(current =>
                 current && current.id === next.id
