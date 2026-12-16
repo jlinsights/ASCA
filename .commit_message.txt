@@ -1,1 +1,1 @@
-📸 Let linked artists edit art names, ja/zh bios, career and upload a portrait, with an office request link
+🛡️ Harden portrait upload (capped body read, signature check, lower pixel limit, hourly and daily limits) and warn artists not to enter personal contact details

@@ -180,6 +180,12 @@ export function ProfileEditClient() {
             </Link>
             <h1 className='font-serif text-3xl text-foreground'>{t('profileEditorTitle')}</h1>
             <p className='text-muted-foreground'>{t('profileEditorIntro')}</p>
+            <p
+              role='note'
+              className='border-l-2 border-primary/60 pl-3 text-sm leading-relaxed text-foreground'
+            >
+              {t('profileEditorPrivacyNotice')}
+            </p>
           </header>
           <PortraitSection
             profile={profile}

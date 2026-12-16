@@ -142,6 +142,32 @@ it('사진이 아닌 파일은 415, 빈 요청은 400', async () => {
   expect(bucket.upload).not.toHaveBeenCalled()
 })
 
+it('형식 표시는 그럴듯해도 첫 바이트가 사진이 아니면 디코더에 넘기지 않고 415', async () => {
+  const svg = new Blob(['<svg xmlns="http://www.w3.org/2000/svg"/>'], { type: 'image/jpeg' })
+  expect((await post(svg)).status).toBe(415)
+  expect(bucket.upload).not.toHaveBeenCalled()
+})
+
+it('Content-Length 가 없어도 본문을 세어 한도를 넘으면 413', async () => {
+  const big = new Uint8Array(5 * 1024 * 1024)
+  const response = await POST(
+    new NextRequest(`https://asca.example/api/profile/artists/${id}/portrait`, {
+      method: 'POST',
+      headers: { 'content-type': 'multipart/form-data; boundary=x' },
+      body: new ReadableStream({
+        start(controller) {
+          controller.enqueue(big)
+          controller.close()
+        },
+      }),
+      duplex: 'half',
+    } as any),
+    { params: Promise.resolve({ id }) }
+  )
+  expect(response.status).toBe(413)
+  expect(bucket.upload).not.toHaveBeenCalled()
+})
+
 it('4MB 를 넘는 파일은 413', async () => {
   const response = await post(new Blob([new Uint8Array(4 * 1024 * 1024 + 1)]))
   expect(response.status).toBe(413)

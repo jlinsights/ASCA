@@ -43,11 +43,32 @@ function show(value: unknown, field = '') {
 }
 
 /** 사진은 주소 대신 작은 사진으로 — 우리 Storage 의 https 주소일 때만 그린다 */
+/** 미리 보기는 우리 Supabase Storage 주소만 — 옛 데이터의 다른 주소는 관리자 브라우저가 불러오지 않고 글자로 보인다 */
+function isStorageImage(value: string): boolean {
+  try {
+    const url = new URL(value)
+    if (url.protocol !== 'https:') return false
+    const own = process.env.NEXT_PUBLIC_SUPABASE_URL
+    return (
+      url.hostname.endsWith('.supabase.co') || (!!own && url.hostname === new URL(own).hostname)
+    )
+  } catch {
+    return false
+  }
+}
+
 function ChangeValue({ field, value }: { field: string; value: unknown }) {
-  if (field === 'profile_image' && typeof value === 'string' && value.startsWith('https://'))
+  if (field === 'profile_image' && typeof value === 'string' && isStorageImage(value))
     return (
       // eslint-disable-next-line @next/next/no-img-element -- 관리 화면의 작은 미리 보기
-      <img src={value} alt='' width={96} height={96} className='h-24 w-24 rounded object-cover' />
+      <img
+        src={value}
+        alt=''
+        width={96}
+        height={96}
+        referrerPolicy='no-referrer'
+        className='h-24 w-24 rounded object-cover'
+      />
     )
   return <>{show(value, field)}</>
 }

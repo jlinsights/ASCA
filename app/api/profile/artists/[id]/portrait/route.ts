@@ -20,6 +20,36 @@ export const runtime = 'nodejs'
 type Context = { params: Promise<{ id: string }> }
 /** multipart 경계·필드 이름 몫 */
 const FORM_OVERHEAD = 64 * 1024
+/** 계정마다 — 공개 버킷에 파일이 쌓이므로 시간·하루 두 단계로 막는다 */
+const PORTRAIT_RATE_LIMITS = [
+  { prefix: 'artist-portrait', maxRequests: 5, windowMs: 60 * 60_000 },
+  { prefix: 'artist-portrait-day', maxRequests: 20, windowMs: 24 * 60 * 60_000 },
+] as const
+
+/** 본문을 max 바이트까지만 읽는다. 넘으면 읽기를 멈추고 null */
+async function readCapped(request: Request, max: number): Promise<Uint8Array<ArrayBuffer> | null> {
+  if (!request.body) return new Uint8Array()
+  const reader = request.body.getReader()
+  const chunks: Uint8Array[] = []
+  let total = 0
+  for (;;) {
+    const { done, value } = await reader.read()
+    if (done) break
+    total += value.byteLength
+    if (total > max) {
+      await reader.cancel().catch(() => undefined)
+      return null
+    }
+    chunks.push(value)
+  }
+  const out = new Uint8Array(total)
+  let offset = 0
+  for (const chunk of chunks) {
+    out.set(chunk, offset)
+    offset += chunk.byteLength
+  }
+  return out
+}
 
 /**
  * 작가 본인 프로필 사진 올리기 — 바로 바뀌고, 수정 이력에 전후 주소가 남아 사무국이 되돌릴 수 있다.
@@ -38,12 +68,13 @@ export async function POST(request: NextRequest, { params }: Context) {
     const declared = Number(request.headers.get('content-length') ?? 0)
     if (declared > PORTRAIT_UPLOAD_MAX_BYTES + FORM_OVERHEAD)
       return json({ error: 'Image too large', code: 'PORTRAIT_TOO_LARGE' }, 413)
-    const limited = await rateLimit({
-      maxRequests: 10,
-      windowMs: 60 * 60_000,
-      keyGenerator: () => `artist-portrait:${account.id}`,
-    }).check(request)
-    if (limited) return limited
+    for (const limit of PORTRAIT_RATE_LIMITS) {
+      const limited = await rateLimit({
+        ...limit,
+        keyGenerator: () => `${limit.prefix}:${account.id}`,
+      }).check(request)
+      if (limited) return limited
+    }
 
     const db = archiveWriter()
     const { data: artist, error: artistError } = await db
@@ -57,7 +88,17 @@ export async function POST(request: NextRequest, { params }: Context) {
     if (artist.visibility !== 'public')
       return json({ error: 'Artist page is not public', code: 'PORTRAIT_NOT_PUBLIC' }, 409)
 
-    const file = (await request.formData().catch(() => null))?.get('file')
+    // Content-Length 는 빠지거나 틀릴 수 있다 — 본문을 직접 세며 읽고 한도를 넘으면 그 자리에서 끊는다
+    const body = await readCapped(request, PORTRAIT_UPLOAD_MAX_BYTES + FORM_OVERHEAD)
+    if (!body) return json({ error: 'Image too large', code: 'PORTRAIT_TOO_LARGE' }, 413)
+    const form = await new Request(request.url, {
+      method: 'POST',
+      headers: { 'content-type': request.headers.get('content-type') ?? '' },
+      body,
+    })
+      .formData()
+      .catch(() => null)
+    const file = form?.get('file')
     if (!(file instanceof Blob) || file.size === 0)
       return json({ error: 'Image required', code: 'PORTRAIT_REQUIRED' }, 400)
     if (file.size > PORTRAIT_UPLOAD_MAX_BYTES)
@@ -81,7 +122,8 @@ export async function POST(request: NextRequest, { params }: Context) {
       p_patch: { profile_image: url },
     })
     if (editError) {
-      await bucket.remove([path])
+      const removed = await bucket.remove([path])
+      if (removed.error) log.error('artist portrait cleanup failed', { path, error: removed.error })
       if (editError.code === 'P0002')
         return json({ error: 'Linked artist not found', code: 'NOT_FOUND' }, 404)
       throw editError

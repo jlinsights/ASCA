@@ -3,6 +3,8 @@ const profileEditor: Record<string, string> = {
   profileEditorTitle: '작가 프로필 편집',
   profileEditorIntro:
     '사진·소개·경력을 직접 고치고 저장하세요. 저장하면 작가 페이지에 바로 반영되며, 사무국이 수정 기록을 확인합니다.',
+  profileEditorPrivacyNotice:
+    '공개되는 정보입니다. 휴대전화 번호, 집 주소, 개인 이메일, 주민등록번호, 계좌번호 같은 개인정보는 소개·경력·사진에 넣지 마세요. 연락이 필요한 분은 협회를 통해 안내합니다.',
   profileEditorName: '이름',
   profileEditorNamePolicy:
     '공식 이름과 등급은 협회에서 관리합니다. 바꿔야 하면 사무국에 요청해 주세요.',

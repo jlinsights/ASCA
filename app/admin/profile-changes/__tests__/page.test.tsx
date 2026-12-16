@@ -81,8 +81,9 @@ it('offers no revert for an office revert entry', async () => {
 })
 
 it('사진 변경은 주소 대신 전후 사진으로, 경력은 한 줄씩 보여 준다', async () => {
-  const before = 'https://cdn.example/artist-images/profiles/a1-old.webp'
-  const after = 'https://cdn.example/artist-images/profiles/a1-self-1.webp'
+  const storage = 'https://abc.supabase.co/storage/v1/object/public/artist-images/profiles'
+  const before = `${storage}/a1-old.webp`
+  const after = `${storage}/a1-self-1.webp`
   fetchMock.mockResolvedValueOnce(
     json({
       data: [
@@ -101,7 +102,21 @@ it('사진 변경은 주소 대신 전후 사진으로, 경력은 한 줄씩 보
   expect(item.getByText('프로필 사진')).toBeInTheDocument()
   const srcs = [...container.querySelectorAll('img')].map(img => img.getAttribute('src'))
   expect(srcs).toEqual([before, after])
+  container
+    .querySelectorAll('img')
+    .forEach(img => expect(img.getAttribute('referrerpolicy')).toBe('no-referrer'))
   expect(item.queryByText(after)).toBeNull()
   expect(item.getByText('수상 경력')).toBeInTheDocument()
   expect(item.getByText(/제10회 특선\s+제11회 입선/)).toBeInTheDocument()
+})
+
+it('우리 Storage 가 아닌 옛 사진 주소는 불러오지 않고 글자로 보여 준다', async () => {
+  const foreign = 'https://tracker.example/pixel.gif'
+  fetchMock.mockResolvedValueOnce(
+    json({ data: [{ ...edit, changes: { profile_image: { before: foreign, after: null } } }] })
+  )
+  const { container } = render(<AdminProfileChangesPage />)
+  const item = within(await card())
+  expect(item.getByText(foreign)).toBeInTheDocument()
+  expect(container.querySelector('img')).toBeNull()
 })

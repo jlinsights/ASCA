@@ -3,6 +3,8 @@ const profileEditor: Record<string, string> = {
   profileEditorTitle: '作家プロフィールを編集',
   profileEditorIntro:
     '写真・紹介・経歴を直接編集して保存できます。保存すると作家ページにすぐ反映され、事務局が修正履歴を確認します。',
+  profileEditorPrivacyNotice:
+    'ここに入力した内容は公開されます。携帯電話番号・自宅住所・個人のメールアドレス・身分証番号・口座番号などの個人情報は、紹介・経歴・写真に含めないでください。連絡を希望する方には協会を通じてご案内します。',
   profileEditorName: '氏名',
   profileEditorNamePolicy:
     '正式な氏名と等級は協会が管理します。変更が必要な場合は事務局にご依頼ください。',

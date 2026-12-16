@@ -215,6 +215,15 @@ describe('확대된 편집 화면 (2026-12)', () => {
     expect(url.searchParams.get('about')).toBe('작가 프로필 수정 요청 — 작가')
   })
 
+  it('입력 칸보다 먼저, 휴대전화·주소 같은 개인정보를 넣지 말라는 안내를 보여 준다', async () => {
+    render(<ProfileEditClient />)
+    await screen.findByLabelText('profileEditorGrade')
+    const note = screen.getByRole('note')
+    expect(note).toHaveTextContent('profileEditorPrivacyNotice')
+    const firstField = screen.getByLabelText('profileEditorGrade')
+    expect(note.compareDocumentPosition(firstField) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
   it('숨겨진 작가는 사진을 올릴 수 없고 사무국 안내만 본다', async () => {
     render(<ProfileEditClient />)
     expect(await screen.findByText('profileEditorPhotoNotPublic')).toBeInTheDocument()

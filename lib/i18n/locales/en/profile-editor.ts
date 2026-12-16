@@ -3,6 +3,8 @@ const profileEditor: Record<string, string> = {
   profileEditorTitle: 'Edit artist profile',
   profileEditorIntro:
     'Edit your photo, biography and career, then save. Changes appear on your artist page right away, and the office reviews the edit history.',
+  profileEditorPrivacyNotice:
+    'Everything here is public. Do not put personal details such as your mobile number, home address, personal email, ID number or bank account in your bio, career or photo. People who want to reach you will be directed through the Society.',
   profileEditorName: 'Name',
   profileEditorNamePolicy:
     'The association manages your official name and grade. Ask the office if they need to change.',

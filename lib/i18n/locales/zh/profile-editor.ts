@@ -3,6 +3,8 @@ const profileEditor: Record<string, string> = {
   profileEditorTitle: '編輯藝術家簡介',
   profileEditorIntro:
     '可直接修改照片、簡介與經歷並儲存。儲存後會立即顯示於作家頁面，祕書處會檢視修改紀錄。',
+  profileEditorPrivacyNotice:
+    '此處填寫的內容將會公開。請勿在簡介、經歷或照片中填入手機號碼、住址、個人電子郵件、身分證號碼或銀行帳號等個人資料。如有人欲與您聯絡，將由協會轉介。',
   profileEditorName: '姓名',
   profileEditorNamePolicy: '正式姓名與等級由協會管理。如需變更，請向祕書處提出。',
   profileEditorNameEn: '姓名（英文）',

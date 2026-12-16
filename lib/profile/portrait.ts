@@ -11,8 +11,8 @@ export const PORTRAIT_MAX_EDGE = 1200
 export const PORTRAIT_UPLOAD_MAX_BYTES = 4 * 1024 * 1024
 /** 다시 인코딩한 뒤 저장 한도 */
 const PORTRAIT_STORED_MAX_BYTES = 1024 * 1024
-/** 디코딩 전에 거절할 픽셀 수(압축 폭탄 방지) — 약 8000×6000 */
-const INPUT_PIXEL_LIMIT = 50_000_000
+/** 디코딩 전에 거절할 픽셀 수(압축 폭탄 방지) — 약 6000×4000, 휴대전화 원본 사진이 들어간다 */
+const INPUT_PIXEL_LIMIT = 25_000_000
 const ACCEPTED_FORMATS = new Set(['jpeg', 'png', 'webp'])
 const QUALITIES = [85, 75, 65]
 
@@ -23,27 +23,41 @@ export class PortraitRejected extends Error {
   }
 }
 
+/** 파일 첫 바이트로 JPEG·PNG·WebP 인지 본다 — 디코더에 넘기기 전에 다른 형식을 거른다 */
+export function hasImageSignature(input: Uint8Array): boolean {
+  const at = (offset: number, bytes: number[]) => bytes.every((b, i) => input[offset + i] === b)
+  return (
+    at(0, [0xff, 0xd8, 0xff]) ||
+    at(0, [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]) ||
+    (at(0, [0x52, 0x49, 0x46, 0x46]) && at(8, [0x57, 0x45, 0x42, 0x50]))
+  )
+}
+
 export async function processPortrait(input: Buffer): Promise<Buffer> {
-  const open = () => sharp(input, { limitInputPixels: INPUT_PIXEL_LIMIT, failOn: 'error' })
+  if (!hasImageSignature(input)) throw new PortraitRejected('format')
+  const options = { limitInputPixels: INPUT_PIXEL_LIMIT, failOn: 'error' } as const
   let format: string | undefined
   try {
-    format = (await open().metadata()).format
+    format = (await sharp(input, options).metadata()).format
   } catch {
     throw new PortraitRejected('unreadable')
   }
   if (!format || !ACCEPTED_FORMATS.has(format)) throw new PortraitRejected('format')
   try {
+    // 큰 원본은 한 번만 디코딩한다 — 줄인 픽셀로 화질만 바꿔 다시 인코딩
+    const { data: pixels, info } = await sharp(input, options)
+      .rotate()
+      .resize({
+        width: PORTRAIT_MAX_EDGE,
+        height: PORTRAIT_MAX_EDGE,
+        fit: 'inside',
+        withoutEnlargement: true,
+      })
+      .raw()
+      .toBuffer({ resolveWithObject: true })
+    const raw = { width: info.width, height: info.height, channels: info.channels }
     for (const quality of QUALITIES) {
-      const data = await open()
-        .rotate()
-        .resize({
-          width: PORTRAIT_MAX_EDGE,
-          height: PORTRAIT_MAX_EDGE,
-          fit: 'inside',
-          withoutEnlargement: true,
-        })
-        .webp({ quality })
-        .toBuffer()
+      const data = await sharp(pixels, { raw }).webp({ quality }).toBuffer()
       if (data.length <= PORTRAIT_STORED_MAX_BYTES) return data
     }
   } catch {
