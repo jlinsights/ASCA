@@ -19,6 +19,10 @@ export interface ArtistCareer {
 const YEAR = /(?<!\d)((?:19|20)\d{2})(?!\d)/
 const CAREER_WORD =
   /회|展|전|賞|상|선|출품|수상|초대|위원|회원|역임|졸업|수료|개인전|강사|협회|대회|공모/
+/** 영어 소개(bio_en)의 경력 낱말 — 'Special Award, 2013 National Calligraphy Exhibition' */
+const CAREER_WORD_EN =
+  /\b(?:exhibitions?|awards?|prizes?|competitions?|contests?|selected|grand|special|members?|judges?|jurors?|graduated?|solo|invited|biennale|director|president|instructor)\b/i
+const hasCareerWord = (line: string) => CAREER_WORD.test(line) || CAREER_WORD_EN.test(line)
 const BULLET = /^[•·∙▪◦○●\-–—*]\s*/
 /** 산문 문장 중간에서 끊긴 줄(쉼표로 끝남)은 연보가 아니다 */
 const PROSE_TAIL = /[，,、]$/
@@ -40,7 +44,7 @@ function withoutYearParen(text: string): string {
 export function isCareerLine(line: string): boolean {
   if (line.length > MAX_ENTRY_LENGTH || PROSE_TAIL.test(line)) return false
   if (BULLET.test(line)) return true
-  return YEAR.test(line) && CAREER_WORD.test(line)
+  return YEAR.test(line) && hasCareerWord(line)
 }
 
 const SENTENCE_END = /[.。!?！？]$/
@@ -52,7 +56,7 @@ const SHORT_ITEM = 60
  */
 export function isCareerItem(line: string): boolean {
   if (isCareerLine(line)) return true
-  return line.length <= SHORT_ITEM && CAREER_WORD.test(line) && !SENTENCE_END.test(line)
+  return line.length <= SHORT_ITEM && hasCareerWord(line) && !SENTENCE_END.test(line)
 }
 
 function toEntry(raw: string): CareerEntry {

@@ -1,1 +1,1 @@
-🔒 Keep year-less career lines and related-artist bios out of the signed-out artist page, and flag career found only in translations
+🔒 Strip career lines mixed into the intro and English career lines from the signed-out artist page

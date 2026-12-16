@@ -23,6 +23,20 @@ describe('공개 소개(artistIntro)', () => {
     expect(artistIntro('대한민국 동양서예대전 초대작가')).toBeNull()
   })
 
+  it('소개 바로 아래 빈 줄 없이 붙은 경력 줄도 뺀다', () => {
+    expect(artistIntro('서예를 오래 익혔다.\n고려대학교 경영대학원 수료')).toBe(
+      '서예를 오래 익혔다.'
+    )
+  })
+
+  it('영어 경력 줄도 소개로 쓰지 않는다', () => {
+    expect(artistIntro('2013 National Calligraphy Exhibition — Special Award')).toBeNull()
+    expect(artistIntro('Graduated from Korea University')).toBeNull()
+    expect(artistIntro('She has practised calligraphy for decades.')).toBe(
+      'She has practised calligraphy for decades.'
+    )
+  })
+
   it('문장으로 쓴 소개는 그대로 둔다', () => {
     expect(artistIntro('서예를 오래 익혔다.\n\n둘째 문단.')).toBe('서예를 오래 익혔다.')
   })
@@ -36,6 +50,24 @@ describe('로그인 안내 판정(toArtistTeaser)', () => {
     )
     expect(teaser.locked?.bio).toBe(true)
     expect(teaser.artist.bio_ja).toBeNull()
+  })
+
+  it('영어 경력만 있으면 보내지 않고 가렸다고 알린다', () => {
+    const teaser = toArtistTeaser(
+      { ...row, bio_en: '2013 National Calligraphy Exhibition — Special Award' },
+      []
+    )
+    expect(teaser.artist.bio_en).toBeNull()
+    expect(teaser.locked?.bio).toBe(true)
+  })
+
+  it('소개에 섞인 경력 줄을 빼면 가렸다고 알린다', () => {
+    const teaser = toArtistTeaser(
+      { ...row, bio: '서예를 오래 익혔다.\n고려대학교 경영대학원 수료' },
+      []
+    )
+    expect(teaser.artist.bio).toBe('서예를 오래 익혔다.')
+    expect(teaser.locked?.bio).toBe(true)
   })
 
   it('가린 것이 없으면 안내를 띄우지 않는다', () => {

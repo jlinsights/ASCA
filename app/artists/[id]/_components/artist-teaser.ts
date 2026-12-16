@@ -20,11 +20,20 @@ export interface ArtistTeaser {
   locked: ArtistLocked | null
 }
 
-/** 소개 문단 — 경력 줄만으로 된 문단은 빼고(parseArtistCareer 는 경력 한 줄을 문단으로 되돌린다) */
+/**
+ * 소개 문단 — 경력 줄은 한 줄씩 뺀다. 소개 바로 아래 빈 줄 없이 붙은 경력도, 경력 한 줄을
+ * 문단으로 되돌린 것(parseArtistCareer)도 남기지 않는다.
+ */
 function introParagraphs(bio: string | null | undefined): string[] {
   return parseArtistCareer(bio)
-    .paragraphs.map(paragraph => paragraph.trim())
-    .filter(paragraph => paragraph && !paragraph.split('\n').every(isCareerItem))
+    .paragraphs.map(paragraph =>
+      paragraph
+        .split('\n')
+        .map(line => line.trim())
+        .filter(line => line && !isCareerItem(line))
+        .join('\n')
+    )
+    .filter(Boolean)
 }
 
 /** 소개 글의 첫 문단만 — 경력 연보 줄은 넣지 않는다 */
@@ -38,9 +47,12 @@ export function artistIntro(bio: string | null | undefined): string | null {
  */
 function bioCut(bio: string | null | undefined, countEntries: boolean): boolean {
   const parsed = parseArtistCareer(bio)
-  const all = parsed.paragraphs.filter(paragraph => paragraph.trim()).length
+  const lines = parsed.paragraphs
+    .flatMap(paragraph => paragraph.split('\n'))
+    .filter(line => line.trim()).length
   const entries = countEntries ? parsed.entries.length : 0
-  return all + entries > (artistIntro(bio) ? 1 : 0)
+  const shown = artistIntro(bio)?.split('\n').length ?? 0
+  return lines + entries > shown
 }
 
 /**
