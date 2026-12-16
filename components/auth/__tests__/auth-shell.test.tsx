@@ -91,3 +91,39 @@ describe('AuthShell LCP 사진', () => {
     expect(art).not.toHaveProperty('priority')
   })
 })
+
+describe('AuthShell — 돌아올 주소', () => {
+  const navigation = jest.requireMock('next/navigation') as {
+    useSearchParams: () => URLSearchParams
+  }
+  const original = navigation.useSearchParams
+  afterEach(() => {
+    navigation.useSearchParams = original
+  })
+
+  it('로그인↔가입 전환 링크에 next 를 그대로 넘긴다', async () => {
+    navigation.useSearchParams = () => new URLSearchParams('next=/artists/jeongam')
+    renderShell('sign-in')
+    expect(await screen.findByRole('link', { name: '회원가입' })).toHaveAttribute(
+      'href',
+      '/sign-up?next=%2Fartists%2Fjeongam'
+    )
+  })
+
+  it('다른 사이트 주소는 받지 않고 기본 주소로 바꾼다', async () => {
+    navigation.useSearchParams = () => new URLSearchParams('next=//evil.example')
+    renderShell('sign-up')
+    expect(await screen.findByRole('link', { name: '로그인' })).toHaveAttribute(
+      'href',
+      '/sign-in?next=%2Fprofile'
+    )
+  })
+
+  it('next 가 없으면 전환 링크는 그대로', async () => {
+    renderShell('sign-in')
+    expect(await screen.findByRole('link', { name: '회원가입' })).toHaveAttribute(
+      'href',
+      '/sign-up'
+    )
+  })
+})

@@ -321,6 +321,50 @@
   color: var(--ap-accent-text);
 }
 
+/* ---------- 로그인 안내 — 로그인하지 않은 방문자에게 사진·경력·작품 대신 ---------- */
+.ap-gate {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+}
+.ap-gate::before {
+  content: '';
+  justify-self: stretch;
+  border-top: 1px solid var(--ap-fg);
+  margin-bottom: 8px;
+}
+.ap-gate__title {
+  margin: 0;
+  font-family: var(--ap-font-display);
+  font-size: clamp(26px, 3vw, 40px);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--ap-fg);
+  word-break: keep-all;
+  text-wrap: balance;
+}
+.ap-gate__summary {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ap-accent-text);
+}
+.ap-gate__body {
+  margin: 0;
+  max-width: 34em;
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--ap-muted);
+  word-break: keep-all;
+}
+.ap-gate__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 8px;
+}
+
 /* ---------- 작은 화면 ---------- */
 /* ---------- 창립자 띠 — 작업실 사진 한 장과 협회에서의 자리 ----------
    다른 작가와 같은 圖錄 판형(대지·선)을 쓰고, 금색 위 선과 創 인장으로 한 단계 높인다. */

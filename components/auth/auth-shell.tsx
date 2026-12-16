@@ -1,8 +1,10 @@
 'use client'
 
-import { type ReactNode } from 'react'
+import { Suspense, type ReactNode } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
+import { useSearchParams } from 'next/navigation'
+import { safeAuthRedirect } from '@/lib/auth/supabase/redirect'
 import { useLanguage } from '@/contexts/language-context'
 import { MemberHelp } from './member-help'
 
@@ -83,9 +85,9 @@ export function AuthShell({ variant, children, titleKey, ledeKey }: AuthShellPro
 
           <p className='asca-auth__switch'>
             {t(copy.switchText)}{' '}
-            <Link href={copy.switchHref} className='asca-auth__link'>
-              {t(copy.switchLink)}
-            </Link>
+            <Suspense fallback={<SwitchLink href={copy.switchHref} label={t(copy.switchLink)} />}>
+              <SwitchLinkKeepingNext href={copy.switchHref} label={t(copy.switchLink)} />
+            </Suspense>
           </p>
           <MemberHelp />
         </div>
@@ -121,4 +123,19 @@ export function AuthShell({ variant, children, titleKey, ledeKey }: AuthShellPro
       </figure>
     </div>
   )
+}
+
+function SwitchLink({ href, label }: { href: string; label: string }) {
+  return (
+    <Link href={href} className='asca-auth__link'>
+      {label}
+    </Link>
+  )
+}
+
+/** 로그인↔가입 전환에도 돌아올 주소(next)를 넘긴다 — 같은 사이트 주소만 받는다 */
+function SwitchLinkKeepingNext({ href, label }: { href: string; label: string }) {
+  const raw = useSearchParams().get('next')
+  const target = raw ? `${href}?next=${encodeURIComponent(safeAuthRedirect(raw))}` : href
+  return <SwitchLink href={target} label={label} />
 }

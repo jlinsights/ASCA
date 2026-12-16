@@ -1,1 +1,1 @@
-🔧 Remove the gstack pregate policy so test tools are detected per file type again
+🔒 Ask signed-out visitors to sign in for artist photos, career and works, and return them to the artist page

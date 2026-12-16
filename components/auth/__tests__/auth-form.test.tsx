@@ -225,3 +225,38 @@ it('does not send a second request until the full cooldown elapses', async () =>
     jest.useRealTimers()
   }
 })
+
+describe('돌아올 주소(next) — 작가 페이지에서 온 방문자', () => {
+  const navigation = jest.requireMock('next/navigation') as {
+    useSearchParams: () => URLSearchParams
+  }
+  const original = navigation.useSearchParams
+  beforeEach(() => {
+    navigation.useSearchParams = () => new URLSearchParams('next=/artists/jeongam')
+  })
+  afterEach(() => {
+    navigation.useSearchParams = original
+  })
+
+  it('가입 확인 메일이 이 작가 페이지로 돌아오게 한다', async () => {
+    const { container } = show('sign-up')
+    type('이름', '홍길동')
+    type('이메일', 'artist@example.test')
+    type('비밀번호', 'a-secure-passphrase')
+    type('비밀번호 확인', 'a-secure-passphrase')
+    fireEvent.click(screen.getByRole('checkbox'))
+    fireEvent.submit(container.querySelector('form')!)
+    await waitFor(() => expect(signup).toHaveBeenCalled())
+    const callback = new URL(signup.mock.calls[0][0].options.emailRedirectTo)
+    expect(callback.pathname).toBe('/auth/callback')
+    expect(callback.searchParams.get('next')).toBe('/artists/jeongam')
+  })
+
+  it('로그인 화면의 가입 링크도 돌아올 주소를 넘긴다', () => {
+    show('sign-in')
+    expect(screen.getByRole('link', { name: /계정 만들기/ })).toHaveAttribute(
+      'href',
+      '/sign-up?next=%2Fartists%2Fjeongam'
+    )
+  })
+})
