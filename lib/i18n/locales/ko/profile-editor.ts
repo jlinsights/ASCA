@@ -20,6 +20,7 @@ const profileEditor: Record<string, string> = {
   profileEditorHidden: '비공개',
   profileEditorVisibilityHelp: '공개 상태는 회원 등급과 회비 규정에 따라 적용됩니다.',
   profileEditorSaved: '프로필을 저장했습니다.',
+  profileEditorNoChanges: '바뀐 내용이 없습니다.',
   profileEditorLoadError: '프로필을 불러오지 못했습니다.',
   profileEditorOfficeFields: '협회 관리 항목',
   profileEditorGrade: '등급',

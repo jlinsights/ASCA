@@ -19,6 +19,7 @@ const profileEditor: Record<string, string> = {
   profileEditorHidden: '不公開',
   profileEditorVisibilityHelp: '公開狀態依會員等級及會費規定決定。',
   profileEditorSaved: '簡介已儲存。',
+  profileEditorNoChanges: '沒有任何變更。',
   profileEditorLoadError: '無法載入簡介。',
   profileEditorOfficeFields: '協會管理項目',
   profileEditorGrade: '等級',

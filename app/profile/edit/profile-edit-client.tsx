@@ -47,7 +47,7 @@ const toForm = (profile: ArtistProfileEditorData): Form => ({
   awards: profile.awards.join('\n'),
   exhibitions: profile.exhibitions.join('\n'),
 })
-const toUpdates = (form: Form): ArtistProfileUpdates => ({
+const allUpdates = (form: Form): Required<ArtistProfileUpdates> => ({
   ...form,
   specialization: form.specialization
     .split(',')
@@ -56,6 +56,19 @@ const toUpdates = (form: Form): ArtistProfileUpdates => ({
   awards: lines(form.awards),
   exhibitions: lines(form.exhibitions),
 })
+/**
+ * 화면을 연 뒤(또는 마지막 저장 뒤) 바꾼 칸만 보낸다 — 그사이 사무국이 고친 다른 칸을 옛 값으로 덮지 않는다
+ */
+function changedUpdates(form: Form, baseline: Form): ArtistProfileUpdates {
+  const next = allUpdates(form)
+  const before = allUpdates(baseline)
+  return Object.fromEntries(
+    Object.entries(next).filter(
+      ([key, value]) =>
+        JSON.stringify(value) !== JSON.stringify(before[key as keyof ArtistProfileUpdates])
+    )
+  ) as ArtistProfileUpdates
+}
 function lines(value: string): string[] {
   return value
     .split(/\r?\n/)
@@ -63,9 +76,12 @@ function lines(value: string): string[] {
     .filter(Boolean)
 }
 
-/** 본인이 못 고치는 칸(공식 이름·등급 등) — 문의 양식을 채워 연다. 사무국 접수함으로 간다 */
-export function officeRequestHref(name: string): string {
-  return `/contact?topic=other&about=${encodeURIComponent(`작가 프로필 수정 요청 — ${name}`)}#inquiry`
+/**
+ * 본인이 못 고치는 칸(공식 이름·등급 등) — 문의 양식을 채워 연다. 사무국 접수함으로 간다.
+ * 주소에는 이름을 넣지 않는다(주소는 서버 기록·방문 분석에 남는다) — 이름은 양식에 적어 보낸다.
+ */
+export function officeRequestHref(): string {
+  return `/contact?topic=other&about=${encodeURIComponent('작가 프로필 수정 요청')}#inquiry`
 }
 
 export function ProfileEditClient() {
@@ -79,6 +95,7 @@ export function ProfileEditClient() {
   const generation = useRef(0)
   const [profile, setProfile] = useState<ArtistProfileEditorData | null>(null)
   const [form, setForm] = useState<Form>(empty)
+  const [baseline, setBaseline] = useState<Form>(empty)
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState(false)
   const [attempt, setAttempt] = useState(0)
@@ -114,6 +131,7 @@ export function ProfileEditClient() {
       } else {
         setProfile(data)
         setForm(toForm(data))
+        setBaseline(toForm(data))
       }
       setLoading(false)
     })
@@ -128,15 +146,22 @@ export function ProfileEditClient() {
     if (!artistId || !profile || profile.id !== artistId || saving) return
     const version = generation.current
     const isCurrent = () => version === generation.current && currentIdentity.current === identity
+    const updates = changedUpdates(form, baseline)
+    if (Object.keys(updates).length === 0) {
+      setFailed(false)
+      setMessage('profileEditorNoChanges')
+      return
+    }
     setSaving(true)
     setMessage('')
     setFailed(false)
     try {
-      const { data, error } = await updateArtistProfile(artistId, toUpdates(form))
+      const { data, error } = await updateArtistProfile(artistId, updates)
       if (!isCurrent()) return
       if (error || !data) throw new Error('PROFILE_UNAVAILABLE')
       setProfile(data)
       setForm(toForm(data))
+      setBaseline(toForm(data))
       setMessage('profileEditorSaved')
     } catch {
       if (!isCurrent()) return
@@ -190,7 +215,16 @@ export function ProfileEditClient() {
           <PortraitSection
             profile={profile}
             t={t}
-            onUploaded={next => setProfile(current => (current ? { ...current, ...next } : next))}
+            onUploaded={next => {
+              // 올리는 사이 계정·작가가 바뀌었으면 늦게 온 응답을 버린다
+              if (currentIdentity.current !== identity || next.id !== artistId) return
+              // 사진만 받는다 — 다른 칸은 화면의 값·기준값을 그대로 둔다
+              setProfile(current =>
+                current && current.id === next.id
+                  ? { ...current, profileImage: next.profileImage }
+                  : current
+              )
+            }}
           />
           <form onSubmit={save} className='space-y-6' aria-busy={saving}>
             <fieldset disabled={saving} className='space-y-6'>
@@ -225,7 +259,7 @@ export function ProfileEditClient() {
                   {t('profileEditorNamePolicy')}
                 </p>
                 <Link
-                  href={officeRequestHref(profile.name)}
+                  href={officeRequestHref()}
                   className='inline-flex text-sm font-medium underline underline-offset-4'
                 >
                   {t('profileEditorRequest')} →

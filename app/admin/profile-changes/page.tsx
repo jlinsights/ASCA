@@ -43,15 +43,19 @@ function show(value: unknown, field = '') {
 }
 
 /** 사진은 주소 대신 작은 사진으로 — 우리 Storage 의 https 주소일 때만 그린다 */
-/** 미리 보기는 우리 Supabase Storage 주소만 — 옛 데이터의 다른 주소는 관리자 브라우저가 불러오지 않고 글자로 보인다 */
+/** 작가 사진이 놓이는 곳 — 이 프로젝트 Storage 의 artist-images 공개 경로 */
+const PORTRAIT_PATH = '/storage/v1/object/public/artist-images/'
+
+/**
+ * 미리 보기는 이 프로젝트의 작가 사진 주소만 — 다른 프로젝트·사이트를 가리키는 옛 주소는
+ * 관리자 브라우저가 불러오지 않고 글자로 보인다.
+ */
 function isStorageImage(value: string): boolean {
+  const own = process.env.NEXT_PUBLIC_SUPABASE_URL
+  if (!own) return false
   try {
     const url = new URL(value)
-    if (url.protocol !== 'https:') return false
-    const own = process.env.NEXT_PUBLIC_SUPABASE_URL
-    return (
-      url.hostname.endsWith('.supabase.co') || (!!own && url.hostname === new URL(own).hostname)
-    )
+    return url.origin === new URL(own).origin && url.pathname.startsWith(PORTRAIT_PATH)
   } catch {
     return false
   }

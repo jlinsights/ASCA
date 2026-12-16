@@ -63,16 +63,8 @@ it('loads the artist UUID and saves only supported fields, including clearing bi
   await waitFor(() =>
     expect(updateArtistProfile).toHaveBeenCalledWith(id, {
       nameEn: 'Updated',
-      artNameKo: '',
-      artNameHanja: '',
-      bio: '소개',
-      bioEn: 'Biography',
-      bioJa: '',
-      bioZh: '',
       birthYear: null,
       specialization: ['해서', '행서'],
-      awards: [],
-      exhibitions: [],
     })
   )
   expect(await screen.findByRole('status')).toHaveTextContent('profileEditorSaved')
@@ -86,7 +78,9 @@ it('shows save failures and never reports success', async () => {
     .mocked(updateArtistProfile)
     .mockResolvedValue({ data: null, error: { message: 'Rejected', code: 'FORBIDDEN' } })
   render(<ProfileEditClient />)
-  await screen.findByLabelText('profileEditorName')
+  fireEvent.change(await screen.findByLabelText('profileEditorNameEn'), {
+    target: { value: 'Changed' },
+  })
   fireEvent.submit(screen.getByRole('button', { name: 'authNativeSave' }).closest('form')!)
   expect(await screen.findByRole('alert')).toHaveTextContent('authNativeUnavailable')
   expect(screen.queryByText('profileEditorSaved')).not.toBeInTheDocument()
@@ -144,7 +138,9 @@ it('ignores an old save response after the linked account and artist change', as
       })
   )
   const { rerender } = render(<ProfileEditClient />)
-  await screen.findByLabelText('profileEditorName')
+  fireEvent.change(await screen.findByLabelText('profileEditorNameEn'), {
+    target: { value: 'Old edit' },
+  })
   fireEvent.submit(screen.getByRole('button', { name: 'authNativeSave' }).closest('form')!)
   await waitFor(() => expect(updateArtistProfile).toHaveBeenCalledTimes(1))
   const next = { ...profile, id: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', name: '다른 작가' }
@@ -162,14 +158,31 @@ it('ignores an old save response after the linked account and artist change', as
   expect(screen.getByLabelText('profileEditorName')).toHaveValue('다른 작가')
   expect(screen.queryByText('profileEditorSaved')).not.toBeInTheDocument()
   jest.mocked(updateArtistProfile).mockResolvedValue({ data: next, error: null })
+  fireEvent.change(screen.getByLabelText('profileEditorNameEn'), { target: { value: 'New edit' } })
   fireEvent.submit(screen.getByRole('button', { name: 'authNativeSave' }).closest('form')!)
   await waitFor(() =>
-    expect(updateArtistProfile).toHaveBeenLastCalledWith(
-      next.id,
-      expect.objectContaining({ nameEn: 'Artist' })
-    )
+    expect(updateArtistProfile).toHaveBeenLastCalledWith(next.id, { nameEn: 'New edit' })
   )
   expect(jest.mocked(updateArtistProfile).mock.calls.at(-1)?.[1]).not.toHaveProperty('name')
+})
+
+describe('바뀐 칸만 저장 (2026-12)', () => {
+  it('아무것도 안 바꾸면 요청하지 않고 바뀐 내용이 없다고 알린다', async () => {
+    render(<ProfileEditClient />)
+    await screen.findByLabelText('profileEditorNameEn')
+    fireEvent.submit(screen.getByRole('button', { name: 'authNativeSave' }).closest('form')!)
+    expect(await screen.findByText('profileEditorNoChanges')).toBeInTheDocument()
+    expect(updateArtistProfile).not.toHaveBeenCalled()
+  })
+
+  it('소개만 고치면 소개만 보내 사무국이 고친 다른 칸을 덮지 않는다', async () => {
+    render(<ProfileEditClient />)
+    fireEvent.change(await screen.findByLabelText('profileEditorBio'), {
+      target: { value: '새 소개' },
+    })
+    fireEvent.submit(screen.getByRole('button', { name: 'authNativeSave' }).closest('form')!)
+    await waitFor(() => expect(updateArtistProfile).toHaveBeenCalledWith(id, { bio: '새 소개' }))
+  })
 })
 
 describe('확대된 편집 화면 (2026-12)', () => {
@@ -212,7 +225,8 @@ describe('확대된 편집 화면 (2026-12)', () => {
     const url = new URL(link.getAttribute('href')!, 'https://asca.example')
     expect(url.pathname).toBe('/contact')
     expect(url.searchParams.get('topic')).toBe('other')
-    expect(url.searchParams.get('about')).toBe('작가 프로필 수정 요청 — 작가')
+    // 이름은 주소에 넣지 않는다 — 주소는 서버 기록·방문 분석에 남는다
+    expect(url.searchParams.get('about')).toBe('작가 프로필 수정 요청')
   })
 
   it('입력 칸보다 먼저, 휴대전화·주소 같은 개인정보를 넣지 말라는 안내를 보여 준다', async () => {
@@ -249,6 +263,33 @@ describe('확대된 편집 화면 (2026-12)', () => {
     expect(uploadArtistPortrait).toHaveBeenCalledWith(id, file)
     expect(await screen.findByText('profileEditorPhotoSaved')).toBeInTheDocument()
     expect(screen.getByRole('img', { name: '작가' })).toHaveAttribute('src', url)
+  })
+
+  it('올리는 사이 다른 작가로 바뀌면 늦게 온 사진 응답을 버린다', async () => {
+    const pub = { ...profile, visibility: 'public' }
+    jest.mocked(fetchArtistProfile).mockResolvedValue({ data: pub, error: null })
+    let finish: (value: any) => void = () => undefined
+    jest.mocked(uploadArtistPortrait).mockReturnValue(new Promise(resolve => (finish = resolve)))
+    const { container, rerender } = render(<ProfileEditClient />)
+    await screen.findByRole('button', { name: 'profileEditorPhotoUpload' })
+    const input = container.querySelector('input[type="file"]') as HTMLInputElement
+    await act(async () => {
+      fireEvent.change(input, { target: { files: [new File(['x'], 'me.jpg')] } })
+    })
+    const other = { ...pub, id: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', name: '다른 작가' }
+    jest.mocked(useAccount).mockReturnValue({
+      isLoaded: true,
+      isSignedIn: true,
+      user: { id: 'new-account', artistIds: [other.id] },
+    } as any)
+    jest.mocked(fetchArtistProfile).mockResolvedValue({ data: other, error: null })
+    rerender(<ProfileEditClient />)
+    await waitFor(() => expect(screen.getByLabelText('profileEditorName')).toHaveValue('다른 작가'))
+    await act(async () => {
+      finish({ data: { ...pub, profileImage: 'https://cdn.example/late.webp' }, error: null })
+    })
+    expect(screen.getByLabelText('profileEditorName')).toHaveValue('다른 작가')
+    expect(container.innerHTML).not.toContain('late.webp')
   })
 
   it('올리기 실패 이유를 알려 주고 성공이라고 하지 않는다', async () => {

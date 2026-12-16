@@ -20,6 +20,7 @@ const profileEditor: Record<string, string> = {
   profileEditorHidden: 'Hidden',
   profileEditorVisibilityHelp: 'Visibility follows membership and dues rules.',
   profileEditorSaved: 'Profile saved.',
+  profileEditorNoChanges: 'Nothing has changed.',
   profileEditorLoadError: 'The profile could not be loaded.',
   profileEditorOfficeFields: 'Managed by the association',
   profileEditorGrade: 'Grade',

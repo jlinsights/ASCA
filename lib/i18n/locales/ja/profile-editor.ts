@@ -20,6 +20,7 @@ const profileEditor: Record<string, string> = {
   profileEditorHidden: '非公開',
   profileEditorVisibilityHelp: '公開状態は会員等級と会費規定に従います。',
   profileEditorSaved: 'プロフィールを保存しました。',
+  profileEditorNoChanges: '変更された内容はありません。',
   profileEditorLoadError: 'プロフィールを読み込めませんでした。',
   profileEditorOfficeFields: '協会が管理する項目',
   profileEditorGrade: '等級',

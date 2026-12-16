@@ -24,6 +24,14 @@ const edit = {
   artist,
 }
 
+const ORIGINAL_SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL
+beforeAll(() => {
+  process.env.NEXT_PUBLIC_SUPABASE_URL = 'https://abc.supabase.co'
+})
+afterAll(() => {
+  process.env.NEXT_PUBLIC_SUPABASE_URL = ORIGINAL_SUPABASE_URL
+})
+
 beforeEach(() => {
   fetchMock.mockReset()
   global.fetch = fetchMock
@@ -110,8 +118,11 @@ it('사진 변경은 주소 대신 전후 사진으로, 경력은 한 줄씩 보
   expect(item.getByText(/제10회 특선\s+제11회 입선/)).toBeInTheDocument()
 })
 
-it('우리 Storage 가 아닌 옛 사진 주소는 불러오지 않고 글자로 보여 준다', async () => {
-  const foreign = 'https://tracker.example/pixel.gif'
+it.each([
+  'https://tracker.example/pixel.gif',
+  'https://other.supabase.co/storage/v1/object/public/artist-images/profiles/x.webp',
+  'https://abc.supabase.co/storage/v1/object/public/other-bucket/x.webp',
+])('이 프로젝트 작가 사진 경로가 아닌 주소(%s)는 불러오지 않고 글자로 보여 준다', async foreign => {
   fetchMock.mockResolvedValueOnce(
     json({ data: [{ ...edit, changes: { profile_image: { before: foreign, after: null } } }] })
   )
