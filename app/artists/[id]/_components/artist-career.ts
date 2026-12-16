@@ -37,7 +37,7 @@ function withoutYearParen(text: string): string {
     .trim()
 }
 
-function isCareerLine(line: string): boolean {
+export function isCareerLine(line: string): boolean {
   if (line.length > MAX_ENTRY_LENGTH || PROSE_TAIL.test(line)) return false
   if (BULLET.test(line)) return true
   return YEAR.test(line) && CAREER_WORD.test(line)

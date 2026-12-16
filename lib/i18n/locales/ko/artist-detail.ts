@@ -36,6 +36,7 @@ const artistDetail: Record<string, string> = {
   adGateSignIn: '로그인',
   adGateSignUp: '회원가입',
   adGatePortrait: '작가 사진',
+  adGateBio: '소개 전문',
   adGateCareer: '경력 {count}건',
   adGateWorks: '작품 {count}점',
 }

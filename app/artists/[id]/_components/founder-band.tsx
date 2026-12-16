@@ -8,22 +8,31 @@ import type { Language } from '@/lib/i18n/types'
  * 작업실 사진 한 장과 협회에서의 자리, 개인 홈페이지(seonggok.com) 하나만 둔다.
  * 다른 작가와 같은 圖錄 판형을 쓰되 금색 선·創 표지로 한 단계 높인다.
  */
-export function FounderBand({ language }: { language: Language }) {
+export function FounderBand({
+  language,
+  photo = true,
+}: {
+  language: Language
+  /** 로그인하지 않은 방문자에게는 작업실 사진을 보내지 않는다 */
+  photo?: boolean
+}) {
   return (
     <section className='ap-section ap-founder' aria-labelledby='ap-founder-title'>
       <div className='ap-founder__layout'>
-        <figure className='ap-founder__photo'>
-          <span className='ap-founder__mat'>
-            <Image
-              src={FOUNDER.photo.src}
-              alt={FOUNDER.photo.alt[language]}
-              width={FOUNDER.photo.width}
-              height={FOUNDER.photo.height}
-              sizes='(max-width: 767px) 80vw, 340px'
-              className='ap-founder__img'
-            />
-          </span>
-        </figure>
+        {photo && (
+          <figure className='ap-founder__photo'>
+            <span className='ap-founder__mat'>
+              <Image
+                src={FOUNDER.photo.src}
+                alt={FOUNDER.photo.alt[language]}
+                width={FOUNDER.photo.width}
+                height={FOUNDER.photo.height}
+                sizes='(max-width: 767px) 80vw, 340px'
+                className='ap-founder__img'
+              />
+            </span>
+          </figure>
+        )}
         <div className='ap-founder__text'>
           <p className='ap-founder__badge'>
             <span className='ap-founder__seal' lang='zh-Hant' aria-hidden='true'>

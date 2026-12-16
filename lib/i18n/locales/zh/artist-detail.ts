@@ -34,6 +34,7 @@ const artistDetail: Record<string, string> = {
   adGateSignIn: '登入',
   adGateSignUp: '註冊',
   adGatePortrait: '作家照片',
+  adGateBio: '完整介紹',
   adGateCareer: '經歷 {count} 項',
   adGateWorks: '作品 {count} 件',
 }

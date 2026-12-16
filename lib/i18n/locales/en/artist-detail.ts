@@ -35,6 +35,7 @@ const artistDetail: Record<string, string> = {
   adGateSignIn: 'Sign in',
   adGateSignUp: 'Sign up',
   adGatePortrait: 'Artist photo',
+  adGateBio: 'Full introduction',
   adGateCareer: '{count} career entries',
   adGateWorks: '{count} works',
 }

@@ -7,6 +7,7 @@ type Translate = (key: string) => string
 function lockedSummary(locked: ArtistLocked, t: Translate): string {
   const parts = [
     locked.portrait ? t('adGatePortrait') : null,
+    locked.bio ? t('adGateBio') : null,
     locked.career > 0 ? t('adGateCareer').replace('{count}', String(locked.career)) : null,
     locked.works > 0 ? t('adGateWorks').replace('{count}', String(locked.works)) : null,
   ].filter((part): part is string => Boolean(part))

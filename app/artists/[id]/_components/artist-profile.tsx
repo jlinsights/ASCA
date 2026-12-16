@@ -198,7 +198,7 @@ export function ArtistProfile({
         crumbLabel={t('adCrumbList')}
       />
 
-      {founder && <FounderBand language={language} />}
+      {founder && <FounderBand language={language} photo={!locked} />}
 
       {locked && <ArtistLoginGate locked={locked} returnPath={returnPath} t={t} />}
 

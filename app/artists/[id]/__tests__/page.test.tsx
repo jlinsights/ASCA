@@ -520,6 +520,47 @@ describe('로그인 안내 — 로그인하지 않은 방문자', () => {
     expect(screen.queryByRole('link', { name: '로그인' })).not.toBeInTheDocument()
   })
 
+  it('창립자 띠의 작업실 사진도 보내지 않고, 사진을 로그인 항목으로 센다', async () => {
+    getArtist.mockResolvedValue({
+      ...artistRow,
+      slug: 'lim-hyun-ki',
+      bio: '서예를 오래 익혔다.',
+      profile_image: null,
+      title: null,
+    })
+    worksQuery.mockResolvedValue({ data: [], error: null })
+    const { container } = render(await ArtistPage(params('lim-hyun-ki')))
+    expect(screen.getByRole('region', { name: '협회를 세운 분' })).toBeInTheDocument()
+    expect(container.innerHTML).not.toContain('/images/artists/lim-hyun-ki/studio.jpg')
+    expect(screen.getByText('작가 사진')).toBeInTheDocument()
+  })
+
+  it('소개 없이 경력 한 줄만 있으면 그 줄을 소개·검색 설명에 쓰지 않고 소개 전문으로 가린다', async () => {
+    const lone = '• 제10회(2013) 동양서예대전 특선'
+    getArtist.mockResolvedValue({ ...artistRow, bio: lone, profile_image: null, awards: [] })
+    worksQuery.mockResolvedValue({ data: [], error: null })
+    const { container } = render(await ArtistPage(params('jeongam')))
+    expect(container.innerHTML).not.toContain('동양서예대전 특선')
+    expect(screen.getByText('소개 전문')).toBeInTheDocument()
+    const meta = await generateMetadata(params('jeongam'))
+    expect(meta.description).not.toContain('동양서예대전')
+  })
+
+  it('사진·경력·작품이 없어도 소개 뒷문단이 가려지면 로그인 안내를 띄운다', async () => {
+    getArtist.mockResolvedValue({
+      ...artistRow,
+      bio: '첫 소개 문단.\n\n둘째 소개 문단.',
+      profile_image: null,
+      awards: [],
+    })
+    worksQuery.mockResolvedValue({ data: [], error: null })
+    const { container } = render(await ArtistPage(params('jeongam')))
+    expect(screen.getByText('첫 소개 문단.')).toBeInTheDocument()
+    expect(container.innerHTML).not.toContain('둘째 소개 문단.')
+    expect(screen.getByText('소개 전문')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: '로그인' })).toBeInTheDocument()
+  })
+
   it('검색 설명에는 경력 줄 없이 소개 첫 문단만, 공유 이미지에 작가 사진을 쓰지 않는다', async () => {
     const meta = await generateMetadata(params('jeongam'))
     expect(meta.description).toBe('서예를 오래 익혔다.')

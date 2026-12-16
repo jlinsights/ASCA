@@ -1,5 +1,6 @@
 import type { ArtistDbRow } from '@/lib/api/artist-mapper'
-import { parseArtistCareer } from './artist-career'
+import { isFounder } from '@/lib/content/founder'
+import { isCareerLine, parseArtistCareer } from './artist-career'
 import type { ArtistWork } from './artist-works'
 
 /** 로그인하지 않은 방문자에게 가린 것 — 화면은 개수만 보여 주고 내용은 보내지 않는다 */
@@ -7,6 +8,8 @@ export interface ArtistLocked {
   works: number
   career: number
   portrait: boolean
+  /** 소개가 첫 문단 뒤로 더 있다(어느 언어든) */
+  bio: boolean
 }
 
 export interface ArtistTeaser {
@@ -16,9 +19,22 @@ export interface ArtistTeaser {
   locked: ArtistLocked | null
 }
 
+/** 소개 문단 — 경력 줄만으로 된 문단은 빼고(parseArtistCareer 는 경력 한 줄을 문단으로 되돌린다) */
+function introParagraphs(bio: string | null | undefined): string[] {
+  return parseArtistCareer(bio)
+    .paragraphs.map(paragraph => paragraph.trim())
+    .filter(paragraph => paragraph && !paragraph.split('\n').every(isCareerLine))
+}
+
 /** 소개 글의 첫 문단만 — 경력 연보 줄은 넣지 않는다 */
 export function artistIntro(bio: string | null | undefined): string | null {
-  return parseArtistCareer(bio).paragraphs[0]?.trim() || null
+  return introParagraphs(bio)[0] || null
+}
+
+/** 공개용 첫 문단 말고 남는 글이 있는가 — 둘째 문단이나 경력 한 줄 */
+function bioCut(bio: string | null | undefined): boolean {
+  const all = parseArtistCareer(bio).paragraphs.filter(paragraph => paragraph.trim())
+  return all.length > (artistIntro(bio) ? 1 : 0)
 }
 
 /**
@@ -33,9 +49,11 @@ export function toArtistTeaser(artist: ArtistDbRow, works: ArtistWork[]): Artist
   const locked: ArtistLocked = {
     works: works.length,
     career: career.entries.length,
-    portrait: Boolean(artist.profile_image),
+    // 창립자는 프로필 사진 대신 작업실 사진을 띠에 쓴다 — 그것도 사진이다
+    portrait: Boolean(artist.profile_image) || isFounder(artist.slug),
+    bio: [artist.bio, artist.bio_en, artist.bio_ja, artist.bio_zh].some(bioCut),
   }
-  const hidden = locked.works > 0 || locked.career > 0 || locked.portrait
+  const hidden = locked.works > 0 || locked.career > 0 || locked.portrait || locked.bio
   return {
     artist: {
       ...artist,

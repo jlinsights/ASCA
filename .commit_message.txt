@@ -1,1 +1,1 @@
-🔒 Ask signed-out visitors to sign in for artist photos, career and works, and return them to the artist page
+🔒 Hide the founder studio photo, career-only intros and cut bio paragraphs from signed-out visitors, and 404 unknown portfolio links before asking to sign in
