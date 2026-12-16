@@ -1,6 +1,7 @@
 import type { ArtistDbRow } from '@/lib/api/artist-mapper'
 import { isFounder } from '@/lib/content/founder'
-import { isCareerLine, parseArtistCareer } from './artist-career'
+import { isCareerItem, parseArtistCareer } from './artist-career'
+import type { ArtistRail } from '../../_components/load-artist-rails'
 import type { ArtistWork } from './artist-works'
 
 /** 로그인하지 않은 방문자에게 가린 것 — 화면은 개수만 보여 주고 내용은 보내지 않는다 */
@@ -23,7 +24,7 @@ export interface ArtistTeaser {
 function introParagraphs(bio: string | null | undefined): string[] {
   return parseArtistCareer(bio)
     .paragraphs.map(paragraph => paragraph.trim())
-    .filter(paragraph => paragraph && !paragraph.split('\n').every(isCareerLine))
+    .filter(paragraph => paragraph && !paragraph.split('\n').every(isCareerItem))
 }
 
 /** 소개 글의 첫 문단만 — 경력 연보 줄은 넣지 않는다 */
@@ -31,10 +32,15 @@ export function artistIntro(bio: string | null | undefined): string | null {
   return introParagraphs(bio)[0] || null
 }
 
-/** 공개용 첫 문단 말고 남는 글이 있는가 — 둘째 문단이나 경력 한 줄 */
-function bioCut(bio: string | null | undefined): boolean {
-  const all = parseArtistCareer(bio).paragraphs.filter(paragraph => paragraph.trim())
-  return all.length > (artistIntro(bio) ? 1 : 0)
+/**
+ * 공개용 첫 문단 말고 남는 글이 있는가 — 둘째 문단이나 경력 한 줄.
+ * 번역 소개는 경력 건수에 들어가지 않으므로(건수는 한국어 bio 로 센다) 연보 줄도 가린 글로 본다.
+ */
+function bioCut(bio: string | null | undefined, countEntries: boolean): boolean {
+  const parsed = parseArtistCareer(bio)
+  const all = parsed.paragraphs.filter(paragraph => paragraph.trim()).length
+  const entries = countEntries ? parsed.entries.length : 0
+  return all + entries > (artistIntro(bio) ? 1 : 0)
 }
 
 /**
@@ -51,7 +57,9 @@ export function toArtistTeaser(artist: ArtistDbRow, works: ArtistWork[]): Artist
     career: career.entries.length,
     // 창립자는 프로필 사진 대신 작업실 사진을 띠에 쓴다 — 그것도 사진이다
     portrait: Boolean(artist.profile_image) || isFounder(artist.slug),
-    bio: [artist.bio, artist.bio_en, artist.bio_ja, artist.bio_zh].some(bioCut),
+    bio:
+      bioCut(artist.bio, false) ||
+      [artist.bio_en, artist.bio_ja, artist.bio_zh].some(text => bioCut(text, true)),
   }
   const hidden = locked.works > 0 || locked.career > 0 || locked.portrait || locked.bio
   return {
@@ -67,5 +75,14 @@ export function toArtistTeaser(artist: ArtistDbRow, works: ArtistWork[]): Artist
     },
     works: [],
     locked: hidden ? locked : null,
+  }
+}
+
+/** 로그인하지 않은 방문자에게 보내는 함께 보는 작가 — 카드에 쓰지 않는 소개·수상은 비운다 */
+export function toTeaserRail(rail: ArtistRail | null): ArtistRail | null {
+  if (!rail) return null
+  return {
+    ...rail,
+    items: rail.items.map(item => ({ ...item, artist: { ...item.artist, bio: null, awards: [] } })),
   }
 }

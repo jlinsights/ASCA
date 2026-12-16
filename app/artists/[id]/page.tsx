@@ -9,7 +9,7 @@ import { artistNativeName } from '@/lib/api/artist-name'
 import { ArtistProfile } from './_components/artist-profile'
 import { canonicalArtistPath } from './_components/canonical-artist-path'
 import { loadRelatedArtists } from './_components/load-related-artists'
-import { artistIntro, toArtistTeaser } from './_components/artist-teaser'
+import { artistIntro, toArtistTeaser, toTeaserRail } from './_components/artist-teaser'
 import { signedIn } from './_components/signed-in'
 import {
   orderWorks,
@@ -89,7 +89,7 @@ export default async function ArtistPage({ params }: PageProps) {
     <ArtistProfile
       artist={teaser.artist}
       works={teaser.works}
-      related={related}
+      related={toTeaserRail(related)}
       locked={teaser.locked}
       returnPath={`/artists/${artist.slug ?? artist.id}`}
     />

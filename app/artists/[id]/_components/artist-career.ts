@@ -43,6 +43,18 @@ export function isCareerLine(line: string): boolean {
   return YEAR.test(line) && CAREER_WORD.test(line)
 }
 
+const SENTENCE_END = /[.。!?！？]$/
+const SHORT_ITEM = 60
+
+/**
+ * 공개 소개에서 뺄 경력 항목 — 연보 줄에 더해, 연도 없이 한 줄로 적은 학력·수상·직함
+ * ('고려대학교 경영대학원 수료'). 문장 부호로 끝나는 산문은 소개로 둔다.
+ */
+export function isCareerItem(line: string): boolean {
+  if (isCareerLine(line)) return true
+  return line.length <= SHORT_ITEM && CAREER_WORD.test(line) && !SENTENCE_END.test(line)
+}
+
 function toEntry(raw: string): CareerEntry {
   const text = raw.replace(BULLET, '').trim()
   return { year: yearOf(text), text: withoutYearParen(text) || text }

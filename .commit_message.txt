@@ -1,1 +1,1 @@
-🔒 Hide the founder studio photo, career-only intros and cut bio paragraphs from signed-out visitors, and 404 unknown portfolio links before asking to sign in
+🔒 Keep year-less career lines and related-artist bios out of the signed-out artist page, and flag career found only in translations
