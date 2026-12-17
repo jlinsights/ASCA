@@ -1,1 +1,1 @@
-📜 Expand the special appointment summary in the qualifications guide, in four languages
+🖼️ Upload artwork images only for published works by public artists, skip existing images unless --replace, and page past 1,000 artworks

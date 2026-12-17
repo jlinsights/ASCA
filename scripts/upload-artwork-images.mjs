@@ -10,6 +10,11 @@
  *   node scripts/upload-artwork-images.mjs            # 미리 보기 — 무엇이 어느 작품에 붙는지만 출력
  *   node scripts/upload-artwork-images.mjs --apply    # 업로드 + artworks.images 갱신 (백업 먼저)
  *   --dir <폴더>   원본 폴더를 바꾼다 (기본 public/images/artworks/originals)
+ *   --replace      이미 이미지가 있는 작품도 교체한다 (기본은 건너뜀)
+ *
+ * 공개 버킷이라 화면에 나오는 작품, 즉 공개 작가의 게시 작품에만 올린다.
+ * 숨김 작가·게시 전 작품은 연결돼도 건너뛴다 (scripts/lib/artwork-upload-targets.js).
+ * 하위 폴더(예: review/)는 읽지 않는다.
  *
  * 원본(긴 변 2400px WebP)과 함께 카드용 썸네일(긴 변 1024px)도 만들어 images.main.thumbnailPath 에 적는다.
  * 둘 다 실행마다 새 이름(main-<run>.webp, thumb-<run>.webp)으로 올려 덮어쓰지 않는다 — CDN 이 옛 그림을 주지 않게.
@@ -28,6 +33,7 @@ import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
 import { createClient } from '@supabase/supabase-js'
 import thumbs from './lib/artwork-thumbs.js'
+import uploadTargets from './lib/artwork-upload-targets.js'
 
 const PROJECT_REF = 'caxjyimsuvjnbmjoxfad' // ASCA-2026
 const SUPABASE_URL = `https://${PROJECT_REF}.supabase.co`
@@ -52,6 +58,8 @@ const sourceDir =
     ? path.resolve(process.argv[dirFlag + 1])
     : path.join(root, 'public/images/artworks/originals')
 const apply = process.argv.includes('--apply')
+const replace = process.argv.includes('--replace')
+const { splitTargets } = uploadTargets
 
 // 미리 보기와 업로드가 같은 행을 보도록 둘 다 서비스 키로 읽는다 (공개 키는 RLS 로 일부만 보인다)
 const key = process.env.ASCA_SUPABASE_SERVICE_ROLE_KEY
@@ -76,10 +84,20 @@ function listSourceFiles() {
     .sort()
 }
 
+// PostgREST 는 한 번에 최대 1,000행만 준다 — 작품이 그보다 많아도 전부 대조하도록 나눠 읽는다
+const PAGE = 1000
 async function loadArtworks() {
-  const { data, error } = await supabase.from('artworks').select('id,title,images')
-  if (error) throw new Error(`작품 목록 조회 실패: ${error.message}`)
-  return data
+  const rows = []
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await supabase
+      .from('artworks')
+      .select('id,title,images,status,artist:artists(visibility)')
+      .order('id')
+      .range(from, from + PAGE - 1)
+    if (error) throw new Error(`작품 목록 조회 실패: ${error.message}`)
+    rows.push(...data)
+    if (data.length < PAGE) return rows
+  }
 }
 
 function matchFiles(files, artworks) {
@@ -228,15 +246,22 @@ if (duplicates.length) {
   process.exit(1)
 }
 
+const { targets, skipped } = splitTargets(matched, { replace })
+const skipCounts = new Map()
+for (const s of skipped) skipCounts.set(s.reason, (skipCounts.get(s.reason) ?? 0) + 1)
+console.log(`\n올릴 대상 ${targets.length} · 건너뜀 ${skipped.length}`)
+for (const [reason, count] of skipCounts) console.log(`  - ${reason}: ${count}`)
+for (const t of targets) console.log(`  ⬆ ${t.file} → ${t.artwork.title}`)
+
 if (!apply) {
   console.log('\n미리 보기입니다. 올리려면 --apply 를 붙여 다시 실행하세요.')
   process.exit(0)
 }
-if (matched.length === 0) process.exit(0)
+if (targets.length === 0) process.exit(0)
 
-console.log(`\n백업: ${writeBackup(matched)}`)
+console.log(`\n백업: ${writeBackup(targets)}`)
 let failed = 0
-for (const m of matched) {
+for (const m of targets) {
   try {
     const r = await uploadOne(m)
     const thumbNote = r.thumbKb === null ? '썸네일 없음(원본이 작음)' : `썸네일 ${r.thumbKb}KB`
@@ -246,5 +271,5 @@ for (const m of matched) {
     console.error(`  ❌ ${error.message}`)
   }
 }
-console.log(`\n완료: ${matched.length - failed}/${matched.length}`)
+console.log(`\n완료: ${targets.length - failed}/${targets.length}`)
 process.exit(failed ? 1 : 0)
