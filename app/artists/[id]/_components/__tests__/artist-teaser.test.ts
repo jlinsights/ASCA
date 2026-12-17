@@ -52,6 +52,11 @@ describe('공개 소개(artistIntro)', () => {
     expect(artistIntro(bio)).toBe(bio)
   })
 
+  it('학력·직함 낱말 바로 뒤에서 줄을 바꾼 소개 문장도 두 줄 모두 남긴다', () => {
+    const bio = '어릴 때 다니던 학교\n근처에서 처음 붓을 잡았습니다.'
+    expect(artistIntro(bio)).toBe(bio)
+  })
+
   it('서술형으로 적은 수상 이력은 계속 소개에서 뺀다', () => {
     expect(artistIntro('대한민국 동양서예대전에서 특선했다')).toBeNull()
   })

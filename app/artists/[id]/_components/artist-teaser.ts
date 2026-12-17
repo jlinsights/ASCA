@@ -30,7 +30,8 @@ function introParagraphs(bio: string | null | undefined): string[] {
       paragraph
         .split('\n')
         .map(line => line.trim())
-        .filter(line => line && !isCareerItem(line))
+        .filter(Boolean)
+        .filter((line, i, lines) => !isCareerItem(line, lines[i + 1]))
         .join('\n')
     )
     .filter(Boolean)
