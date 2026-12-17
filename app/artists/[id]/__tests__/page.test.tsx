@@ -8,6 +8,7 @@ const BASE = 'https://caxjyimsuvjnbmjoxfad.supabase.co'
 const getArtist = jest.fn()
 const worksQuery = jest.fn()
 const loadRelated = jest.fn()
+const getAccount = jest.fn()
 
 const redirect = jest.fn()
 jest.mock('next/navigation', () => ({
@@ -30,6 +31,7 @@ jest.mock('@/contexts/language-context', () => {
 })
 jest.mock('@/lib/utils/logger', () => ({ log: { error: jest.fn() } }))
 jest.mock('@/lib/api/artists', () => ({ getArtist: (key: string) => getArtist(key) }))
+jest.mock('@/lib/auth/server', () => ({ getAccount: () => getAccount() }))
 jest.mock('../_components/load-related-artists', () => ({
   loadRelatedArtists: (...args: unknown[]) => loadRelated(...args),
 }))
@@ -107,6 +109,8 @@ beforeEach(() => {
   getArtist.mockReset().mockResolvedValue(artistRow)
   worksQuery.mockReset().mockResolvedValue({ data: works, error: null })
   loadRelated.mockReset().mockResolvedValue(null)
+  // 기본은 로그인한 이용자 — 로그인하지 않은 방문자는 아래 '로그인 안내' 묶음에서 따로 본다
+  getAccount.mockReset().mockResolvedValue({ id: 'account-1', artistIds: [] })
   redirect.mockReset()
 })
 
@@ -442,5 +446,127 @@ describe('대표 주소로 옮기기', () => {
     getArtist.mockResolvedValue({ ...artistRow, slug: null })
     await renderPage(ARTIST)
     expect(redirect).not.toHaveBeenCalled()
+  })
+})
+
+describe('로그인 안내 — 로그인하지 않은 방문자', () => {
+  const careerBio =
+    '서예를 오래 익혔다.\n제10회(2013) 동양서예대전 특선\n제11회(2014) 동양서예대전 삼체상'
+
+  beforeEach(() => {
+    getAccount.mockResolvedValue(null)
+    getArtist.mockResolvedValue({ ...artistRow, bio: careerBio, awards: ['대상'] })
+  })
+
+  it('이름·아호·등급·소개 첫 문단은 보이고, 사진·경력·작품은 HTML 에도 없다', async () => {
+    const { container } = render(await ArtistPage(params('jeongam')))
+    expect(screen.getAllByText('金炯石').length).toBeGreaterThan(0)
+    expect(screen.getByText('초대작가 · 심사위원')).toBeInTheDocument()
+    expect(screen.getByText('서예를 오래 익혔다.')).toBeInTheDocument()
+    const html = container.innerHTML
+    expect(html).not.toContain(PHOTO)
+    expect(html).not.toContain('동양서예대전 특선')
+    expect(html).not.toContain('대상')
+    expect(html).not.toContain('獨逍遙')
+    expect(html).not.toContain('artwork-images')
+  })
+
+  it('가린 항목의 개수와 돌아올 주소를 단 로그인·가입 링크를 보여 준다', async () => {
+    render(await ArtistPage(params('jeongam')))
+    expect(
+      screen.getByRole('heading', { name: '로그인하고 작가의 전체 프로필을 보세요' })
+    ).toBeInTheDocument()
+    expect(screen.getByText('작가 사진 · 경력 3건 · 작품 2점')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: '로그인' })).toHaveAttribute(
+      'href',
+      '/sign-in?next=%2Fartists%2Fjeongam'
+    )
+    expect(screen.getByRole('link', { name: '회원가입' })).toHaveAttribute(
+      'href',
+      '/sign-up?next=%2Fartists%2Fjeongam'
+    )
+    // 비어 있다는 안내로 오해하지 않게 — 작품이 가려졌을 뿐이다
+    expect(screen.queryByText('공개된 작품이 아직 없습니다.')).not.toBeInTheDocument()
+  })
+
+  it('slug 가 없으면 uuid 주소로 돌아온다', async () => {
+    getArtist.mockResolvedValue({ ...artistRow, slug: null })
+    render(await ArtistPage(params(ARTIST)))
+    expect(screen.getByRole('link', { name: '로그인' })).toHaveAttribute(
+      'href',
+      `/sign-in?next=%2Fartists%2F${ARTIST}`
+    )
+  })
+
+  it('가릴 것이 없으면 로그인 안내를 띄우지 않는다', async () => {
+    getArtist.mockResolvedValue({ ...artistRow, bio: '서예를 오래 익혔다.', profile_image: null })
+    worksQuery.mockResolvedValue({ data: [], error: null })
+    render(await ArtistPage(params('jeongam')))
+    expect(screen.queryByRole('link', { name: '로그인' })).not.toBeInTheDocument()
+  })
+
+  it('계정을 못 읽으면 로그인하지 않은 것으로 본다', async () => {
+    getAccount.mockRejectedValue(new Error('auth down'))
+    const { container } = render(await ArtistPage(params('jeongam')))
+    expect(container.innerHTML).not.toContain(PHOTO)
+    expect(screen.getByRole('link', { name: '로그인' })).toBeInTheDocument()
+  })
+
+  it('로그인한 이용자에게는 안내 없이 전체를 보여 준다', async () => {
+    getAccount.mockResolvedValue({ id: 'account-1', artistIds: [] })
+    render(await ArtistPage(params('jeongam')))
+    expect(screen.getByRole('img', { name: '김형석' })).toHaveAttribute('src', PHOTO)
+    expect(screen.getByText('제10회 동양서예대전 특선')).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: '로그인' })).not.toBeInTheDocument()
+  })
+
+  it('창립자 띠의 작업실 사진도 보내지 않고, 사진을 로그인 항목으로 센다', async () => {
+    getArtist.mockResolvedValue({
+      ...artistRow,
+      slug: 'lim-hyun-ki',
+      bio: '서예를 오래 익혔다.',
+      profile_image: null,
+      title: null,
+    })
+    worksQuery.mockResolvedValue({ data: [], error: null })
+    const { container } = render(await ArtistPage(params('lim-hyun-ki')))
+    expect(screen.getByRole('region', { name: '협회를 세운 분' })).toBeInTheDocument()
+    expect(container.innerHTML).not.toContain('/images/artists/lim-hyun-ki/studio.jpg')
+    // 사진 열이 비지 않게 글을 한 열로
+    expect(container.querySelector('.ap-founder__layout--text')).not.toBeNull()
+    expect(screen.getByText('작가 사진')).toBeInTheDocument()
+  })
+
+  it('소개 없이 경력 한 줄만 있으면 그 줄을 소개·검색 설명에 쓰지 않고 소개 전문으로 가린다', async () => {
+    const lone = '• 제10회(2013) 동양서예대전 특선'
+    getArtist.mockResolvedValue({ ...artistRow, bio: lone, profile_image: null, awards: [] })
+    worksQuery.mockResolvedValue({ data: [], error: null })
+    const { container } = render(await ArtistPage(params('jeongam')))
+    expect(container.innerHTML).not.toContain('동양서예대전 특선')
+    expect(screen.getByText('소개 전문')).toBeInTheDocument()
+    const meta = await generateMetadata(params('jeongam'))
+    expect(meta.description).not.toContain('동양서예대전')
+  })
+
+  it('사진·경력·작품이 없어도 소개 뒷문단이 가려지면 로그인 안내를 띄운다', async () => {
+    getArtist.mockResolvedValue({
+      ...artistRow,
+      bio: '첫 소개 문단.\n\n둘째 소개 문단.',
+      profile_image: null,
+      awards: [],
+    })
+    worksQuery.mockResolvedValue({ data: [], error: null })
+    const { container } = render(await ArtistPage(params('jeongam')))
+    expect(screen.getByText('첫 소개 문단.')).toBeInTheDocument()
+    expect(container.innerHTML).not.toContain('둘째 소개 문단.')
+    expect(screen.getByText('소개 전문')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: '로그인' })).toBeInTheDocument()
+  })
+
+  it('검색 설명에는 경력 줄 없이 소개 첫 문단만, 공유 이미지에 작가 사진을 쓰지 않는다', async () => {
+    const meta = await generateMetadata(params('jeongam'))
+    expect(meta.description).toBe('서예를 오래 익혔다.')
+    expect(meta.openGraph).toBeUndefined()
+    expect(meta.alternates?.canonical).toBe('/artists/jeongam')
   })
 })

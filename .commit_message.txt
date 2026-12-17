@@ -1,1 +1,1 @@
-♿ Keep an uncertain portrait upload, shrink only supported photo formats, and take the hidden file input out of the tab order
+🔀 Merge main (artist login gate) into the artist self-service branch

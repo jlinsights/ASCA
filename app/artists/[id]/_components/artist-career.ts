@@ -19,6 +19,10 @@ export interface ArtistCareer {
 const YEAR = /(?<!\d)((?:19|20)\d{2})(?!\d)/
 const CAREER_WORD =
   /회|展|전|賞|상|선|출품|수상|초대|위원|회원|역임|졸업|수료|개인전|강사|협회|대회|공모/
+/** 영어 소개(bio_en)의 경력 낱말 — 'Special Award, 2013 National Calligraphy Exhibition' */
+const CAREER_WORD_EN =
+  /\b(?:exhibitions?|awards?|prizes?|competitions?|contests?|selected|grand|special|members?|judges?|jurors?|graduated?|solo|invited|biennale|director|president|instructor)\b/i
+const hasCareerWord = (line: string) => CAREER_WORD.test(line) || CAREER_WORD_EN.test(line)
 const BULLET = /^[•·∙▪◦○●\-–—*]\s*/
 /** 산문 문장 중간에서 끊긴 줄(쉼표로 끝남)은 연보가 아니다 */
 const PROSE_TAIL = /[，,、]$/
@@ -37,10 +41,25 @@ function withoutYearParen(text: string): string {
     .trim()
 }
 
-function isCareerLine(line: string): boolean {
+export function isCareerLine(line: string): boolean {
   if (line.length > MAX_ENTRY_LENGTH || PROSE_TAIL.test(line)) return false
   if (BULLET.test(line)) return true
+  // 연보로 나누는 것은 한글·한자 경력 낱말만 — 영어 낱말을 넣으면 로그인한 화면의 영문 소개 순서가 바뀐다
   return YEAR.test(line) && CAREER_WORD.test(line)
+}
+
+const SENTENCE_END = /[.。!?！？]$/
+const SHORT_ITEM = 60
+
+/**
+ * 공개 소개에서 뺄 경력 항목 — 연보 줄에 더해, 연도 없이 한 줄로 적은 학력·수상·직함
+ * ('고려대학교 경영대학원 수료'). 문장 부호로 끝나는 산문은 소개로 둔다.
+ */
+export function isCareerItem(line: string): boolean {
+  if (isCareerLine(line)) return true
+  if (SENTENCE_END.test(line) || PROSE_TAIL.test(line) || !hasCareerWord(line)) return false
+  // 짧은 항목이거나, 연도가 있는 경력 줄(영어 포함)
+  return line.length <= SHORT_ITEM || (YEAR.test(line) && line.length <= MAX_ENTRY_LENGTH)
 }
 
 function toEntry(raw: string): CareerEntry {

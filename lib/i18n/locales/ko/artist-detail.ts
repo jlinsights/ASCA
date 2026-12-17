@@ -30,6 +30,15 @@ const artistDetail: Record<string, string> = {
   arRecentWorks: '새로 걸린 작품',
   arSeeAll: '모두 보기',
   arAllArtists: '모든 작가',
+  adGateTitle: '로그인하고 작가의 전체 프로필을 보세요',
+  adGateBody:
+    '로그인하면 이 페이지에서 작가 사진과 경력, 작품을 모두 볼 수 있습니다. 가입은 무료이며, 로그인하면 이 페이지로 돌아옵니다.',
+  adGateSignIn: '로그인',
+  adGateSignUp: '회원가입',
+  adGatePortrait: '작가 사진',
+  adGateBio: '소개 전문',
+  adGateCareer: '경력 {count}건',
+  adGateWorks: '작품 {count}점',
 }
 
 export default artistDetail
