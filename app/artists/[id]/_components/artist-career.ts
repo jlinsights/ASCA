@@ -61,9 +61,10 @@ const SHORT_ITEM = 60
 /**
  * 공개 소개에서 뺄 경력 항목 — 연보 줄에 더해, 연도 없이 한 줄로 적은 학력·수상·직함
  * ('고려대학교 경영대학원 수료'). 문장 부호로 끝나는 산문은 소개로 둔다.
- * next 는 같은 문단의 다음 줄 — 학력·직함 끝말만 걸린 줄이 소개 문장으로 이어지는지 본다.
+ * nextIsCareer 는 같은 문단의 다음 줄을 경력으로 뺐는지(마지막 줄이면 true) — 학력·직함 끝말만
+ * 걸린 줄이 소개 문장으로 이어지면 남긴다. 호출하는 쪽이 아래 줄부터 판정해 넘긴다.
  */
-export function isCareerItem(line: string, next?: string): boolean {
+export function isCareerItem(line: string, nextIsCareer = true): boolean {
   if (isCareerLine(line)) return true
   if (SENTENCE_END.test(line) || PROSE_TAIL.test(line)) return false
   const shortOrDated =
@@ -73,7 +74,7 @@ export function isCareerItem(line: string, next?: string): boolean {
   // 학위·직함으로 끝나는 한국어 명사형 항목만 — '대학에서 처음 붓을 잡고' 같은 소개 문장은 남긴다.
   // 다음 줄이 경력 항목이 아니면 줄바꿈된 소개 문장('어릴 때 다니던 학교' + '근처에서…')으로 보고 남긴다
   if (!CAREER_WORD_PROFILE.test(line) || !shortOrDated) return false
-  return next === undefined || isCareerItem(next)
+  return nextIsCareer
 }
 
 function toEntry(raw: string): CareerEntry {

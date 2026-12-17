@@ -57,6 +57,11 @@ describe('공개 소개(artistIntro)', () => {
     expect(artistIntro(bio)).toBe(bio)
   })
 
+  it('세 줄 이상으로 나뉜 소개 문장도 첫 줄부터 모두 남긴다', () => {
+    const bio = '어릴 때 다니던 학교\n옆에 있던 작은 서실\n덕분에 처음 붓을 잡았습니다.'
+    expect(artistIntro(bio)).toBe(bio)
+  })
+
   it('서술형으로 적은 수상 이력은 계속 소개에서 뺀다', () => {
     expect(artistIntro('대한민국 동양서예대전에서 특선했다')).toBeNull()
   })

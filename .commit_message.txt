@@ -1,1 +1,1 @@
-🧾 Keep intro sentences wrapped right after a study or title word
+🧾 Judge wrapped intro lines bottom-up so multi-line sentences stay whole
