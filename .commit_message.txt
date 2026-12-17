@@ -1,1 +1,1 @@
-🔒 Strip career lines mixed into the intro and English career lines from the signed-out artist page
+🩹 Keep English career words out of the shared bio parser and lay out the founder band in one column without the photo

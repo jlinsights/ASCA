@@ -18,7 +18,7 @@ export function FounderBand({
 }) {
   return (
     <section className='ap-section ap-founder' aria-labelledby='ap-founder-title'>
-      <div className='ap-founder__layout'>
+      <div className={photo ? 'ap-founder__layout' : 'ap-founder__layout ap-founder__layout--text'}>
         {photo && (
           <figure className='ap-founder__photo'>
             <span className='ap-founder__mat'>

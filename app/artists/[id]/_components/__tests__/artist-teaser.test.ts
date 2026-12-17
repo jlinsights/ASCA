@@ -1,5 +1,6 @@
 import type { ArtistDbRow } from '@/lib/api/artist-mapper'
 import type { ArtistRail } from '../../../_components/load-artist-rails'
+import { parseArtistCareer } from '../artist-career'
 import { artistIntro, toArtistTeaser, toTeaserRail } from '../artist-teaser'
 
 jest.mock('server-only', () => ({}))
@@ -35,6 +36,12 @@ describe('공개 소개(artistIntro)', () => {
     expect(artistIntro('She has practised calligraphy for decades.')).toBe(
       'She has practised calligraphy for decades.'
     )
+  })
+
+  it('영어 경력 낱말이 든 산문 문장은 로그인한 화면의 연보로 옮기지 않는다', () => {
+    const bio =
+      'In 2013, she began experimenting with ink for a special project.\nShe now teaches in Seoul.'
+    expect(parseArtistCareer(bio)).toEqual({ paragraphs: [bio], entries: [] })
   })
 
   it('문장으로 쓴 소개는 그대로 둔다', () => {

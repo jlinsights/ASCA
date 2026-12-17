@@ -44,7 +44,8 @@ function withoutYearParen(text: string): string {
 export function isCareerLine(line: string): boolean {
   if (line.length > MAX_ENTRY_LENGTH || PROSE_TAIL.test(line)) return false
   if (BULLET.test(line)) return true
-  return YEAR.test(line) && hasCareerWord(line)
+  // 연보로 나누는 것은 한글·한자 경력 낱말만 — 영어 낱말을 넣으면 로그인한 화면의 영문 소개 순서가 바뀐다
+  return YEAR.test(line) && CAREER_WORD.test(line)
 }
 
 const SENTENCE_END = /[.。!?！？]$/
@@ -56,7 +57,9 @@ const SHORT_ITEM = 60
  */
 export function isCareerItem(line: string): boolean {
   if (isCareerLine(line)) return true
-  return line.length <= SHORT_ITEM && hasCareerWord(line) && !SENTENCE_END.test(line)
+  if (SENTENCE_END.test(line) || PROSE_TAIL.test(line) || !hasCareerWord(line)) return false
+  // 짧은 항목이거나, 연도가 있는 경력 줄(영어 포함)
+  return line.length <= SHORT_ITEM || (YEAR.test(line) && line.length <= MAX_ENTRY_LENGTH)
 }
 
 function toEntry(raw: string): CareerEntry {

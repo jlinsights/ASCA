@@ -376,6 +376,10 @@
   padding-top: clamp(28px, 4vw, 48px);
   border-top: 3px solid var(--ap-accent-text);
 }
+/* 로그인하지 않아 작업실 사진을 빼면 글을 한 열로 */
+.ap-founder__layout--text {
+  grid-template-columns: minmax(0, 1fr);
+}
 .ap-founder__photo {
   margin: 0;
 }

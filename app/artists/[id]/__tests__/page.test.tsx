@@ -532,6 +532,8 @@ describe('로그인 안내 — 로그인하지 않은 방문자', () => {
     const { container } = render(await ArtistPage(params('lim-hyun-ki')))
     expect(screen.getByRole('region', { name: '협회를 세운 분' })).toBeInTheDocument()
     expect(container.innerHTML).not.toContain('/images/artists/lim-hyun-ki/studio.jpg')
+    // 사진 열이 비지 않게 글을 한 열로
+    expect(container.querySelector('.ap-founder__layout--text')).not.toBeNull()
     expect(screen.getByText('작가 사진')).toBeInTheDocument()
   })
 
