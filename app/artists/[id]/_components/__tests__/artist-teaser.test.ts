@@ -30,6 +30,47 @@ describe('공개 소개(artistIntro)', () => {
     )
   })
 
+  it('학력·직함 줄(연도 없음)도 소개로 쓰지 않는다', () => {
+    const bio = [
+      '미국 George Washington 대학 경영대학원 연수',
+      '연세대학교 산업대학원 건축공학 석사',
+      '톱밥건축사사무소 대표 건축사',
+    ].join('\n')
+    expect(artistIntro(bio)).toBeNull()
+    expect(toArtistTeaser({ ...row, bio }, []).artist.bio).toBeNull()
+  })
+
+  it('학력·직함 낱말이 든 소개 문장은 마침표가 없어도 소개로 둔다', () => {
+    expect(artistIntro('어릴 때 학교에서 붓글씨를 배웠습니다')).toBe(
+      '어릴 때 학교에서 붓글씨를 배웠습니다'
+    )
+    expect(artistIntro('대학 시절부터 서예를 익혔다')).toBe('대학 시절부터 서예를 익혔다')
+  })
+
+  it('줄을 바꿔 이어 쓴 소개 문장은 두 줄 모두 남긴다', () => {
+    const bio = '대학에서 처음 붓을 잡고\n지금도 매일 글씨를 씁니다.'
+    expect(artistIntro(bio)).toBe(bio)
+  })
+
+  it('학력·직함 낱말 바로 뒤에서 줄을 바꾼 소개 문장도 두 줄 모두 남긴다', () => {
+    const bio = '어릴 때 다니던 학교\n근처에서 처음 붓을 잡았습니다.'
+    expect(artistIntro(bio)).toBe(bio)
+  })
+
+  it('세 줄 이상으로 나뉜 소개 문장도 첫 줄부터 모두 남긴다', () => {
+    const bio = '어릴 때 다니던 학교\n옆에 있던 작은 서실\n덕분에 처음 붓을 잡았습니다.'
+    expect(artistIntro(bio)).toBe(bio)
+  })
+
+  it('서술형으로 적은 수상 이력은 계속 소개에서 뺀다', () => {
+    expect(artistIntro('대한민국 동양서예대전에서 특선했다')).toBeNull()
+  })
+
+  it('일본어·중국어 소개 문장은 학력 낱말이 있어도 남긴다', () => {
+    expect(artistIntro('在大學時開始研習書法')).toBe('在大學時開始研習書法')
+    expect(artistIntro('大学で教授に書を学ぶ')).toBe('大学で教授に書を学ぶ')
+  })
+
   it('영어 경력 줄도 소개로 쓰지 않는다', () => {
     expect(artistIntro('2013 National Calligraphy Exhibition — Special Award')).toBeNull()
     expect(artistIntro('Graduated from Korea University')).toBeNull()

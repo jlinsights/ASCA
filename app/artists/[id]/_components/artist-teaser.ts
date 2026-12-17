@@ -21,17 +21,32 @@ export interface ArtistTeaser {
 }
 
 /**
+ * 문단의 줄에서 경력 항목을 뺀다 — 아래 줄부터 판정해, 학력·직함 끝말로 끝난 줄이 소개 문장으로
+ * 이어지는지(다음 줄이 남는지)를 넘긴다. 여러 줄로 나뉜 한 문장이 중간부터 시작하지 않게.
+ */
+function withoutCareerItems(lines: string[]): string[] {
+  return lines.reduceRight<{ kept: string[]; nextIsCareer: boolean }>(
+    ({ kept, nextIsCareer }, line) => {
+      const career = isCareerItem(line, nextIsCareer)
+      return { kept: career ? kept : [line, ...kept], nextIsCareer: career }
+    },
+    { kept: [], nextIsCareer: true }
+  ).kept
+}
+
+/**
  * 소개 문단 — 경력 줄은 한 줄씩 뺀다. 소개 바로 아래 빈 줄 없이 붙은 경력도, 경력 한 줄을
  * 문단으로 되돌린 것(parseArtistCareer)도 남기지 않는다.
  */
 function introParagraphs(bio: string | null | undefined): string[] {
   return parseArtistCareer(bio)
     .paragraphs.map(paragraph =>
-      paragraph
-        .split('\n')
-        .map(line => line.trim())
-        .filter(line => line && !isCareerItem(line))
-        .join('\n')
+      withoutCareerItems(
+        paragraph
+          .split('\n')
+          .map(line => line.trim())
+          .filter(Boolean)
+      ).join('\n')
     )
     .filter(Boolean)
 }
