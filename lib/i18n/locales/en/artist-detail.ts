@@ -29,6 +29,15 @@ const artistDetail: Record<string, string> = {
   arRecentWorks: 'Newly hung works',
   arSeeAll: 'See all',
   arAllArtists: 'All artists',
+  adGateTitle: "Sign in to see the artist's full profile",
+  adGateBody:
+    "Sign in to see the artist's photo, career and works on this page. Signing up is free, and you will come back to this page after signing in.",
+  adGateSignIn: 'Sign in',
+  adGateSignUp: 'Sign up',
+  adGatePortrait: 'Artist photo',
+  adGateBio: 'Full introduction',
+  adGateCareer: '{count} career entries',
+  adGateWorks: '{count} works',
 }
 
 export default artistDetail

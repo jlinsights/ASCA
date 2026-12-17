@@ -13,6 +13,8 @@ import { parseArtistCareer } from './artist-career'
 import { ArtistHero, type ArtistHeroFact } from './artist-hero'
 import { workYearSpan, type ArtistWork } from './artist-works'
 import { FounderBand } from './founder-band'
+import { ArtistLoginGate } from './artist-login-gate'
+import type { ArtistLocked } from './artist-teaser'
 import { ArtistWorksWall, ShareButton } from './artist-works-wall'
 import { ArtistRails } from '../../_components/artist-rails'
 import type { ArtistRail } from '../../_components/load-artist-rails'
@@ -27,6 +29,10 @@ interface ArtistProfileProps {
   works: ArtistWork[]
   /** 함께 보는 작가 — 모자라거나 못 읽으면 null 이고 줄을 걸지 않는다 */
   related?: ArtistRail | null
+  /** 로그인하지 않은 방문자 — 가린 항목의 개수. 있으면 사진·경력·작품 대신 로그인 안내를 띄운다 */
+  locked?: ArtistLocked | null
+  /** 로그인·가입 뒤 돌아올 주소 */
+  returnPath?: string
 }
 
 const HAN = /[㐀-鿿豈-﫿]/
@@ -79,7 +85,13 @@ function showsHanjaMark(language: Language): boolean {
   return language === 'ko' || language === 'en'
 }
 
-export function ArtistProfile({ artist, works, related = null }: ArtistProfileProps) {
+export function ArtistProfile({
+  artist,
+  works,
+  related = null,
+  locked = null,
+  returnPath = '/artists',
+}: ArtistProfileProps) {
   const { language, t } = useLanguage() as { language: Language; t: Translate }
 
   const baseName = localized(language, {
@@ -111,13 +123,13 @@ export function ArtistProfile({ artist, works, related = null }: ArtistProfilePr
   const ledger: ArtistHeroFact[] = [
     {
       label: t('adLedgerWorks'),
-      value: works.length,
+      value: locked ? locked.works : works.length,
       unit: unitAfterNumber(t('adUnitWorks'), language),
     },
     { label: t('adLedgerYears'), value: workYearSpan(works) },
     {
       label: t('adLedgerCareer'),
-      value: career.entries.length,
+      value: locked ? locked.career : career.entries.length,
       unit: unitAfterNumber(t('adUnitCareer'), language),
     },
   ]
@@ -186,7 +198,9 @@ export function ArtistProfile({ artist, works, related = null }: ArtistProfilePr
         crumbLabel={t('adCrumbList')}
       />
 
-      {founder && <FounderBand language={language} />}
+      {founder && <FounderBand language={language} photo={!locked} />}
+
+      {locked && <ArtistLoginGate locked={locked} returnPath={returnPath} t={t} />}
 
       <div className='ap-actions'>
         {works.length > 0 && (
@@ -251,7 +265,7 @@ export function ArtistProfile({ artist, works, related = null }: ArtistProfilePr
         </section>
       )}
 
-      {works.length === 0 && (
+      {works.length === 0 && !locked && (
         <section className='ap-section ap-empty' aria-label={t('adEmptyLabel')}>
           <p className='ap-empty__text'>{hasAbout ? t('adEmptyNoWorks') : t('adEmptyPreparing')}</p>
           <Link href='/artists' className='ap-empty__link'>

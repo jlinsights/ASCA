@@ -42,6 +42,9 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
     retry: t('authNativeCaptchaRetry'),
   })
   const next = safeAuthRedirect(search.get('next'))
+  // 로그인↔가입을 오가도 돌아올 주소(next)를 잃지 않게 — 작가 페이지에서 온 방문자가 가입해도 그 페이지로 돌아온다
+  const keepNext = (path: string) =>
+    search.get('next') ? `${path}?next=${encodeURIComponent(next)}` : path
   const signup = mode === 'sign-up'
   const newPassword = signup || mode === 'reset'
   // 이메일은 주소가 아니라 이 탭 저장소로 넘긴다(email-handoff)
@@ -312,7 +315,7 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
         >
           {t('authNativeChangeEmail')}
         </Button>
-        <Link className='asca-auth__link block' href='/sign-in'>
+        <Link className='asca-auth__link block' href={keepNext('/sign-in')}>
           {t('authNativeBack')}
         </Link>
       </section>
@@ -329,7 +332,7 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
           </p>
           <p>{t('authNativeReturningBody')}</p>
           {!signup && (
-            <Link href='/sign-up' onClick={keepEmail} className='asca-auth__link block'>
+            <Link href={keepNext('/sign-up')} onClick={keepEmail} className='asca-auth__link block'>
               {t('authNativeSignUp')} →
             </Link>
           )}

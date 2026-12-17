@@ -1,1 +1,1 @@
-🔧 Remove the gstack pregate policy so test tools are detected per file type again
+📝 Reword the artist login notice to describe what signing in shows on this page
