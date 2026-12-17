@@ -23,11 +23,12 @@ const CAREER_WORD =
 const CAREER_WORD_EN =
   /\b(?:exhibitions?|awards?|prizes?|competitions?|contests?|selected|grand|special|members?|judges?|jurors?|graduated?|solo|invited|biennale|director|president|instructor)\b/i
 /**
- * 공개 소개에서만 쓰는 학력·직함 낱말 — '연세대학교 산업대학원 건축공학 석사', '○○사무소 대표 건축사'.
+ * 공개 소개에서만 쓰는 학력·직함 끝말 — 줄이 이 낱말로 끝날 때만 경력으로 본다
+ * ('연세대학교 산업대학원 건축공학 석사', '○○사무소 대표 건축사').
  * 연보 나누기(isCareerLine)에는 쓰지 않는다 — 로그인한 화면의 소개 배치를 바꾸지 않게.
  */
 const CAREER_WORD_PROFILE =
-  /대학|학교|학원|석사|박사|학사|연수|전공|대표|원장|교수|회장|이사|소장|관장|단장|위원장|건축사|사무소|연구소|서실/
+  /(?:대학교|대학원|대학|학교|학원|석사|박사|학사|연수|수료|졸업|전공|대표|원장|교수|회장|이사|소장|관장|단장|위원장|건축사|사무소|연구소|서실)(?:\s*\([^)]*\))?$/
 const hasCareerWord = (line: string) => CAREER_WORD.test(line) || CAREER_WORD_EN.test(line)
 const BULLET = /^[•·∙▪◦○●\-–—*]\s*/
 /** 산문 문장 중간에서 끊긴 줄(쉼표로 끝남)은 연보가 아니다 */
@@ -55,8 +56,6 @@ export function isCareerLine(line: string): boolean {
 }
 
 const SENTENCE_END = /[.。!?！？]$/
-/** 마침표 없이 쓴 한국어 소개 문장 — 학력·직함 낱말만 걸린 줄은 이 어미로 끝나면 소개로 둔다 */
-const KOREAN_SENTENCE_END = /(?:다|요)$/
 const SHORT_ITEM = 60
 
 /**
@@ -70,8 +69,8 @@ export function isCareerItem(line: string): boolean {
     line.length <= SHORT_ITEM || (YEAR.test(line) && line.length <= MAX_ENTRY_LENGTH)
   // 수상·전시·직위 낱말(한글·한자·영어) — '…특선했다' 처럼 서술형이어도 경력이다
   if (hasCareerWord(line)) return shortOrDated
-  // 학력·직함 낱말(한국어만) — '…배웠습니다' 같은 소개 문장은 남긴다
-  return CAREER_WORD_PROFILE.test(line) && !KOREAN_SENTENCE_END.test(line) && shortOrDated
+  // 학위·직함으로 끝나는 한국어 명사형 항목만 — '대학에서 처음 붓을 잡고' 같은 소개 문장은 남긴다
+  return CAREER_WORD_PROFILE.test(line) && shortOrDated
 }
 
 function toEntry(raw: string): CareerEntry {
