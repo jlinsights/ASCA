@@ -26,7 +26,7 @@ const PORTRAIT_RATE_LIMITS = [
   { prefix: 'artist-portrait-day', maxRequests: 20, windowMs: 24 * 60 * 60_000 },
 ] as const
 
-/** 저장 응답을 잃었을 때 — 이 사진 주소가 실제로 저장됐는가(확인을 못 하면 저장된 것으로 보고 파일을 남긴다) */
+/** 저장 응답을 잃었을 때 — 이 사진 주소가 저장된 것이 확인되는가(조회가 실패하면 확인되지 않은 것) */
 async function savedPortrait(
   db: ReturnType<typeof archiveWriter>,
   id: string,
@@ -39,7 +39,7 @@ async function savedPortrait(
     .eq('id', id)
     .eq('claimed_by_user_id', accountId)
     .maybeSingle()
-  if (error) return true
+  if (error) return false
   return data?.profile_image === url
 }
 
@@ -139,9 +139,8 @@ export async function POST(request: NextRequest, { params }: Context) {
       p_patch: { profile_image: url },
     })
     if (editError) {
-      // DB 가 거절한 오류(코드 있음)는 롤백이 확실하다. 응답만 잃은 경우는 저장됐을 수 있어 확인하고 지운다
-      const rolledBack = Boolean(editError.code) || !(await savedPortrait(db, id, account.id, url))
-      if (rolledBack) {
+      // DB 가 거절한 오류(코드 있음)만 롤백이 확실하다 — 그때만 방금 올린 파일을 지운다
+      if (editError.code) {
         const removed = await bucket.remove([path])
         if (removed.error)
           log.error('artist portrait cleanup failed', { path, error: removed.error })
@@ -149,6 +148,9 @@ export async function POST(request: NextRequest, { params }: Context) {
           return json({ error: 'Linked artist not found', code: 'NOT_FOUND' }, 404)
         throw editError
       }
+      // 응답만 잃었다 — 저장이 확인되면 성공으로 이어 가고, 확인되지 않으면 파일은 남긴 채 실패를 알린다
+      // (저장 중일 수도 있어 지우면 깨진 주소가 남을 수 있다. 남은 파일 정리는 #351)
+      if (!(await savedPortrait(db, id, account.id, url))) throw editError
     }
 
     const { data, error } = await db

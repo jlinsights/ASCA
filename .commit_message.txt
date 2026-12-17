@@ -1,1 +1,1 @@
-🧾 Delete an uploaded portrait only when the save really rolled back, and add the new columns to the local profile service test
+♿ Keep an uncertain portrait upload, shrink only supported photo formats, and take the hidden file input out of the tab order

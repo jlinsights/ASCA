@@ -88,6 +88,9 @@ export function PortraitSection({
                 type='file'
                 accept={ACCEPT}
                 className='sr-only'
+                // 키보드는 아래 버튼으로만 연다 — 보이지 않는 입력에 먼저 멈추지 않게
+                tabIndex={-1}
+                aria-hidden='true'
                 onChange={choose}
                 disabled={busy}
                 aria-describedby='artist-portrait-help'

@@ -261,6 +261,8 @@ describe('확대된 편집 화면 (2026-12)', () => {
       fireEvent.change(input, { target: { files: [file] } })
     })
     expect(uploadArtistPortrait).toHaveBeenCalledWith(id, file)
+    // 키보드는 이름 붙은 버튼으로만 — 보이지 않는 파일 입력은 탭 순서에서 빠진다
+    expect(input).toHaveAttribute('tabindex', '-1')
     expect(await screen.findByText('profileEditorPhotoSaved')).toBeInTheDocument()
     expect(screen.getByRole('img', { name: '작가' })).toHaveAttribute('src', url)
   })

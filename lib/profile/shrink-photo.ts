@@ -5,7 +5,11 @@
 const MAX_EDGE = 2000
 const QUALITY = 0.9
 
+/** 서버가 받는 형식만 줄인다 — GIF 처럼 다른 형식을 WebP 로 바꿔 통과시키지 않는다 */
+const SHRINKABLE = new Set(['image/jpeg', 'image/png', 'image/webp'])
+
 export async function shrinkPhoto(file: File): Promise<Blob> {
+  if (!SHRINKABLE.has(file.type)) return file
   if (typeof createImageBitmap !== 'function' || typeof document === 'undefined') return file
   try {
     // imageOrientation 으로 카메라 방향을 픽셀에 반영한다

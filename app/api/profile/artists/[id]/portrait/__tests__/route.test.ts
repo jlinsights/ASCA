@@ -155,7 +155,7 @@ describe('저장 응답을 잃었을 때(오류 코드 없음)', () => {
     expect(bucket.remove).not.toHaveBeenCalled()
   })
 
-  it('저장되지 않았으면 파일을 지우고 실패를 알린다', async () => {
+  it('저장이 확인되지 않으면 실패를 알리되, 저장 중일 수 있어 파일은 지우지 않는다', async () => {
     query.rpc.mockResolvedValue(lost)
     query.maybeSingle = jest
       .fn()
@@ -163,7 +163,18 @@ describe('저장 응답을 잃었을 때(오류 코드 없음)', () => {
       .mockResolvedValue({ data: { profile_image: null }, error: null })
     const response = await post(new Blob([await jpeg()]))
     expect(response.status).toBe(500)
-    expect(bucket.remove).toHaveBeenCalledWith([bucket.upload.mock.calls[0][0]])
+    expect(bucket.remove).not.toHaveBeenCalled()
+  })
+
+  it('확인 조회마저 실패하면 성공이라고 하지 않는다', async () => {
+    query.rpc.mockResolvedValue(lost)
+    query.maybeSingle = jest
+      .fn()
+      .mockResolvedValueOnce({ data: { id, visibility: 'public' }, error: null })
+      .mockResolvedValue({ data: null, error: { message: 'timeout' } })
+    const response = await post(new Blob([await jpeg()]))
+    expect(response.status).toBe(500)
+    expect(bucket.remove).not.toHaveBeenCalled()
   })
 })
 
