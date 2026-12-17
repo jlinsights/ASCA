@@ -1,1 +1,1 @@
-⚡ Skip middleware for avif, pdf, txt, xml and media files so static assets stop invoking functions
+🧾 Judge wrapped intro lines bottom-up so multi-line sentences stay whole

@@ -22,6 +22,13 @@ const CAREER_WORD =
 /** 영어 소개(bio_en)의 경력 낱말 — 'Special Award, 2013 National Calligraphy Exhibition' */
 const CAREER_WORD_EN =
   /\b(?:exhibitions?|awards?|prizes?|competitions?|contests?|selected|grand|special|members?|judges?|jurors?|graduated?|solo|invited|biennale|director|president|instructor)\b/i
+/**
+ * 공개 소개에서만 쓰는 학력·직함 끝말 — 줄이 이 낱말로 끝날 때만 경력으로 본다
+ * ('연세대학교 산업대학원 건축공학 석사', '○○사무소 대표 건축사').
+ * 연보 나누기(isCareerLine)에는 쓰지 않는다 — 로그인한 화면의 소개 배치를 바꾸지 않게.
+ */
+const CAREER_WORD_PROFILE =
+  /(?:대학교|대학원|대학|학교|학원|석사|박사|학사|연수|수료|졸업|전공|대표|원장|교수|회장|이사|소장|관장|단장|위원장|건축사|사무소|연구소|서실)(?:\s*\([^)]*\))?$/
 const hasCareerWord = (line: string) => CAREER_WORD.test(line) || CAREER_WORD_EN.test(line)
 const BULLET = /^[•·∙▪◦○●\-–—*]\s*/
 /** 산문 문장 중간에서 끊긴 줄(쉼표로 끝남)은 연보가 아니다 */
@@ -54,12 +61,20 @@ const SHORT_ITEM = 60
 /**
  * 공개 소개에서 뺄 경력 항목 — 연보 줄에 더해, 연도 없이 한 줄로 적은 학력·수상·직함
  * ('고려대학교 경영대학원 수료'). 문장 부호로 끝나는 산문은 소개로 둔다.
+ * nextIsCareer 는 같은 문단의 다음 줄을 경력으로 뺐는지(마지막 줄이면 true) — 학력·직함 끝말만
+ * 걸린 줄이 소개 문장으로 이어지면 남긴다. 호출하는 쪽이 아래 줄부터 판정해 넘긴다.
  */
-export function isCareerItem(line: string): boolean {
+export function isCareerItem(line: string, nextIsCareer = true): boolean {
   if (isCareerLine(line)) return true
-  if (SENTENCE_END.test(line) || PROSE_TAIL.test(line) || !hasCareerWord(line)) return false
-  // 짧은 항목이거나, 연도가 있는 경력 줄(영어 포함)
-  return line.length <= SHORT_ITEM || (YEAR.test(line) && line.length <= MAX_ENTRY_LENGTH)
+  if (SENTENCE_END.test(line) || PROSE_TAIL.test(line)) return false
+  const shortOrDated =
+    line.length <= SHORT_ITEM || (YEAR.test(line) && line.length <= MAX_ENTRY_LENGTH)
+  // 수상·전시·직위 낱말(한글·한자·영어) — '…특선했다' 처럼 서술형이어도 경력이다
+  if (hasCareerWord(line)) return shortOrDated
+  // 학위·직함으로 끝나는 한국어 명사형 항목만 — '대학에서 처음 붓을 잡고' 같은 소개 문장은 남긴다.
+  // 다음 줄이 경력 항목이 아니면 줄바꿈된 소개 문장('어릴 때 다니던 학교' + '근처에서…')으로 보고 남긴다
+  if (!CAREER_WORD_PROFILE.test(line) || !shortOrDated) return false
+  return nextIsCareer
 }
 
 function toEntry(raw: string): CareerEntry {
