@@ -47,6 +47,15 @@ describe('공개 소개(artistIntro)', () => {
     expect(artistIntro('대학 시절부터 서예를 익혔다')).toBe('대학 시절부터 서예를 익혔다')
   })
 
+  it('서술형으로 적은 수상 이력은 계속 소개에서 뺀다', () => {
+    expect(artistIntro('대한민국 동양서예대전에서 특선했다')).toBeNull()
+  })
+
+  it('일본어·중국어 소개 문장은 학력 낱말이 있어도 남긴다', () => {
+    expect(artistIntro('在大學時開始研習書法')).toBe('在大學時開始研習書法')
+    expect(artistIntro('大学で教授に書を学ぶ')).toBe('大学で教授に書を学ぶ')
+  })
+
   it('영어 경력 줄도 소개로 쓰지 않는다', () => {
     expect(artistIntro('2013 National Calligraphy Exhibition — Special Award')).toBeNull()
     expect(artistIntro('Graduated from Korea University')).toBeNull()

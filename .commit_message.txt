@@ -1,1 +1,1 @@
-🔀 Merge main (proxy matcher) into the artist intro fix branch
+🎯 Keep sentence-form award lines hidden and keep Japanese/Chinese intro sentences visible on the signed-out artist page
