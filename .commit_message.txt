@@ -1,1 +1,1 @@
-📝 Reword the artist login notice to describe what signing in shows on this page
+🔀 Merge main (artist login gate) into the artist self-service branch

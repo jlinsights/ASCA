@@ -1,9 +1,12 @@
 // profile-editor 화면 번역 (zh). 네 언어를 모으는 곳은 lib/i18n/translations/profile-editor.ts 다.
 const profileEditor: Record<string, string> = {
   profileEditorTitle: '編輯藝術家簡介',
-  profileEditorIntro: '更新簡介與基本資料。',
+  profileEditorIntro:
+    '可直接修改照片、簡介與經歷並儲存。儲存後會立即顯示於作家頁面，祕書處會檢視修改紀錄。',
+  profileEditorPrivacyNotice:
+    '此處填寫的內容將會公開。請勿在簡介、經歷或照片中填入手機號碼、住址、個人電子郵件、身分證號碼或銀行帳號等個人資料。如有人欲與您聯絡，將由協會轉介。',
   profileEditorName: '姓名',
-  profileEditorNamePolicy: '正式姓名由協會管理。',
+  profileEditorNamePolicy: '正式姓名與等級由協會管理。如需變更，請向祕書處提出。',
   profileEditorNameEn: '姓名（英文）',
   profileEditorBio: '簡介',
   profileEditorBioEn: '簡介（英文）',
@@ -16,7 +19,28 @@ const profileEditor: Record<string, string> = {
   profileEditorHidden: '不公開',
   profileEditorVisibilityHelp: '公開狀態依會員等級及會費規定決定。',
   profileEditorSaved: '簡介已儲存。',
+  profileEditorNoChanges: '沒有任何變更。',
   profileEditorLoadError: '無法載入簡介。',
+  profileEditorOfficeFields: '協會管理項目',
+  profileEditorGrade: '等級',
+  profileEditorRequest: '向祕書處申請修改',
+  profileEditorArtNameKo: '雅號（韓文）',
+  profileEditorArtNameHanja: '雅號（漢字）',
+  profileEditorBioJa: '簡介（日文）',
+  profileEditorBioZh: '簡介（繁體中文）',
+  profileEditorAwards: '獲獎經歷',
+  profileEditorExhibitions: '展覽經歷',
+  profileEditorCareerHelp: '每行填寫一項。例：第10屆（2013）大韓民國東洋書藝大展 特選',
+  profileEditorPhoto: '個人照片',
+  profileEditorPhotoNone: '沒有照片',
+  profileEditorPhotoUpload: '上傳照片',
+  profileEditorPhotoReplace: '更換照片',
+  profileEditorPhotoHelp: 'JPG、PNG 或 WebP。選擇後立即更換。位置等照片資訊會在儲存前移除。',
+  profileEditorPhotoSaved: '已更換個人照片。',
+  profileEditorPhotoUnsupported: '無法將此檔案讀取為照片。請選擇 JPG、PNG 或 WebP 照片。',
+  profileEditorPhotoTooLarge: '照片太大。請選擇較小的照片。',
+  profileEditorPhotoNotPublic: '作家頁面公開後即可上傳照片。如需更換照片，請向祕書處提出。',
+  profileEditorPhotoTooMany: '更換照片過於頻繁。請稍後再試。',
 }
 
 export default profileEditor

@@ -24,6 +24,14 @@ const edit = {
   artist,
 }
 
+const ORIGINAL_SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL
+beforeAll(() => {
+  process.env.NEXT_PUBLIC_SUPABASE_URL = 'https://abc.supabase.co'
+})
+afterAll(() => {
+  process.env.NEXT_PUBLIC_SUPABASE_URL = ORIGINAL_SUPABASE_URL
+})
+
 beforeEach(() => {
   fetchMock.mockReset()
   global.fetch = fetchMock
@@ -78,4 +86,48 @@ it('offers no revert for an office revert entry', async () => {
   const item = within(await card())
   expect(item.getByText(/사무국 되돌리기/)).toBeInTheDocument()
   expect(item.queryByRole('button')).not.toBeInTheDocument()
+})
+
+it('사진 변경은 주소 대신 전후 사진으로, 경력은 한 줄씩 보여 준다', async () => {
+  const storage = 'https://abc.supabase.co/storage/v1/object/public/artist-images/profiles'
+  const before = `${storage}/a1-old.webp`
+  const after = `${storage}/a1-self-1.webp`
+  fetchMock.mockResolvedValueOnce(
+    json({
+      data: [
+        {
+          ...edit,
+          changes: {
+            profile_image: { before, after },
+            awards: { before: null, after: ['제10회 특선', '제11회 입선'] },
+          },
+        },
+      ],
+    })
+  )
+  const { container } = render(<AdminProfileChangesPage />)
+  const item = within(await card())
+  expect(item.getByText('프로필 사진')).toBeInTheDocument()
+  const srcs = [...container.querySelectorAll('img')].map(img => img.getAttribute('src'))
+  expect(srcs).toEqual([before, after])
+  container
+    .querySelectorAll('img')
+    .forEach(img => expect(img.getAttribute('referrerpolicy')).toBe('no-referrer'))
+  expect(item.queryByText(after)).toBeNull()
+  expect(item.getByText('수상 경력')).toBeInTheDocument()
+  expect(item.getByText(/제10회 특선\s+제11회 입선/)).toBeInTheDocument()
+})
+
+it.each([
+  'https://tracker.example/pixel.gif',
+  'https://other.supabase.co/storage/v1/object/public/artist-images/profiles/x.webp',
+  'https://abc.supabase.co/storage/v1/object/public/other-bucket/x.webp',
+])('이 프로젝트 작가 사진 경로가 아닌 주소(%s)는 불러오지 않고 글자로 보여 준다', async foreign => {
+  fetchMock.mockResolvedValueOnce(
+    json({ data: [{ ...edit, changes: { profile_image: { before: foreign, after: null } } }] })
+  )
+  const { container } = render(<AdminProfileChangesPage />)
+  const item = within(await card())
+  expect(item.getByText(foreign)).toBeInTheDocument()
+  expect(container.querySelector('img')).toBeNull()
 })

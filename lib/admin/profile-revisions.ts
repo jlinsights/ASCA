@@ -14,10 +14,17 @@ export const revisionQuerySchema = z.object({
 /** 화면에 보일 칸 이름 — DB 함수가 허용하는 칸과 같다 */
 export const PROFILE_FIELD_LABELS: Record<string, string> = {
   name_en: '영문 이름',
+  art_name_ko: '아호 (한글)',
+  art_name_hanja: '아호 (한자)',
   bio: '소개',
   bio_en: '영문 소개',
+  bio_ja: '일본어 소개',
+  bio_zh: '중국어 소개',
   birth_year: '출생 연도',
   specialties: '분야',
+  awards: '수상 경력',
+  exhibitions: '전시 경력',
+  profile_image: '프로필 사진',
 }
 
 export interface RevisionFailure {

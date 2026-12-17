@@ -32,10 +32,49 @@ const kst = (value: string) =>
     timeStyle: 'short',
   }).format(new Date(value))
 
-function show(value: unknown) {
+/** 경력(수상·전시)은 한 줄에 하나, 분야는 쉼표로 */
+const LINE_LISTS = new Set(['awards', 'exhibitions'])
+
+function show(value: unknown, field = '') {
   if (value === null || value === undefined || value === '') return '(비어 있음)'
-  if (Array.isArray(value)) return value.length ? value.join(', ') : '(비어 있음)'
+  if (Array.isArray(value))
+    return value.length ? value.join(LINE_LISTS.has(field) ? '\n' : ', ') : '(비어 있음)'
   return String(value)
+}
+
+/** 사진은 주소 대신 작은 사진으로 — 우리 Storage 의 https 주소일 때만 그린다 */
+/** 작가 사진이 놓이는 곳 — 이 프로젝트 Storage 의 artist-images 공개 경로 */
+const PORTRAIT_PATH = '/storage/v1/object/public/artist-images/'
+
+/**
+ * 미리 보기는 이 프로젝트의 작가 사진 주소만 — 다른 프로젝트·사이트를 가리키는 옛 주소는
+ * 관리자 브라우저가 불러오지 않고 글자로 보인다.
+ */
+function isStorageImage(value: string): boolean {
+  const own = process.env.NEXT_PUBLIC_SUPABASE_URL
+  if (!own) return false
+  try {
+    const url = new URL(value)
+    return url.origin === new URL(own).origin && url.pathname.startsWith(PORTRAIT_PATH)
+  } catch {
+    return false
+  }
+}
+
+function ChangeValue({ field, value }: { field: string; value: unknown }) {
+  if (field === 'profile_image' && typeof value === 'string' && isStorageImage(value))
+    return (
+      // eslint-disable-next-line @next/next/no-img-element -- 관리 화면의 작은 미리 보기
+      <img
+        src={value}
+        alt=''
+        width={96}
+        height={96}
+        referrerPolicy='no-referrer'
+        className='h-24 w-24 rounded object-cover'
+      />
+    )
+  return <>{show(value, field)}</>
 }
 
 function RevisionCard({
@@ -78,11 +117,11 @@ function RevisionCard({
             <dd className='mt-1 grid gap-2 sm:grid-cols-2'>
               <p className='max-h-40 overflow-auto whitespace-pre-line rounded bg-muted px-2 py-1 text-muted-foreground'>
                 <span className='sr-only'>이전: </span>
-                {show(change.before)}
+                <ChangeValue field={field} value={change.before} />
               </p>
               <p className='max-h-40 overflow-auto whitespace-pre-line rounded border px-2 py-1'>
                 <span className='sr-only'>이후: </span>
-                {show(change.after)}
+                <ChangeValue field={field} value={change.after} />
               </p>
             </dd>
           </div>
