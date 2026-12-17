@@ -30,6 +30,16 @@ describe('공개 소개(artistIntro)', () => {
     )
   })
 
+  it('학력·직함 줄(연도 없음)도 소개로 쓰지 않는다', () => {
+    const bio = [
+      '미국 George Washington 대학 경영대학원 연수',
+      '연세대학교 산업대학원 건축공학 석사',
+      '톱밥건축사사무소 대표 건축사',
+    ].join('\n')
+    expect(artistIntro(bio)).toBeNull()
+    expect(toArtistTeaser({ ...row, bio }, []).artist.bio).toBeNull()
+  })
+
   it('영어 경력 줄도 소개로 쓰지 않는다', () => {
     expect(artistIntro('2013 National Calligraphy Exhibition — Special Award')).toBeNull()
     expect(artistIntro('Graduated from Korea University')).toBeNull()

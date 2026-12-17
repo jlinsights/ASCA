@@ -22,7 +22,14 @@ const CAREER_WORD =
 /** 영어 소개(bio_en)의 경력 낱말 — 'Special Award, 2013 National Calligraphy Exhibition' */
 const CAREER_WORD_EN =
   /\b(?:exhibitions?|awards?|prizes?|competitions?|contests?|selected|grand|special|members?|judges?|jurors?|graduated?|solo|invited|biennale|director|president|instructor)\b/i
-const hasCareerWord = (line: string) => CAREER_WORD.test(line) || CAREER_WORD_EN.test(line)
+/**
+ * 공개 소개에서만 쓰는 학력·직함 낱말 — '연세대학교 산업대학원 건축공학 석사', '○○사무소 대표 건축사'.
+ * 연보 나누기(isCareerLine)에는 쓰지 않는다 — 로그인한 화면의 소개 배치를 바꾸지 않게.
+ */
+const CAREER_WORD_PROFILE =
+  /대학|학교|학원|석사|박사|학사|연수|전공|대표|원장|교수|회장|이사|소장|관장|단장|위원장|건축사|사무소|연구소|서실|書室|大學|碩士|博士|教授|代表|理事/
+const hasCareerWord = (line: string) =>
+  CAREER_WORD.test(line) || CAREER_WORD_EN.test(line) || CAREER_WORD_PROFILE.test(line)
 const BULLET = /^[•·∙▪◦○●\-–—*]\s*/
 /** 산문 문장 중간에서 끊긴 줄(쉼표로 끝남)은 연보가 아니다 */
 const PROSE_TAIL = /[，,、]$/
