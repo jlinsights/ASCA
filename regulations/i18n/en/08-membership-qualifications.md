@@ -71,22 +71,26 @@ Regulation prevails, including the
    Review Committee's document and works review at a regular review. The award
    points, membership and Recommended Artist periods, consecutive entries and
    contribution requirements do not apply; the portfolio review and the
-   requirement of no disciplinary action in the last five years do. For
-   applicants who pass, the Board resolves by two-thirds or more (it may resolve
-   on a lower status than applied for) and the Chair appoints (Appointment
-   Regulations, Chapter 5 Special Provisions, Article 11(1) to (3)).
+   requirement of no disciplinary action by the Society in the last five years
+   do. For applicants who pass, the Board resolves by two-thirds or more (it may
+   resolve on a lower status than applied for) and the Chair appoints
+   (Appointment Regulations, Chapter 5 Special Provisions, Article 11(1) to
+   (3)).
 5. For a person who is not a Full Member, the application also serves as the
    application for admission and the Board's resolution as its approval, and the
    special appointment registration fee under Article 3(4) of the Regulations on
    Membership and Dues applies (review fee, registration fee and first-year dues
    totalling KRW 180,000 for a Recommended Artist and KRW 250,000 for an Invited
-   Artist). The review fee (KRW 50,000) is paid on application and is not
-   refunded; the registration fee and first-year dues are paid after the
-   resolution, and the appointment takes effect, with Full Membership at that
-   level, on the day all are paid. Full Members pay the sum of the step-by-step
-   promotion registration fees after the resolution (for example, KRW 80,000
-   from General to Invited Artist), and a restricted or suspended member must
-   first pay all outstanding dues. For a person with a special contribution to
+   Artist). Fees follow the status resolved, not the status applied for. The
+   review fee (KRW 50,000) is paid on application and is not refunded; the
+   registration fee and first-year dues are paid after the resolution, and the
+   appointment takes effect, with Full Membership at that level, on the day all
+   are paid. Full Members pay the sum of the step-by-step promotion registration
+   fees up to the resolved status after the resolution (for example, KRW 80,000
+   from General to Invited Artist), and the appointment takes effect on the day
+   of payment. If nothing is payable because of a reduction, it takes effect on
+   the date of the Board resolution. A restricted or suspended member must first
+   pay all outstanding dues. For a person with a special contribution to
    calligraphy culture, the Board may reduce the registration fee, first-year
    dues or promotion fees, but not the review fee. A specially appointed artist
    bears the duties of maintaining the status from the day the appointment takes
