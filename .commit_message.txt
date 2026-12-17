@@ -1,1 +1,1 @@
-⚡ Skip middleware for avif, pdf, txt, xml and media files so static assets stop invoking functions
+📮 Add an FAQ on exhibition posters for contest artists, in four languages

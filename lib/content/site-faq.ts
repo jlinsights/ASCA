@@ -83,6 +83,7 @@ export const FAQ_GROUPS: readonly FaqGroup[] = [
       'exhibition-plan',
       'mounting',
       'catalogue',
+      'poster',
       'personal-catalogue',
       'exhibition-sales',
       'exhibition-proof',
