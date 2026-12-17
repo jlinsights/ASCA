@@ -31,7 +31,7 @@ const artistDetail: Record<string, string> = {
   arAllArtists: 'すべての作家',
   adGateTitle: 'ログインして作家の全プロフィールをご覧ください',
   adGateBody:
-    '作家の写真・経歴・作品はログインした方に表示されます。登録は無料で、ログイン後はこのページに戻ります。',
+    'ログインすると、このページで作家の写真・経歴・作品をすべてご覧いただけます。登録は無料で、ログイン後はこのページに戻ります。',
   adGateSignIn: 'ログイン',
   adGateSignUp: '会員登録',
   adGatePortrait: '作家の写真',

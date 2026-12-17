@@ -30,7 +30,7 @@ const artistDetail: Record<string, string> = {
   arSeeAll: '查看全部',
   arAllArtists: '所有作家',
   adGateTitle: '登入後即可查看作家完整簡介',
-  adGateBody: '作家照片、經歷與作品僅向已登入的使用者顯示。註冊免費，登入後將返回此頁面。',
+  adGateBody: '登入後即可在此頁面查看作家照片、經歷與作品。註冊免費，登入後將返回此頁面。',
   adGateSignIn: '登入',
   adGateSignUp: '註冊',
   adGatePortrait: '作家照片',

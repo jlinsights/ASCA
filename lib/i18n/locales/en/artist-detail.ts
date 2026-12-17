@@ -31,7 +31,7 @@ const artistDetail: Record<string, string> = {
   arAllArtists: 'All artists',
   adGateTitle: "Sign in to see the artist's full profile",
   adGateBody:
-    "The artist's photo, career and works are shown to signed-in visitors. Signing up is free, and you will come back to this page after signing in.",
+    "Sign in to see the artist's photo, career and works on this page. Signing up is free, and you will come back to this page after signing in.",
   adGateSignIn: 'Sign in',
   adGateSignUp: 'Sign up',
   adGatePortrait: 'Artist photo',
