@@ -136,6 +136,37 @@ it('저장 함수가 실패하면 방금 올린 파일만 지우고 성공을 �
   expect(bucket.remove).toHaveBeenCalledWith([bucket.upload.mock.calls[0][0]])
 })
 
+describe('저장 응답을 잃었을 때(오류 코드 없음)', () => {
+  const lost = { data: null, error: { message: 'fetch failed' } }
+  const storedUrl = () => `${PUBLIC_URL}${bucket.upload.mock.calls[0][0]}`
+
+  it('실제로 저장됐으면 파일을 지우지 않고 성공으로 돌려준다', async () => {
+    query.rpc.mockResolvedValue(lost)
+    query.maybeSingle = jest
+      .fn()
+      .mockResolvedValueOnce({ data: { id, visibility: 'public' }, error: null })
+      .mockImplementationOnce(async () => ({ data: { profile_image: storedUrl() }, error: null }))
+      .mockImplementation(async () => ({
+        data: { ...row, profile_image: storedUrl() },
+        error: null,
+      }))
+    const response = await post(new Blob([await jpeg()]))
+    expect(response.status).toBe(200)
+    expect(bucket.remove).not.toHaveBeenCalled()
+  })
+
+  it('저장되지 않았으면 파일을 지우고 실패를 알린다', async () => {
+    query.rpc.mockResolvedValue(lost)
+    query.maybeSingle = jest
+      .fn()
+      .mockResolvedValueOnce({ data: { id, visibility: 'public' }, error: null })
+      .mockResolvedValue({ data: { profile_image: null }, error: null })
+    const response = await post(new Blob([await jpeg()]))
+    expect(response.status).toBe(500)
+    expect(bucket.remove).toHaveBeenCalledWith([bucket.upload.mock.calls[0][0]])
+  })
+})
+
 it('사진이 아닌 파일은 415, 빈 요청은 400', async () => {
   expect((await post(new Blob(['not an image']))).status).toBe(415)
   expect((await post(null)).status).toBe(400)

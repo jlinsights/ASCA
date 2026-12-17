@@ -26,6 +26,23 @@ const PORTRAIT_RATE_LIMITS = [
   { prefix: 'artist-portrait-day', maxRequests: 20, windowMs: 24 * 60 * 60_000 },
 ] as const
 
+/** 저장 응답을 잃었을 때 — 이 사진 주소가 실제로 저장됐는가(확인을 못 하면 저장된 것으로 보고 파일을 남긴다) */
+async function savedPortrait(
+  db: ReturnType<typeof archiveWriter>,
+  id: string,
+  accountId: string,
+  url: string
+): Promise<boolean> {
+  const { data, error } = await db
+    .from('artists')
+    .select('profile_image')
+    .eq('id', id)
+    .eq('claimed_by_user_id', accountId)
+    .maybeSingle()
+  if (error) return true
+  return data?.profile_image === url
+}
+
 /** 본문을 max 바이트까지만 읽는다. 넘으면 읽기를 멈추고 null */
 async function readCapped(request: Request, max: number): Promise<Uint8Array<ArrayBuffer> | null> {
   if (!request.body) return new Uint8Array()
@@ -122,11 +139,16 @@ export async function POST(request: NextRequest, { params }: Context) {
       p_patch: { profile_image: url },
     })
     if (editError) {
-      const removed = await bucket.remove([path])
-      if (removed.error) log.error('artist portrait cleanup failed', { path, error: removed.error })
-      if (editError.code === 'P0002')
-        return json({ error: 'Linked artist not found', code: 'NOT_FOUND' }, 404)
-      throw editError
+      // DB 가 거절한 오류(코드 있음)는 롤백이 확실하다. 응답만 잃은 경우는 저장됐을 수 있어 확인하고 지운다
+      const rolledBack = Boolean(editError.code) || !(await savedPortrait(db, id, account.id, url))
+      if (rolledBack) {
+        const removed = await bucket.remove([path])
+        if (removed.error)
+          log.error('artist portrait cleanup failed', { path, error: removed.error })
+        if (editError.code === 'P0002')
+          return json({ error: 'Linked artist not found', code: 'NOT_FOUND' }, 404)
+        throw editError
+      }
     }
 
     const { data, error } = await db

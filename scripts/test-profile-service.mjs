@@ -76,6 +76,12 @@ try {
     ADD COLUMN IF NOT EXISTS birth_year integer,
     ADD COLUMN IF NOT EXISTS specialties text[],
     ADD COLUMN IF NOT EXISTS profile_image text,
+    ADD COLUMN IF NOT EXISTS art_name_ko text,
+    ADD COLUMN IF NOT EXISTS art_name_hanja text,
+    ADD COLUMN IF NOT EXISTS bio_ja text,
+    ADD COLUMN IF NOT EXISTS bio_zh text,
+    ADD COLUMN IF NOT EXISTS awards text[] DEFAULT '{}',
+    ADD COLUMN IF NOT EXISTS exhibitions text[] DEFAULT '{}',
     ADD COLUMN IF NOT EXISTS updated_at timestamptz DEFAULT now();
     NOTIFY pgrst, 'reload schema';`)
   await delay(1000)

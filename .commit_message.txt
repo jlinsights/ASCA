@@ -1,1 +1,1 @@
-🖼️ Keep a newer portrait when a slow text save finishes after an upload, and keep PNG/WebP transparency when shrinking photos
+🧾 Delete an uploaded portrait only when the save really rolled back, and add the new columns to the local profile service test
