@@ -62,7 +62,8 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    '/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)',
+    // 정적 파일은 미들웨어(세션 갱신·언어 판정)를 거치지 않는다 — avif·txt·xml 이 빠져 이미지마다 함수가 돌았다(2026-12-17 봇 급증)
+    '/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|avif|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|pdf|txt|xml|md|mp4|webm|mp3|webmanifest)).*)',
     '/(api|trpc)(.*)',
   ],
 }

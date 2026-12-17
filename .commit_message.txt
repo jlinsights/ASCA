@@ -1,1 +1,1 @@
-🔀 Merge main (artist login gate) into the artist self-service branch
+⚡ Skip middleware for avif, pdf, txt, xml and media files so static assets stop invoking functions
