@@ -63,18 +63,35 @@ Regulation prevails, including the
    calligraphy culture, a person who has worked in calligraphy education in
    Korea or abroad for 20 years or more, or an Invited Artist of another
    calligraphy organization registered with the Ministry of Culture, Sports and
-   Tourism may be specially appointed by a resolution of two-thirds or more of
-   the Board of Directors. The person must apply (or consent, if recommended by
-   the Board), and the Board votes only on applicants who have passed the
-   Qualification Review Committee's document and works review. For a person who
-   is not a Full Member, the application also serves as the application for
-   admission, and the special appointment registration fee under Article 3(4) of
-   the Regulations on Membership and Dues applies (review fee, registration fee
-   and first-year dues totalling KRW 180,000 for a Recommended Artist and KRW
-   250,000 for an Invited Artist). Full Members pay the step-by-step promotion
-   registration fees, and a suspended member must first pay all outstanding dues
-   (Appointment Regulations, Article 11).
-5. A person who has held Invited Artist status for 30 years or more, or a person
+   Tourism may be specially appointed as a Recommended or Invited Artist on the
+   strength of contribution and career instead of award points, and need not be
+   a Full Member to apply. The person must apply, stating the status
+   (Recommended or Invited Artist) and category (Traditional or Contemporary)
+   (or consent, if recommended by the Board), and undergoes the Qualification
+   Review Committee's document and works review at a regular review. The award
+   points, membership and Recommended Artist periods, consecutive entries and
+   contribution requirements do not apply; the portfolio review and the
+   requirement of no disciplinary action in the last five years do. For
+   applicants who pass, the Board resolves by two-thirds or more (it may resolve
+   on a lower status than applied for) and the Chair appoints (Appointment
+   Regulations, Chapter 5 Special Provisions, Article 11(1) to (3)).
+5. For a person who is not a Full Member, the application also serves as the
+   application for admission and the Board's resolution as its approval, and the
+   special appointment registration fee under Article 3(4) of the Regulations on
+   Membership and Dues applies (review fee, registration fee and first-year dues
+   totalling KRW 180,000 for a Recommended Artist and KRW 250,000 for an Invited
+   Artist). The review fee (KRW 50,000) is paid on application and is not
+   refunded; the registration fee and first-year dues are paid after the
+   resolution, and the appointment takes effect, with Full Membership at that
+   level, on the day all are paid. Full Members pay the sum of the step-by-step
+   promotion registration fees after the resolution (for example, KRW 80,000
+   from General to Invited Artist), and a restricted or suspended member must
+   first pay all outstanding dues. For a person with a special contribution to
+   calligraphy culture, the Board may reduce the registration fee, first-year
+   dues or promotion fees, but not the review fee. A specially appointed artist
+   bears the duties of maintaining the status from the day the appointment takes
+   effect (Appointment Regulations, Article 11(4) to (8)).
+6. A person who has held Invited Artist status for 30 years or more, or a person
    aged 70 or over who has made a remarkable contribution to the Society's
    development, may be named an Honorary Artist. Honorary Artists are exempt
    from dues and entry obligations (Appointment Regulations, Article 12).
