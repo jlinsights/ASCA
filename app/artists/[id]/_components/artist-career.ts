@@ -55,7 +55,8 @@ export function isCareerLine(line: string): boolean {
   return YEAR.test(line) && CAREER_WORD.test(line)
 }
 
-const SENTENCE_END = /[.。!?！？]$/
+/** 문장 — 문장부호나 한국어 서술 어미(…다·…요)로 끝난다. 마침표 없이 쓴 소개 문장도 소개로 둔다 */
+const SENTENCE_END = /(?:[.。!?！？]|다|요)$/
 const SHORT_ITEM = 60
 
 /**

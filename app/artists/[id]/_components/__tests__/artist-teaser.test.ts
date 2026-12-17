@@ -40,6 +40,13 @@ describe('공개 소개(artistIntro)', () => {
     expect(toArtistTeaser({ ...row, bio }, []).artist.bio).toBeNull()
   })
 
+  it('학력·직함 낱말이 든 소개 문장은 마침표가 없어도 소개로 둔다', () => {
+    expect(artistIntro('어릴 때 학교에서 붓글씨를 배웠습니다')).toBe(
+      '어릴 때 학교에서 붓글씨를 배웠습니다'
+    )
+    expect(artistIntro('대학 시절부터 서예를 익혔다')).toBe('대학 시절부터 서예를 익혔다')
+  })
+
   it('영어 경력 줄도 소개로 쓰지 않는다', () => {
     expect(artistIntro('2013 National Calligraphy Exhibition — Special Award')).toBeNull()
     expect(artistIntro('Graduated from Korea University')).toBeNull()
