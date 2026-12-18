@@ -6,11 +6,39 @@
  * 이미 이미지가 있는 작품은 기본으로 건너뛴다 — 바꾸려면 --replace.
  */
 
+// 화면이 이미지로 쓰지 않는 주소 — lib/api/artwork-image.ts 의 UNSERVABLE_HOSTS 와 같다
+const UNSERVABLE_HOSTS = ['drive.google.com', 'docs.google.com']
+
+/**
+ * 화면에 실제로 나오는 이미지가 있는지 — lib/api/artwork-image.ts artworkImageUrl() 과 같은 판정.
+ * Storage 경로(bucket+path, connect-public-media.mjs 형식)도 이미지로 본다.
+ * 비공개 Google Drive 주소와 /placeholder.svg 는 작품 이미지가 아니므로 없음으로 본다.
+ */
+function hasServableImage(images) {
+  const main = images && typeof images === 'object' ? images.main : null
+  if (!main || typeof main !== 'object') return false
+  const validPath =
+    typeof main.path === 'string' &&
+    (main.bucket === undefined || main.bucket === 'artwork-images') &&
+    main.path.split('/').every(part => part && part !== '.' && part !== '..')
+  if (validPath) return true
+  const url = main.url
+  if (typeof url !== 'string') return false
+  if (url.startsWith('/images/')) return !url.split('/').includes('..')
+  if (!/^https?:\/\//.test(url)) return false
+  try {
+    return !UNSERVABLE_HOSTS.includes(new URL(url).hostname)
+  } catch {
+    return false
+  }
+}
+
 /** 올릴지, 건너뛸지와 그 사유. artwork 는 { status, images, artist: { visibility } } */
 function uploadDecision(artwork, { replace = false } = {}) {
   if (artwork.status !== 'published') return { skip: '게시되지 않은 작품' }
   if (artwork.artist?.visibility !== 'public') return { skip: '공개 작가가 아님' }
-  if (!replace && artwork.images?.main?.url) return { skip: '이미지 있음(--replace 로 교체)' }
+  if (!replace && hasServableImage(artwork.images))
+    return { skip: '이미지 있음(--replace 로 교체)' }
   return { upload: true }
 }
 
@@ -26,4 +54,4 @@ function splitTargets(matched, options) {
   return { targets, skipped }
 }
 
-module.exports = { uploadDecision, splitTargets }
+module.exports = { hasServableImage, uploadDecision, splitTargets }

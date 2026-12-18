@@ -2,7 +2,7 @@
  * @jest-environment node
  */
 // 'artwork-images' 는 공개 버킷 — 숨김 작가 작품 32점까지 올라가지 않게 거른다(2026-12-18).
-const { uploadDecision, splitTargets } = require('../artwork-upload-targets')
+const { hasServableImage, uploadDecision, splitTargets } = require('../artwork-upload-targets')
 
 const work = (overrides: Record<string, unknown> = {}) => ({
   status: 'published',
@@ -38,6 +38,45 @@ describe('uploadDecision', () => {
     expect(uploadDecision(work({ artist: { visibility: 'hidden' } }), { replace: true })).toEqual({
       skip: '공개 작가가 아님',
     })
+  })
+})
+
+describe('hasServableImage — 화면(lib/api/artwork-image.ts)과 같은 판정', () => {
+  it('Storage 경로(bucket+path)만 있어도 이미지가 있다', () => {
+    expect(hasServableImage({ main: { bucket: 'artwork-images', path: 'abc/main.webp' } })).toBe(
+      true
+    )
+    expect(hasServableImage({ main: { path: 'abc/main.webp' } })).toBe(true)
+  })
+
+  it('다른 버킷이나 이상한 경로는 이미지로 보지 않는다', () => {
+    expect(hasServableImage({ main: { bucket: 'other', path: 'abc/main.webp' } })).toBe(false)
+    expect(hasServableImage({ main: { path: '../x.webp' } })).toBe(false)
+  })
+
+  it('공개 https 주소와 /images/ 경로는 이미지가 있다', () => {
+    expect(hasServableImage({ main: { url: 'https://cdn.example.com/a.webp' } })).toBe(true)
+    expect(hasServableImage({ main: { url: '/images/gallery/a.jpg' } })).toBe(true)
+  })
+
+  it('Google Drive 주소·placeholder·빈 값은 이미지가 없다', () => {
+    expect(hasServableImage({ main: { url: 'https://drive.google.com/file/d/x/view' } })).toBe(
+      false
+    )
+    expect(hasServableImage({ main: { url: 'https://docs.google.com/x' } })).toBe(false)
+    expect(hasServableImage({ main: { url: '/placeholder.svg' } })).toBe(false)
+    expect(hasServableImage(null)).toBe(false)
+    expect(hasServableImage({})).toBe(false)
+  })
+
+  it('Storage 경로가 있으면 --replace 없이 덮어쓰지 않는다', () => {
+    const linked = work({ images: { main: { bucket: 'artwork-images', path: 'abc/main.webp' } } })
+    expect(uploadDecision(linked)).toEqual({ skip: '이미지 있음(--replace 로 교체)' })
+  })
+
+  it('Drive 주소만 있으면(화면에 안 나옴) 올린다', () => {
+    const drive = work({ images: { main: { url: 'https://drive.google.com/file/d/x/view' } } })
+    expect(uploadDecision(drive)).toEqual({ upload: true })
   })
 })
 

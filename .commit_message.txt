@@ -1,1 +1,1 @@
-🖼️ Upload artwork images only for published works by public artists, skip existing images unless --replace, and page past 1,000 artworks
+🛡️ Match upload skip rule to on-screen image check and recheck eligibility before each Storage write

@@ -59,7 +59,7 @@ const sourceDir =
     : path.join(root, 'public/images/artworks/originals')
 const apply = process.argv.includes('--apply')
 const replace = process.argv.includes('--replace')
-const { splitTargets } = uploadTargets
+const { splitTargets, uploadDecision } = uploadTargets
 
 // 미리 보기와 업로드가 같은 행을 보도록 둘 다 서비스 키로 읽는다 (공개 키는 RLS 로 일부만 보인다)
 const key = process.env.ASCA_SUPABASE_SERVICE_ROLE_KEY
@@ -145,7 +145,24 @@ function matchFiles(files, artworks) {
   return { matched, unmatched, duplicates }
 }
 
-async function uploadOne({ file, artwork }) {
+// 미리 본 뒤 업로드까지 사이에 게시 취소·작가 비공개 전환이 있을 수 있다.
+// 공개 버킷에 쓰기 직전에 지금 상태를 다시 읽어 판단한다(RLS 는 Storage 파일을 막지 않는다).
+async function currentArtwork(id) {
+  const { data, error } = await supabase
+    .from('artworks')
+    .select('id,title,images,status,artist:artists(visibility)')
+    .eq('id', id)
+    .maybeSingle()
+  if (error) throw new Error(`작품 재조회 실패: ${error.message}`)
+  return data
+}
+
+async function uploadOne({ file, artwork: listed }) {
+  const artwork = await currentArtwork(listed.id)
+  if (!artwork) return { skipped: '작품이 없어짐' }
+  const decision = uploadDecision(artwork, { replace })
+  if (!decision.upload) return { skipped: decision.skip }
+
   const input = fs.readFileSync(path.join(sourceDir, file))
   const { data: buffer, info } = await sharp(input)
     .rotate()
@@ -261,9 +278,15 @@ if (targets.length === 0) process.exit(0)
 
 console.log(`\n백업: ${writeBackup(targets)}`)
 let failed = 0
+let skippedLate = 0
 for (const m of targets) {
   try {
     const r = await uploadOne(m)
+    if (r.skipped) {
+      skippedLate += 1
+      console.log(`  ⏭ ${m.file} → ${m.artwork.title} — 건너뜀(${r.skipped})`)
+      continue
+    }
     const thumbNote = r.thumbKb === null ? '썸네일 없음(원본이 작음)' : `썸네일 ${r.thumbKb}KB`
     console.log(`  ⬆ ${r.title} — ${r.size}, ${r.kb}KB · ${thumbNote}`)
   } catch (error) {
@@ -271,5 +294,8 @@ for (const m of targets) {
     console.error(`  ❌ ${error.message}`)
   }
 }
-console.log(`\n완료: ${targets.length - failed}/${targets.length}`)
+console.log(
+  `\n완료: ${targets.length - failed - skippedLate}/${targets.length}` +
+    (skippedLate ? ` · 실행 중 자격이 바뀌어 건너뜀 ${skippedLate}` : '')
+)
 process.exit(failed ? 1 : 0)
