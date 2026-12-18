@@ -4,7 +4,7 @@ import { useMemo } from 'react'
 import { BookOpen, PenLine } from 'lucide-react'
 import { HeroFacts, PageHero } from '@/components/layout/page-hero'
 import { PAGE_HERO_MARKS } from '@/components/layout/page-hero-marks'
-import { CONTEST_FLIPBOOK_URL, ContestFlipbook } from '@/components/contests/contest-flipbook'
+import { ContestFlipbook, contestFlipbookUrl } from '@/components/contests/contest-flipbook'
 import { SiteFaqList } from '@/components/faq/site-faq-list'
 import {
   ApplySectionHead,
@@ -18,7 +18,12 @@ import { CONTACT_LABELS } from '@/app/contests/_components/contest-i18n'
 import { useLanguage } from '@/contexts/language-context'
 import { OFFICE, formatAddress } from '@/lib/content/contact-info'
 import type { Language } from '@/lib/i18n/types'
-import { ENTRY_FAQ_IDS, PODCAST_EMBED, PROSPECTUS_DOWNLOADS } from './application-data'
+import {
+  ENTRY_FAQ_IDS,
+  ENTRY_FORM_FILES,
+  PODCAST_EMBED,
+  PROSPECTUS_DOWNLOADS,
+} from './application-data'
 import { localizeApplication } from './application-copy'
 import { localizeAwards } from './award-copy'
 import { EntryForm } from './entry-form'
@@ -46,7 +51,8 @@ export function ApplicationView() {
 
   const [flipPre, flipPost = ''] = ui('flipBody').split('{pages}')
   const steps = [1, 2, 3, 4] as const
-  // 영·일·중 화면은 그 언어의 공모요강 PDF 를 맨 앞에 둔다 — 출품원서 양식 PDF 는 한국어다
+  // 출품원서 양식은 고른 언어의 PDF 로, 영·일·중 화면은 그 언어의 공모요강 PDF 를 맨 앞에 둔다
+  const forms = copy.downloads.map(item => ({ ...item, href: ENTRY_FORM_FILES[language] }))
   const prospectus = PROSPECTUS_DOWNLOADS[language]
   const downloads = prospectus
     ? [
@@ -55,9 +61,9 @@ export function ApplicationView() {
           title: ui('prospectusTitle'),
           note: ui('prospectusNote'),
         },
-        ...copy.downloads,
+        ...forms,
       ]
-    : copy.downloads
+    : forms
 
   return (
     <>
@@ -116,7 +122,7 @@ export function ApplicationView() {
             {flipPost}
             <span className='asca-apply__flipnote-links'>
               <a href='#guide'>{ui('flipBelow')}</a>
-              <a href={CONTEST_FLIPBOOK_URL} target='_blank' rel='noopener noreferrer'>
+              <a href={contestFlipbookUrl(language)} target='_blank' rel='noopener noreferrer'>
                 {ui('flipOpen')}
                 <span className='sr-only'>{ui('newWindow')}</span>
               </a>

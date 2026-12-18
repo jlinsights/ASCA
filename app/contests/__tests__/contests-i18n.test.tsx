@@ -14,6 +14,7 @@ jest.mock('@/contexts/language-context', () => ({
 jest.mock('@/components/contests/contest-flipbook', () => ({
   ContestFlipbook: () => null,
   CONTEST_FLIPBOOK_URL: 'https://online.fliphtml5.com/orientalcalligraphy/ulsw/',
+  contestFlipbookUrl: () => 'https://online.fliphtml5.com/orientalcalligraphy/ulsw/',
 }))
 
 const FOREIGN = ['en', 'ja', 'zh'] as const

@@ -10,7 +10,7 @@ import {
   LedgerTable,
   type TocItem,
 } from '@/components/apply/apply-parts'
-import { CONTEST_FLIPBOOK_URL } from '@/components/contests/contest-flipbook'
+import { contestFlipbookUrl } from '@/components/contests/contest-flipbook'
 import { SiteFaqList } from '@/components/faq/site-faq-list'
 import { CALENDAR_2027 } from '@/app/events/calendar-2027/_components/calendar-2027-data'
 import { useLanguage } from '@/contexts/language-context'
@@ -31,18 +31,13 @@ const TOC_HREFS = ['#halls', '#paths', '#dates', '#faq', '#contact'] as const
 
 const HUB_FAQ_IDS = ['entry-fees', 'awards', 'special-appointment'] as const
 
-function EntryActions({ copy }: { copy: HubCopy }) {
+function EntryActions({ copy, flipbookUrl }: { copy: HubCopy; flipbookUrl: string }) {
   return (
     <p className='asca-events__cta'>
       <Link href='/application' className='asca-events__more is-primary'>
         {copy.actions.apply}
       </Link>
-      <a
-        href={CONTEST_FLIPBOOK_URL}
-        target='_blank'
-        rel='noopener noreferrer'
-        className='asca-events__more'
-      >
+      <a href={flipbookUrl} target='_blank' rel='noopener noreferrer' className='asca-events__more'>
         {copy.actions.flipbook}
       </a>
       <Link href='/contests' className='asca-events__more'>
@@ -102,7 +97,7 @@ export function Daejeon23HubView({ calendarOpen }: Daejeon23HubViewProps) {
         <ApplyToc items={toc} label={TOC_LABEL[language]} />
 
         <div>
-          <EntryActions copy={copy} />
+          <EntryActions copy={copy} flipbookUrl={contestFlipbookUrl(language)} />
           {calendarOpen && (
             <p className='asca-apply__note'>
               {copy.calendar(date(CALENDAR_2027.closes), CALENDAR_2027.closesTime)}{' '}
@@ -177,7 +172,7 @@ export function Daejeon23HubView({ calendarOpen }: Daejeon23HubViewProps) {
             columns={schedule.columns.map(label => ({ label }))}
             rows={schedule.rows.map(row => ({ cells: [row.label, row.value], lead: row.lead }))}
           />
-          <EntryActions copy={copy} />
+          <EntryActions copy={copy} flipbookUrl={contestFlipbookUrl(language)} />
         </section>
 
         <section id='faq' aria-labelledby='faq-title' className='asca-apply__anchor'>

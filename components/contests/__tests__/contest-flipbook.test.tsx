@@ -1,6 +1,11 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { LanguageProvider } from '@/contexts/language-context'
-import { CONTEST_FLIPBOOK_URL, ContestFlipbook } from '../contest-flipbook'
+import {
+  CONTEST_FLIPBOOK_URL,
+  CONTEST_FLIPBOOK_URLS,
+  ContestFlipbook,
+  contestFlipbookUrl,
+} from '../contest-flipbook'
 import { setTestLanguage } from '@/lib/i18n/testing'
 
 function renderFlipbook(lang = 'ko') {
@@ -40,5 +45,14 @@ describe('ContestFlipbook', () => {
   it.each(['en', 'ja', 'zh'])('%s: 한글이 남지 않는다', async lang => {
     const { container } = renderFlipbook(lang)
     await waitFor(() => expect(container.textContent).not.toMatch(/[가-힣]/))
+  })
+
+  it('언어별 책이 없으면 한국어 책을 보여 주고, 있으면 그 책을 보여 준다', () => {
+    for (const lang of ['ko', 'en', 'ja', 'zh'] as const) {
+      expect(contestFlipbookUrl(lang)).toBe(CONTEST_FLIPBOOK_URLS[lang] ?? CONTEST_FLIPBOOK_URL)
+    }
+    for (const url of Object.values(CONTEST_FLIPBOOK_URLS)) {
+      expect(url.startsWith('https://online.fliphtml5.com/')).toBe(true)
+    }
   })
 })

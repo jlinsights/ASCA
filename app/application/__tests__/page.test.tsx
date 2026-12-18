@@ -10,6 +10,7 @@ jest.mock('@/contexts/language-context', () => {
 jest.mock('@/components/layout/layout-footer', () => ({ LayoutFooter: () => null }))
 jest.mock('@/components/contests/contest-flipbook', () => ({
   CONTEST_FLIPBOOK_URL: 'https://online.fliphtml5.com/orientalcalligraphy/ulsw/',
+  contestFlipbookUrl: () => 'https://online.fliphtml5.com/orientalcalligraphy/ulsw/',
   ContestFlipbook: () => null,
 }))
 

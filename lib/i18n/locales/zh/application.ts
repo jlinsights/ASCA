@@ -83,7 +83,7 @@ const application: Record<string, string> = {
   'ap.ui.contactEyebrow': '諮詢',
   'ap.ui.contactTitle': '填寫時遇到困難？',
   'ap.ui.contactLede': '如對參展申請書的填寫或參展資格有疑問，請直接聯絡祕書處。',
-  'ap.download.1.title': '參展申請書 韓文 PDF 表格',
+  'ap.download.1.title': '參展申請書 中文 PDF 表格',
   'ap.download.1.note':
     '參展申請書・作品目錄・作品背面標示紙（附表第1・1-2・2號），下載列印後以手寫填寫',
   'ap.division.1.title': '韓文',

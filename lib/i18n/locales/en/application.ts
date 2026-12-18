@@ -94,7 +94,7 @@ const application: Record<string, string> = {
   'ap.ui.contactTitle': 'Stuck while filling in the form?',
   'ap.ui.contactLede':
     'For questions about filling in the entry form or about eligibility to enter, please contact the Secretariat directly.',
-  'ap.download.1.title': 'Entry forms in Korean (PDF)',
+  'ap.download.1.title': 'Entry forms in English (PDF)',
   'ap.download.1.note':
     'Entry application, list of works and label (Forms 1, 1-2 and 2) to print and fill in by hand',
   'ap.division.1.title': 'Hangul',
