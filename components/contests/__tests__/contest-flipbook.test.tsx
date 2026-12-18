@@ -55,4 +55,11 @@ describe('ContestFlipbook', () => {
       expect(url.startsWith('https://online.fliphtml5.com/')).toBe(true)
     }
   })
+
+  it.each(['en', 'ja', 'zh'] as const)('%s: 그 언어의 공모요강 플립북을 싣는다', async lang => {
+    const url = `https://online.fliphtml5.com/orientalcalligraphy/asca-23rd-call-for-entries-${lang}/`
+    expect(contestFlipbookUrl(lang)).toBe(url)
+    renderFlipbook(lang)
+    await waitFor(() => expect(document.querySelector(`a[href="${url}"]`)).not.toBeNull())
+  })
 })
