@@ -1,1 +1,1 @@
-📜 Expand the special appointment summary in the qualifications guide, in four languages
+🛡️ Clean up uploaded files in one place so a retried cleanup never reports a false manual-delete warning
