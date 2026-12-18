@@ -1,1 +1,1 @@
-🛡️ Check one-file-per-artwork only among works that will actually be uploaded
+🛡️ Clean up uploaded files in one place so a retried cleanup never reports a false manual-delete warning

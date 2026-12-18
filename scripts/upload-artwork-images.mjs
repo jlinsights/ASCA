@@ -185,13 +185,15 @@ async function uploadOne({ file, artwork: listed }) {
   if (thumbObject) writes.push([thumbObject, thumb])
 
   // 공개 버킷 쓰기마다 직전에 자격을 다시 본다. 도중에 자격을 잃으면 이번에 올린 파일을 회수한다
+  // 회수는 try 밖 한 곳에서만 한다 — 회수 실패만 수동 삭제 안내로 이어진다
   const uploaded = []
+  let lost = null
   try {
     for (const [objectName, data] of writes) {
       const check = await recheck(listed.id)
       if (check.skip) {
-        await discard(uploaded, file)
-        return { skipped: check.skip }
+        lost = check.skip
+        break
       }
       await put(objectName, data, file)
       uploaded.push(objectName)
@@ -199,6 +201,10 @@ async function uploadOne({ file, artwork: listed }) {
   } catch (error) {
     await discard(uploaded, file)
     throw error
+  }
+  if (lost) {
+    await discard(uploaded, file)
+    return { skipped: lost }
   }
 
   // DB 를 바꾸기 직전에 마지막으로 읽은 행을 기준으로, 그 사이 아무도 바꾸지 않았을 때만 갱신한다
