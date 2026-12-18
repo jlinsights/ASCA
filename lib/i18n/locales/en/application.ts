@@ -33,6 +33,9 @@ const application: Record<string, string> = {
   'ap.ui.flipPages': 'pages 5~7',
   'ap.ui.flipBelow': 'View the call for entries below',
   'ap.ui.flipOpen': 'Open the flipbook in a new window',
+  'ap.ui.prospectusTitle': 'Call for Entries (English PDF)',
+  'ap.ui.prospectusNote':
+    'Guidelines with entry form, list of works and label for entrants in and outside Korea',
   'ap.ui.sendTo': 'Entry form submission office — {office}',
   'ap.ui.office': 'Office',
   'ap.ui.sendToNote':
@@ -91,9 +94,9 @@ const application: Record<string, string> = {
   'ap.ui.contactTitle': 'Stuck while filling in the form?',
   'ap.ui.contactLede':
     'For questions about filling in the entry form or about eligibility to enter, please contact the Secretariat directly.',
-  'ap.download.1.title': 'Entry form (Word)',
+  'ap.download.1.title': 'Entry form in Korean (Word)',
   'ap.download.1.note': 'Fill in on a PC using Word',
-  'ap.download.2.title': 'Entry form (PDF)',
+  'ap.download.2.title': 'Entry form in Korean (PDF)',
   'ap.download.2.note': 'Download, print and fill in by hand',
   'ap.division.1.title': 'Hangul',
   'ap.division.1.body':
