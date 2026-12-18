@@ -11,6 +11,7 @@ import {
   type Division,
 } from '@/app/application/_components/application-data'
 import type { LedgerRow } from '@/components/apply/apply-parts'
+import { OFFICE_EN, OFFICE_RECIPIENT_EN } from '@/lib/content/contact-info'
 import { CONTEST_23, ELIGIBILITY } from './contest-23-data'
 import {
   CONTEST_FACTS,
@@ -174,7 +175,16 @@ export const foreignAwards = (lang: Foreign): readonly LedgerRow[] =>
     lead: index === 0,
   }))
 
-export const MailTo = () => <span lang='ko'>{CONTEST_23.mailTo}</span>
+/** 영·일·중 페이지 접수처 — 한글 주소 바로 아래에 운송장용 영문 주소 */
+export const MailTo = () => (
+  <>
+    <span lang='ko'>{CONTEST_23.mailTo}</span>
+    <br />
+    <span lang='en'>
+      {OFFICE_RECIPIENT_EN}, {OFFICE_EN}
+    </span>
+  </>
+)
 export const Holder = () => <span lang='ko'>{CONTEST_23.account.holder}</span>
 export const Account = ({ lang }: { lang: Foreign }) => (
   <strong>

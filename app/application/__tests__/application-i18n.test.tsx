@@ -3,6 +3,7 @@ import ApplicationPage from '../page'
 import { applicationDataStrings } from '@/app/application/_components/application-copy'
 import { applicationTranslations } from '@/lib/i18n/translations/application'
 import { SIMPLIFIED_ONLY_CHARS } from '@/lib/i18n/simplified-only'
+import { OFFICE_EN } from '@/lib/content/contact-info'
 
 type Lang = 'ko' | 'en' | 'ja' | 'zh'
 let mockLanguage: Lang = 'ko'
@@ -131,5 +132,24 @@ describe('/application 화면', () => {
     ).map(link => link.getAttribute('href'))
     expect(hrefs).toContain(`/downloads/asca-23rd-entry-forms-${lang}.pdf`)
     expect(hrefs).not.toContain('/downloads/asca-23rd-entry-forms-ko.pdf')
+  })
+
+  it.each(LANGS)('%s: 접수처 한글 주소 바로 아래에 영문 주소를 둔다', lang => {
+    mockLanguage = lang
+    render(<ApplicationPage />)
+    const box = document.querySelector('.asca-apply__sendto') as HTMLElement
+    const ko = box.querySelector('[lang="ko"]') as HTMLElement
+    const en = box.querySelector('[lang="en"]') as HTMLElement
+    expect(ko.textContent).toContain('호국로 860')
+    expect(en.textContent).toBe(OFFICE_EN)
+    expect(ko.nextElementSibling?.tagName).toBe('BR')
+    expect(ko.nextElementSibling?.nextElementSibling).toBe(en)
+  })
+
+  it('ko: 접수처에 영문 주소를 덧붙이지 않는다', () => {
+    render(<ApplicationPage />)
+    const box = document.querySelector('.asca-apply__sendto') as HTMLElement
+    expect(box.querySelector('[lang="en"]')).toBeNull()
+    expect(box.textContent).not.toContain('Hoguk-ro')
   })
 })

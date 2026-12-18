@@ -17,7 +17,7 @@ import {
 } from '@/components/apply/apply-parts'
 import { CONTACT_LABELS } from '@/app/contests/_components/contest-i18n'
 import { useLanguage } from '@/contexts/language-context'
-import { OFFICE, formatAddress } from '@/lib/content/contact-info'
+import { OFFICE, OFFICE_EN, formatAddress } from '@/lib/content/contact-info'
 import type { Language } from '@/lib/i18n/types'
 import {
   ENTRY_FAQ_IDS,
@@ -134,6 +134,13 @@ export function ApplicationView() {
           <p className='asca-apply__sendto'>
             <strong>{ui('sendTo').replace('{office}', ui('office'))}</strong>
             <span lang='ko'>{formatAddress(OFFICE)}</span>
+            {/* 해외 출품자용 — 영·일·중 페이지는 한글 주소 바로 아래에 영문 주소를 함께 둔다 */}
+            {language !== 'ko' && (
+              <>
+                <br />
+                <span lang='en'>{OFFICE_EN}</span>
+              </>
+            )}
             <br />
             {ui('sendToNote')}
           </p>
