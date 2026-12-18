@@ -6,6 +6,7 @@ import { ContestsView } from '../_components/contests-view'
 import { Daejeon23HubView } from '../23/_components/daejeon-23-hub-view'
 import { GUIDELINE_COPY } from '../_components/contest-23-copy'
 import { contestDate, editionLabel, parseManwon } from '../_components/contest-i18n'
+import { OFFICE_EN } from '@/lib/content/contact-info'
 
 let language: Language = 'ko'
 jest.mock('@/contexts/language-context', () => ({
@@ -107,5 +108,25 @@ describe('번역 화면에 한국어가 새지 않는다', () => {
       .map(container => container.textContent ?? '')
       .join('')
     expect(SIMPLIFIED_ONLY_CHARS.filter(char => text.includes(char))).toStrictEqual([])
+  })
+})
+
+describe('접수처 영문 주소', () => {
+  it.each(FOREIGN)('%s: 한글 접수처 바로 아래에 영문 주소를 둔다', lang => {
+    for (const container of renderBoth(lang)) {
+      const korean = Array.from(container.querySelectorAll('[lang="ko"]')).find(node =>
+        node.textContent?.includes('호국로 860')
+      )
+      if (!korean) continue
+      const english = korean.nextElementSibling?.nextElementSibling
+      expect(korean.nextElementSibling?.tagName).toBe('BR')
+      expect(english?.getAttribute('lang')).toBe('en')
+      expect(english?.textContent).toContain(OFFICE_EN)
+    }
+  })
+
+  it.each(FOREIGN)('%s: 접수처가 실제로 화면에 나온다', lang => {
+    const found = renderBoth(lang).some(container => container.textContent?.includes(OFFICE_EN))
+    expect(found).toBe(true)
   })
 })

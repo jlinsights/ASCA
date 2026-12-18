@@ -39,6 +39,14 @@ export const OFFICE: PostalAddress = {
   street: '호국로 860, 207-1403 (성사동, 래미안휴레스트)',
 }
 
+/**
+ * 사무소 영문 주소 — 해외 출품자가 운송장에 그대로 옮겨 적는 줄.
+ * 영·일·중 페이지에서 한글 주소 바로 아래에 둔다. 공모요강 PDF 4쪽의 송부처와 같은 표기 (2026-12-18).
+ */
+export const OFFICE_EN =
+  '207-1403 (Seongsa-dong, Raemian Hurest), 860 Hoguk-ro, Deogyang-gu, Goyang-si, Gyeonggi-do 10467, Republic of Korea'
+export const OFFICE_RECIPIENT_EN = 'The Asian Society of Calligraphic Arts, Secretariat'
+
 export const formatAddress = (address: PostalAddress): string =>
   `〒${address.postalCode} ${address.line1} (${address.line2})`
 
