@@ -1,1 +1,1 @@
-🛡️ Match upload skip rule to on-screen image check and recheck eligibility before each Storage write
+🛡️ Recheck artwork eligibility before every public Storage write and update images only if unchanged

@@ -157,11 +157,17 @@ async function currentArtwork(id) {
   return data
 }
 
-async function uploadOne({ file, artwork: listed }) {
-  const artwork = await currentArtwork(listed.id)
-  if (!artwork) return { skipped: '작품이 없어짐' }
+/** 지금도 올려도 되는 작품인지. 되면 { artwork }(방금 읽은 행), 아니면 { skip } */
+async function recheck(id) {
+  const artwork = await currentArtwork(id)
+  if (!artwork) return { skip: '작품이 없어짐' }
   const decision = uploadDecision(artwork, { replace })
-  if (!decision.upload) return { skipped: decision.skip }
+  return decision.upload ? { artwork } : { skip: decision.skip }
+}
+
+async function uploadOne({ file, artwork: listed }) {
+  const first = await recheck(listed.id)
+  if (first.skip) return { skipped: first.skip }
 
   const input = fs.readFileSync(path.join(sourceDir, file))
   const { data: buffer, info } = await sharp(input)
@@ -176,21 +182,39 @@ async function uploadOne({ file, artwork: listed }) {
     .toBuffer()
 
   // 원본·썸네일 모두 이번 실행만 쓰는 새 이름 — 덮어쓰지 않으니 DB 를 바꾸기 전까지 화면은 옛 짝을 그대로 보여 준다
-  const objectPath = mainPath(artwork.id, RUN_ID)
+  const objectPath = mainPath(listed.id, RUN_ID)
   const thumbObject = worthThumb(thumb.length, buffer.length) ? thumbPath(objectPath, RUN_ID) : null
+  const writes = [[objectPath, buffer]]
+  if (thumbObject) writes.push([thumbObject, thumb])
+
+  // 공개 버킷 쓰기마다 직전에 자격을 다시 본다. 도중에 자격을 잃으면 이번에 올린 파일을 회수한다
   const uploaded = []
   try {
-    await put(objectPath, buffer, file)
-    uploaded.push(objectPath)
-    if (thumbObject) {
-      await put(thumbObject, thumb, file)
-      uploaded.push(thumbObject)
+    for (const [objectName, data] of writes) {
+      const check = await recheck(listed.id)
+      if (check.skip) {
+        await discard(uploaded, file)
+        return { skipped: check.skip }
+      }
+      await put(objectName, data, file)
+      uploaded.push(objectName)
     }
   } catch (error) {
     await discard(uploaded, file)
     throw error
   }
 
+  // DB 를 바꾸기 직전에 마지막으로 읽은 행을 기준으로, 그 사이 아무도 바꾸지 않았을 때만 갱신한다
+  const last = await recheck(listed.id).catch(error => ({ error }))
+  if (last.error) {
+    await discard(uploaded, file)
+    throw last.error
+  }
+  if (last.skip) {
+    await discard(uploaded, file)
+    return { skipped: last.skip }
+  }
+  const artwork = last.artwork
   const { data } = supabase.storage.from(BUCKET).getPublicUrl(objectPath)
   const images = mainImages(artwork.images, {
     url: data.publicUrl,
@@ -200,14 +224,25 @@ async function uploadOne({ file, artwork: listed }) {
     file,
     thumbnailPath: thumbObject ?? undefined,
   })
-  const { error: updateError } = await supabase
+  let update = supabase
     .from('artworks')
     .update({ images })
     .eq('id', artwork.id)
+    .eq('status', 'published')
+  update =
+    artwork.images === null
+      ? update.is('images', null)
+      : update.eq('images', JSON.stringify(artwork.images))
+  const { data: saved, error: updateError } = await update.select('id')
   if (updateError) {
     // 저장됐는지 알 수 없다 — 연결됐을지 모르는 파일은 지우지 않는다
     console.error(`  ⚠ ${file}: 결과를 알 수 없어 파일을 남김 — ${uploaded.join(', ')}`)
     throw new Error(`${file}: DB 갱신 실패 — ${updateError.message}`)
+  }
+  if (saved?.length !== 1) {
+    // 조건이 맞지 않아 아무 행도 바뀌지 않았다 — 이번 파일은 연결되지 않은 것이 확실하다
+    await discard(uploaded, file)
+    return { skipped: '그사이 다른 작업이 작품을 바꿈' }
   }
   return {
     title: artwork.title,
