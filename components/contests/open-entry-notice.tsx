@@ -15,8 +15,12 @@ interface OpenEntryCopy {
   title: string
   lead: string
   items: readonly (readonly [label: string, body: string])[]
+  /** 문의 안내 — {email} 자리에 메일 주소 링크가 들어간다 */
+  ask: string
   more: string
 }
+
+export const OPEN_ENTRY_EMAIL = 'info@orientalcalligraphy.org'
 
 export const OPEN_ENTRY_COPY: Record<Language, OpenEntryCopy> = {
   ko: {
@@ -38,6 +42,7 @@ export const OPEN_ENTRY_COPY: Record<Language, OpenEntryCopy> = {
       ],
       ['상금', '시상식 현장에서 지급합니다'],
     ],
+    ask: '궁금한 점은 이메일({email})로 문의해 주세요. 한국어는 물론 영어·일본어·중국어로도 문의할 수 있습니다.',
     more: '해외 출품 안내 전체 보기',
   },
   en: {
@@ -62,6 +67,7 @@ export const OPEN_ENTRY_COPY: Record<Language, OpenEntryCopy> = {
       ],
       ['Prize money', 'Paid at the award ceremony'],
     ],
+    ask: 'Questions? Email us at {email}. You are welcome to write in English, Japanese or Chinese.',
     more: 'Full terms for entering from outside Korea',
   },
   ja: {
@@ -83,6 +89,7 @@ export const OPEN_ENTRY_COPY: Record<Language, OpenEntryCopy> = {
       ],
       ['賞金', '授賞式の会場で支給します'],
     ],
+    ask: 'ご不明な点はメール（{email}）でお問い合わせください。英語・日本語・中国語でのお問い合わせも受け付けています。',
     more: '海外からの出品の詳しい条件',
   },
   zh: {
@@ -101,6 +108,7 @@ export const OPEN_ENTRY_COPY: Record<Language, OpenEntryCopy> = {
       ],
       ['獎金', '於頒獎典禮現場發放'],
     ],
+    ask: '如有疑問，請來信 {email}。可使用英文、日文或中文詢問。',
     more: '境外出品的完整規定',
   },
 }
@@ -114,6 +122,7 @@ export function OpenEntryNotice({ moreHref }: OpenEntryNoticeProps) {
   const { language } = useLanguage()
   const localized = useLocalizedHref()
   const copy = OPEN_ENTRY_COPY[language]
+  const [askPre, askPost = ''] = copy.ask.split('{email}')
 
   return (
     <aside className='asca-apply__open-entry' aria-labelledby='open-entry-title'>
@@ -129,6 +138,11 @@ export function OpenEntryNotice({ moreHref }: OpenEntryNoticeProps) {
           </div>
         ))}
       </dl>
+      <p className='asca-apply__open-entry-ask'>
+        {askPre}
+        <a href={`mailto:${OPEN_ENTRY_EMAIL}`}>{OPEN_ENTRY_EMAIL}</a>
+        {askPost}
+      </p>
       <Link href={localized(moreHref)} className='asca-apply__open-entry-more'>
         {copy.more}
       </Link>

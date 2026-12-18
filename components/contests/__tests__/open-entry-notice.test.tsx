@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { LanguageProvider } from '@/contexts/language-context'
 import { setTestLanguage } from '@/lib/i18n/testing'
-import { OPEN_ENTRY_COPY, OpenEntryNotice } from '../open-entry-notice'
+import { OPEN_ENTRY_COPY, OPEN_ENTRY_EMAIL, OpenEntryNotice } from '../open-entry-notice'
 
 function renderNotice(lang: 'ko' | 'en' | 'ja' | 'zh', moreHref = '/contests#how') {
   setTestLanguage(lang)
@@ -29,6 +29,11 @@ describe('OpenEntryNotice', () => {
       expect(screen.getByText(label)).toBeInTheDocument()
     }
     expect(screen.getByText(/PayPal로 미국 달러 결제/)).toBeInTheDocument()
+    expect(screen.getByText(/영어·일본어·중국어로도 문의/)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: OPEN_ENTRY_EMAIL })).toHaveAttribute(
+      'href',
+      'mailto:info@orientalcalligraphy.org'
+    )
     expect(screen.getByRole('link', { name: '해외 출품 안내 전체 보기' })).toHaveAttribute(
       'href',
       '/contests#how'
@@ -42,6 +47,10 @@ describe('OpenEntryNotice', () => {
       const copy = OPEN_ENTRY_COPY[lang]
       expect(await screen.findByRole('heading', { level: 2, name: copy.title })).toBeInTheDocument()
       expect(screen.getAllByText(/PayPal/).length).toBeGreaterThan(0)
+      expect(screen.getByRole('link', { name: OPEN_ENTRY_EMAIL })).toHaveAttribute(
+        'href',
+        `mailto:${OPEN_ENTRY_EMAIL}`
+      )
       expect(screen.getByRole('link', { name: copy.more })).toHaveAttribute(
         'href',
         `/${lang}/contests#how`
@@ -62,6 +71,7 @@ describe('OpenEntryNotice', () => {
       expect(copy.items).toHaveLength(5)
       expect(copy.items[0]?.[1]).toContain('USD 50')
       expect(copy.items[1]?.[1]).toMatch(/2027/)
+      expect(copy.ask.split('{email}')).toHaveLength(2)
     }
   })
 })
