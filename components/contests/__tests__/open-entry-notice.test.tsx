@@ -3,6 +3,7 @@ import { LanguageProvider } from '@/contexts/language-context'
 import { setTestLanguage } from '@/lib/i18n/testing'
 import {
   FIXED_KRW_PER_USD,
+  entryFeeTotals,
   OPEN_ENTRY_COPY,
   OPEN_ENTRY_EMAIL,
   OpenEntryNotice,
@@ -76,7 +77,8 @@ describe('OpenEntryNotice', () => {
   it('네 언어 모두 조건 다섯 가지를 같은 순서로 싣는다', () => {
     for (const copy of Object.values(OPEN_ENTRY_COPY)) {
       expect(copy.items).toHaveLength(5)
-      expect(copy.items[0]?.[1]).toContain('USD 50')
+      expect(copy.items[0]?.[1]).toContain('405')
+      expect(copy.items[0]?.[1]).toContain('338')
       expect(copy.items[1]?.[1]).toMatch(/2027/)
       expect(copy.ask.split('{email}')).toHaveLength(2)
     }
@@ -112,18 +114,23 @@ describe('OpenEntryNotice', () => {
     }
   })
 
-  it('별도 청구 금액은 1,300원 = USD 1 고정 환율로 1달러 단위 반올림한다', () => {
+  it('출품료 합계는 PayPal 수수료를 얹은 금액이고 결제 링크 옵션과 같다', () => {
+    expect(entryFeeTotals('general')).toEqual([53, 97, 141, 185, 229, 273, 317, 361, 405])
+    expect(entryFeeTotals('student')).toEqual([45, 81, 118, 155, 191, 228, 264, 301, 338])
+  })
+
+  it('별도 청구 금액은 1,300원 = USD 1로 환산하고 PayPal 수수료를 얹어 1달러 단위로 올린다', () => {
     expect(FIXED_KRW_PER_USD).toBe(1300)
-    expect(toUsd(100_000)).toBe(77)
-    expect(toUsd(90_000)).toBe(69)
-    expect(toUsd(200_000)).toBe(154)
-    expect(toUsd(190_000)).toBe(146)
-    expect(toUsd(180_000)).toBe(138)
-    expect(toUsd(160_000)).toBe(123)
-    expect(toUsd(140_000)).toBe(108)
-    expect(toUsd(120_000)).toBe(92)
-    expect(toUsd(80_000)).toBe(62)
-    expect(toUsd(60_000)).toBe(46)
+    expect(toUsd(100_000)).toBe(81)
+    expect(toUsd(90_000)).toBe(73)
+    expect(toUsd(200_000)).toBe(162)
+    expect(toUsd(190_000)).toBe(154)
+    expect(toUsd(180_000)).toBe(146)
+    expect(toUsd(160_000)).toBe(130)
+    expect(toUsd(140_000)).toBe(113)
+    expect(toUsd(120_000)).toBe(97)
+    expect(toUsd(80_000)).toBe(65)
+    expect(toUsd(60_000)).toBe(49)
   })
 
   it.each(['ko', 'en', 'ja', 'zh'] as const)(
@@ -135,12 +142,12 @@ describe('OpenEntryNotice', () => {
       expect(copy.pay.fees.title).toContain('1,300')
       const rows = copy.pay.fees.rows(krw => `USD ${toUsd(krw)}`)
       expect(rows).toHaveLength(3)
-      expect(rows[0][1]).toContain('USD 77')
-      expect(rows[0][1]).toContain('USD 146')
-      expect(rows[1][1]).toContain('USD 92/77')
-      expect(rows[1][1]).toContain('USD 62/46')
-      expect(rows[2][1]).toContain('USD 138/123')
-      expect(rows[2][1]).toContain('USD 92/77')
+      expect(rows[0][1]).toContain('USD 81')
+      expect(rows[0][1]).toContain('USD 154')
+      expect(rows[1][1]).toContain('USD 97/81')
+      expect(rows[1][1]).toContain('USD 65/49')
+      expect(rows[2][1]).toContain('USD 146/130')
+      expect(rows[2][1]).toContain('USD 97/81')
       for (const [label, value] of rows) {
         expect(screen.getByText(label)).toBeInTheDocument()
         expect(screen.getByText(value)).toBeInTheDocument()

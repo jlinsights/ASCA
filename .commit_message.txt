@@ -1,1 +1,1 @@
-💵 Show USD amounts for separately invoiced fees at the fixed KRW 1,300 rate
+💵 Include the PayPal fee in overseas USD amounts and add them to pages and prospectus PDFs
