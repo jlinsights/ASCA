@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { ContestIntro } from '@/components/contests/contest-intro'
+import { OpenEntryNotice } from '@/components/contests/open-entry-notice'
 import {
   ApplySectionHead,
   ApplyToc,
@@ -54,6 +55,8 @@ export function ContestsView() {
 
       <div className='asca-apply__body'>
         <ApplyToc items={toc} label={TOC_LABEL[language]} />
+
+        <OpenEntryNotice moreHref='#how' />
 
         <p className='asca-apply__note'>
           {copy.hubLead} <Link href='/contests/23'>{copy.hubLink(CONTEST_23.edition)}</Link>

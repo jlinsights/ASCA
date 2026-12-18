@@ -540,6 +540,69 @@ a.asca-apply__channel:hover {
   outline-offset: 2px;
 }
 
+/* 국적 무관 응모·해외 출품 요약 — 공모전·출품원서 맨 앞 (2026-12-18) */
+.asca-apply__open-entry {
+  margin: 0;
+  padding: 20px 22px;
+  border: 1px solid var(--ap-rule);
+  border-left: 3px solid var(--ap-seal);
+  background: var(--ap-surface);
+  font-size: 0.875rem;
+  line-height: 1.7;
+  color: var(--ap-fg);
+  word-break: keep-all;
+}
+.asca-apply__open-entry-title {
+  margin: 0 0 6px;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+.asca-apply__open-entry-list {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0 0;
+}
+.asca-apply__open-entry-list > div {
+  display: grid;
+  grid-template-columns: 7.5rem 1fr;
+  gap: 12px;
+}
+.asca-apply__open-entry-list dt {
+  font-weight: 600;
+}
+.asca-apply__open-entry-list dd {
+  margin: 0;
+}
+@media (max-width: 639.98px) {
+  .asca-apply__open-entry-list > div {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
+.asca-apply__open-entry-ask {
+  margin: 12px 0 0;
+}
+.asca-apply__open-entry-ask a {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.asca-apply__open-entry-more {
+  display: inline-block;
+  margin-top: 8px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.asca-apply__open-entry-more:hover {
+  color: var(--ap-accent);
+}
+.asca-apply__open-entry-more:focus-visible {
+  outline: 2px solid var(--ap-ring);
+  outline-offset: 2px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .asca-apply__route-cta svg {
     transition: none;
