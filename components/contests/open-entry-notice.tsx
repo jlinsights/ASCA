@@ -26,6 +26,11 @@ interface OpenEntryCopy {
     student: string
     newTab: string
     separate: string
+    /** 별도 청구 금액 표 — 제목과, USD 표기 함수를 받아 [항목, 금액] 줄을 돌려주는 함수 */
+    fees: {
+      title: string
+      rows: (usd: (krw: number) => string) => readonly (readonly [label: string, value: string])[]
+    }
   }
 }
 
@@ -33,13 +38,75 @@ export const OPEN_ENTRY_EMAIL = 'info@orientalcalligraphy.org'
 
 /**
  * 해외 출품자 출품료 PayPal 결제 링크 (협회 PayPal 계정, 2026-12-18 생성·ACTIVE).
- * 일반 1~9점 USD 50·92·…·386, 학생·청년 1~9점 USD 42·77·…·322.
+ * 옵션 금액(PayPal 수수료 포함)은 entryFeeTotals()와 같아야 한다 — 일반 1~9점 USD 53~405, 학생·청년 USD 45~338.
  * 결제 화면 언어는 PayPal이 방문자 브라우저·국가에 맞춰 바꾼다.
  */
 export const PAYPAL_ENTRY_FEE_LINKS = {
   general: 'https://www.paypal.com/ncp/payment/MUR76Y6QACXK6',
   student: 'https://www.paypal.com/ncp/payment/Z645DL2QY4YMN',
 } as const
+
+/**
+ * 별도 청구(PayPal 인보이스) 금액의 고정 환율 — 2026-12-18 재홍님 결정: 1,300원 = USD 1.
+ * 원화 금액을 이 값으로 나눈 뒤 1달러 단위로 반올림한다.
+ */
+export const FIXED_KRW_PER_USD = 1300
+
+/**
+ * PayPal 수수료(한국 계정의 해외 결제 4.4% + USD 0.30)를 금액에 얹는다 — 2026-12-18 재홍님 결정.
+ * 협회 실수령액이 원래 금액이 되도록 역산하고 1달러 단위로 올린다.
+ */
+export const PAYPAL_FEE_RATE = 0.044
+export const PAYPAL_FIXED_FEE_USD = 0.3
+
+export function withPayPalFee(netUsd: number): number {
+  return Math.ceil((netUsd + PAYPAL_FIXED_FEE_USD) / (1 - PAYPAL_FEE_RATE) - 1e-9)
+}
+
+/** 원화 금액 → 고정 환율로 환산하고 PayPal 수수료를 얹은 USD (1달러 단위 올림) */
+export function toUsd(krw: number): number {
+  return withPayPalFee(krw / FIXED_KRW_PER_USD)
+}
+
+/**
+ * 해외 출품료 — PayPal 수수료를 얹기 전 금액(USD). 일반 1점 50·2점째부터 42, 학생·청년 42·35.
+ * 점수별 합계(1~9점)에 수수료를 얹은 값이 결제 링크 옵션 금액이다.
+ */
+export const ENTRY_FEE_NET_USD = { general: [50, 42], student: [42, 35] } as const
+
+export function entryFeeTotals(kind: keyof typeof ENTRY_FEE_NET_USD): number[] {
+  const [first, further] = ENTRY_FEE_NET_USD[kind]
+  return Array.from({ length: 9 }, (_, i) => withPayPalFee(first + further * i))
+}
+
+const GENERAL_TOTALS = entryFeeTotals('general').join('·')
+const STUDENT_TOTALS = entryFeeTotals('student').join('·')
+
+const usdLabel = (krw: number) => `USD ${toUsd(krw)}`
+
+/**
+ * 별도 청구 원화 금액 — 제23회 공모요강(플립북) 출품료·표구비·「書境」 부스 표.
+ * 표구비와 부스는 [비회원(일반), 회원] 순서. 초대작가전은 [1점, 추가 1점마다].
+ */
+export const SEPARATE_INVOICE_KRW = {
+  invited: { recommended: [100_000, 90_000], invited: [200_000, 190_000] },
+  mounting: {
+    exhibition: [120_000, 100_000],
+    full: [100_000, 80_000],
+    half: [80_000, 60_000],
+  },
+  booth: {
+    from10: [180_000, 160_000],
+    from20: [160_000, 140_000],
+    from30: [140_000, 120_000],
+    from40: [120_000, 100_000],
+  },
+} as const
+
+const K = SEPARATE_INVOICE_KRW
+type Usd = (krw: number) => string
+/** [비회원, 회원] 원화 쌍을 'USD 92/77' 꼴로 */
+const pair = (u: Usd, [a, b]: readonly [number, number]) => `${u(a)}/${toUsd(b)}`
 
 export const OPEN_ENTRY_COPY: Record<Language, OpenEntryCopy> = {
   ko: {
@@ -48,7 +115,7 @@ export const OPEN_ENTRY_COPY: Record<Language, OpenEntryCopy> = {
     items: [
       [
         '출품료',
-        'PayPal로 미국 달러 결제 — 일반 1점 USD 50, 2점째부터 USD 42 · 학생·청년 USD 42·35',
+        `PayPal로 미국 달러 결제(PayPal 수수료 포함, 1~9점 합계) — 일반 USD ${GENERAL_TOTALS} · 학생·청년 USD ${STUDENT_TOTALS}`,
       ],
       [
         '작품 접수',
@@ -70,7 +137,24 @@ export const OPEN_ENTRY_COPY: Record<Language, OpenEntryCopy> = {
       student: '학생·청년 출품료 결제',
       newTab: '새 창에서 PayPal 결제 화면이 열립니다',
       separate:
-        '초대작가전 출품비(추천·초대작가), 「書境」 개인·단체 부스(승인 후), 표구비(입선 이상 작품만)는 협회가 정한 고정 환율로 미국 달러로 환산해 PayPal 인보이스로 따로 청구합니다. 반송비도 지금처럼 따로 청구합니다.',
+        '초대작가전 출품비(추천·초대작가), 「書境」 개인·단체 부스(승인 후), 표구비(입선 이상 작품만)는 아래 고정 환율로 미국 달러로 환산하고 PayPal 수수료를 더해 PayPal 인보이스로 따로 청구합니다. 반송비도 지금처럼 따로 청구합니다.',
+      fees: {
+        title: `따로 청구하는 금액 (고정 환율 ${FIXED_KRW_PER_USD.toLocaleString('en-US')}원 = USD 1, PayPal 수수료 포함)`,
+        rows: u => [
+          [
+            '초대작가전 출품비',
+            `추천작가 1점 ${u(K.invited.recommended[0])}, 추가 1점마다 ${u(K.invited.recommended[1])} · 초대작가 1점 ${u(K.invited.invited[0])}, 추가 1점마다 ${u(K.invited.invited[1])}`,
+          ],
+          [
+            '표구비 (입선 이상, 비회원/회원)',
+            `국전지 ${pair(u, K.mounting.exhibition)} · 전지 ${pair(u, K.mounting.full)} · 반절 ${pair(u, K.mounting.half)}`,
+          ],
+          [
+            '「書境」 부스 (1점당, 비회원/회원)',
+            `10~19점 ${pair(u, K.booth.from10)} · 20~29점 ${pair(u, K.booth.from20)} · 30~39점 ${pair(u, K.booth.from30)} · 40점 이상 ${pair(u, K.booth.from40)}`,
+          ],
+        ],
+      },
     },
   },
   en: {
@@ -79,7 +163,7 @@ export const OPEN_ENTRY_COPY: Record<Language, OpenEntryCopy> = {
     items: [
       [
         'Entry fee',
-        'Paid by PayPal in US dollars — open call USD 50 for the first work and USD 42 for each further work; student and young artist USD 42 / USD 35',
+        `Paid by PayPal in US dollars, PayPal fee included. Total for 1 to 9 works — open call USD ${GENERAL_TOTALS.replaceAll('·', ', ')}; student and young artist USD ${STUDENT_TOTALS.replaceAll('·', ', ')}`,
       ],
       [
         'Submission',
@@ -104,7 +188,24 @@ export const OPEN_ENTRY_COPY: Record<Language, OpenEntryCopy> = {
       student: 'Pay student / young artist entry fee',
       newTab: 'opens PayPal in a new window',
       separate:
-        'Entry fees for the Invited Artists Exhibition (recommended and invited artists), Seokyeong (書境) solo or group booths (after approval) and mounting fees (Selected works and above only) are invoiced separately by PayPal in US dollars, at a fixed exchange rate set by the Society. Return shipping is also invoiced separately, as before.',
+        'Entry fees for the Invited Artists Exhibition (recommended and invited artists), Seokyeong (書境) solo or group booths (after approval) and mounting fees (Selected works and above only) are invoiced separately by PayPal in US dollars, at the fixed rate below, with the PayPal fee included. Return shipping is also invoiced separately, as before.',
+      fees: {
+        title: `Amounts invoiced separately (fixed rate KRW ${FIXED_KRW_PER_USD.toLocaleString('en-US')} = USD 1, PayPal fee included)`,
+        rows: u => [
+          [
+            'Invited Artists Exhibition entry fee',
+            `Recommended artist ${u(K.invited.recommended[0])} for the first work, ${u(K.invited.recommended[1])} for each further work · Invited artist ${u(K.invited.invited[0])} / ${u(K.invited.invited[1])}`,
+          ],
+          [
+            'Mounting (Selected and above, non-member/member)',
+            `70×200 cm ${pair(u, K.mounting.exhibition)} · 70×136 cm ${pair(u, K.mounting.full)} · 35×136 cm ${pair(u, K.mounting.half)}`,
+          ],
+          [
+            'Seokyeong (書境) booth (per work, non-member/member)',
+            `10–19 works ${pair(u, K.booth.from10)} · 20–29 ${pair(u, K.booth.from20)} · 30–39 ${pair(u, K.booth.from30)} · 40 or more ${pair(u, K.booth.from40)}`,
+          ],
+        ],
+      },
     },
   },
   ja: {
@@ -113,7 +214,7 @@ export const OPEN_ENTRY_COPY: Record<Language, OpenEntryCopy> = {
     items: [
       [
         '出品料',
-        'PayPalで米ドルにてお支払い — 一般 1点目 USD 50・2点目から各 USD 42、学生・青年作家 USD 42・35',
+        `PayPalで米ドルにてお支払い（PayPal手数料込み、1〜9点の合計額）— 一般 USD ${GENERAL_TOTALS.replaceAll('·', '・')}、学生・青年作家 USD ${STUDENT_TOTALS.replaceAll('·', '・')}`,
       ],
       [
         '作品の受付',
@@ -135,7 +236,24 @@ export const OPEN_ENTRY_COPY: Record<Language, OpenEntryCopy> = {
       student: '学生・青年作家 出品料を支払う',
       newTab: '新しいウィンドウでPayPalの支払い画面が開きます',
       separate:
-        '招待作家展の出品料（推薦・招待作家）、「書境」個人・団体ブース（承認後）、表具費（入選以上の作品のみ）は、協会が定める固定為替レートで米ドルに換算し、PayPalの請求書で別途ご請求します。返送費も従来どおり別途ご請求します。',
+        '招待作家展の出品料（推薦・招待作家）、「書境」個人・団体ブース（承認後）、表具費（入選以上の作品のみ）は、下記の固定為替レートで米ドルに換算し、PayPal手数料を加えて、PayPalの請求書で別途ご請求します。返送費も従来どおり別途ご請求します。',
+      fees: {
+        title: `別途ご請求する金額（固定為替レート ${FIXED_KRW_PER_USD.toLocaleString('en-US')}ウォン = USD 1、PayPal手数料込み）`,
+        rows: u => [
+          [
+            '招待作家展の出品料',
+            `推薦作家 1点目 ${u(K.invited.recommended[0])}・2点目から各 ${u(K.invited.recommended[1])} / 招待作家 1点目 ${u(K.invited.invited[0])}・2点目から各 ${u(K.invited.invited[1])}`,
+          ],
+          [
+            '表具費（入選以上、非会員/会員）',
+            `国展紙 ${pair(u, K.mounting.exhibition)}・全紙 ${pair(u, K.mounting.full)}・半切 ${pair(u, K.mounting.half)}`,
+          ],
+          [
+            '「書境」ブース（1点あたり、非会員/会員）',
+            `10〜19点 ${pair(u, K.booth.from10)}・20〜29点 ${pair(u, K.booth.from20)}・30〜39点 ${pair(u, K.booth.from30)}・40点以上 ${pair(u, K.booth.from40)}`,
+          ],
+        ],
+      },
     },
   },
   zh: {
@@ -144,7 +262,7 @@ export const OPEN_ENTRY_COPY: Record<Language, OpenEntryCopy> = {
     items: [
       [
         '出品費',
-        '以 PayPal 美元支付 — 一般第1件 USD 50、第2件起每件 USD 42；學生・青年作家 USD 42・35',
+        `以 PayPal 美元支付（含 PayPal 手續費，1–9件合計）— 一般 USD ${GENERAL_TOTALS.replaceAll('·', '・')}；學生・青年作家 USD ${STUDENT_TOTALS.replaceAll('·', '・')}`,
       ],
       ['作品收件', '原件作品須於截止日（2027年1月31日）前寄達事務局，不設照片初審'],
       ['評審', '3月13日揮毫評審可申請免出席，評審標準相同'],
@@ -163,7 +281,24 @@ export const OPEN_ENTRY_COPY: Record<Language, OpenEntryCopy> = {
       student: '支付學生・青年作家出品費',
       newTab: '將於新視窗開啟 PayPal 付款頁面',
       separate:
-        '邀請作家展出品費（推薦・邀請作家）、「書境」個人・團體展位（核准後）及裝裱費（僅限入選以上作品），將依協會訂定的固定匯率換算為美元，另以 PayPal 帳單請款。退件運費亦照舊另行請款。',
+        '邀請作家展出品費（推薦・邀請作家）、「書境」個人・團體展位（核准後）及裝裱費（僅限入選以上作品），將依下列固定匯率換算為美元並加計 PayPal 手續費，另以 PayPal 帳單請款。退件運費亦照舊另行請款。',
+      fees: {
+        title: `另行請款金額（固定匯率 ${FIXED_KRW_PER_USD.toLocaleString('en-US')} 韓元 = USD 1，含 PayPal 手續費）`,
+        rows: u => [
+          [
+            '邀請作家展出品費',
+            `推薦作家第1件 ${u(K.invited.recommended[0])}、第2件起每件 ${u(K.invited.recommended[1])}；邀請作家第1件 ${u(K.invited.invited[0])}、第2件起每件 ${u(K.invited.invited[1])}`,
+          ],
+          [
+            '裝裱費（入選以上，非會員/會員）',
+            `國展紙 ${pair(u, K.mounting.exhibition)}・全紙 ${pair(u, K.mounting.full)}・半切 ${pair(u, K.mounting.half)}`,
+          ],
+          [
+            '「書境」展位（每件，非會員/會員）',
+            `10–19件 ${pair(u, K.booth.from10)}・20–29件 ${pair(u, K.booth.from20)}・30–39件 ${pair(u, K.booth.from30)}・40件以上 ${pair(u, K.booth.from40)}`,
+          ],
+        ],
+      },
     },
   },
 }
@@ -224,6 +359,17 @@ export function OpenEntryNotice({ moreHref }: OpenEntryNoticeProps) {
           </a>
         </div>
         <p className='asca-apply__open-entry-pay-note'>{copy.pay.separate}</p>
+        <div className='asca-apply__open-entry-fees'>
+          <p className='asca-apply__open-entry-fees-title'>{copy.pay.fees.title}</p>
+          <dl>
+            {copy.pay.fees.rows(usdLabel).map(([label, value]) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
       </section>
       <Link href={localized(moreHref)} className='asca-apply__open-entry-more'>
         {copy.more}
