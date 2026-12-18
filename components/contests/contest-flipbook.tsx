@@ -11,6 +11,9 @@ import type { Language } from '@/lib/i18n/types'
  */
 export const CONTEST_FLIPBOOK_URLS: { ko: string } & Partial<Record<Language, string>> = {
   ko: `${FLIPHTML5_ORIGIN}/orientalcalligraphy/ulsw/`,
+  en: `${FLIPHTML5_ORIGIN}/orientalcalligraphy/asca-23rd-call-for-entries-en/`,
+  ja: `${FLIPHTML5_ORIGIN}/orientalcalligraphy/asca-23rd-call-for-entries-ja/`,
+  zh: `${FLIPHTML5_ORIGIN}/orientalcalligraphy/asca-23rd-call-for-entries-zh/`,
 }
 
 /** 한국어 공모요강 플립북 */

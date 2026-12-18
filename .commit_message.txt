@@ -1,1 +1,1 @@
-🌐 Localize entry form downloads (EN/JA/ZH PDFs) and per-language contest flipbook links
+📖 Show the English, Japanese and Chinese call-for-entries flipbooks on their language pages
