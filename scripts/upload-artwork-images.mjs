@@ -59,7 +59,7 @@ const sourceDir =
     : path.join(root, 'public/images/artworks/originals')
 const apply = process.argv.includes('--apply')
 const replace = process.argv.includes('--replace')
-const { splitTargets, uploadDecision } = uploadTargets
+const { splitTargets, uploadDecision, findDuplicates } = uploadTargets
 
 // 미리 보기와 업로드가 같은 행을 보도록 둘 다 서비스 키로 읽는다 (공개 키는 RLS 로 일부만 보인다)
 const key = process.env.ASCA_SUPABASE_SERVICE_ROLE_KEY
@@ -139,10 +139,7 @@ function matchFiles(files, artworks) {
       })
   }
 
-  const seen = new Map()
-  for (const m of matched) seen.set(m.artwork.id, [...(seen.get(m.artwork.id) ?? []), m.file])
-  const duplicates = [...seen.entries()].filter(([, list]) => list.length > 1)
-  return { matched, unmatched, duplicates }
+  return { matched, unmatched }
 }
 
 // 미리 본 뒤 업로드까지 사이에 게시 취소·작가 비공개 전환이 있을 수 있다.
@@ -292,21 +289,22 @@ function writeBackup(matched) {
 
 const files = listSourceFiles()
 const artworks = await loadArtworks()
-const { matched, unmatched, duplicates } = matchFiles(files, artworks)
+const { matched, unmatched } = matchFiles(files, artworks)
 
 console.log(
   `원본 ${files.length}개 · 작품 ${artworks.length}점 · 연결 ${matched.length} · 미연결 ${unmatched.length}`
 )
 for (const m of matched) console.log(`  ✓ [${m.how}] ${m.file} → ${m.artwork.title}`)
 for (const u of unmatched) console.log(`  ✗ ${u.file} — ${u.reason}`)
+const { targets, skipped } = splitTargets(matched, { replace })
+// 건너뛸 작품의 중복은 상관없다 — 실제로 올릴 작품에만 파일이 하나인지 본다
+const duplicates = findDuplicates(targets)
 if (duplicates.length) {
   for (const [id, list] of duplicates)
     console.log(`  ⚠ 한 작품(${id})에 파일 ${list.length}개: ${list.join(', ')}`)
-  console.error('❌ 한 작품에 파일이 여럿입니다. 하나만 남기고 다시 실행하세요.')
+  console.error('❌ 올릴 작품 하나에 파일이 여럿입니다. 하나만 남기고 다시 실행하세요.')
   process.exit(1)
 }
-
-const { targets, skipped } = splitTargets(matched, { replace })
 const skipCounts = new Map()
 for (const s of skipped) skipCounts.set(s.reason, (skipCounts.get(s.reason) ?? 0) + 1)
 console.log(`\n올릴 대상 ${targets.length} · 건너뜀 ${skipped.length}`)

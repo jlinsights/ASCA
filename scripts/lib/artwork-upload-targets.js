@@ -54,4 +54,11 @@ function splitTargets(matched, options) {
   return { targets, skipped }
 }
 
-module.exports = { hasServableImage, uploadDecision, splitTargets }
+/** 한 작품에 파일이 둘 이상 연결된 것 — [[작품 id, [파일...]], ...] */
+function findDuplicates(list) {
+  const seen = new Map()
+  for (const m of list) seen.set(m.artwork.id, [...(seen.get(m.artwork.id) ?? []), m.file])
+  return [...seen.entries()].filter(([, files]) => files.length > 1)
+}
+
+module.exports = { hasServableImage, uploadDecision, splitTargets, findDuplicates }

@@ -2,7 +2,12 @@
  * @jest-environment node
  */
 // 'artwork-images' 는 공개 버킷 — 숨김 작가 작품 32점까지 올라가지 않게 거른다(2026-12-18).
-const { hasServableImage, uploadDecision, splitTargets } = require('../artwork-upload-targets')
+const {
+  hasServableImage,
+  uploadDecision,
+  splitTargets,
+  findDuplicates,
+} = require('../artwork-upload-targets')
 
 const work = (overrides: Record<string, unknown> = {}) => ({
   status: 'published',
@@ -88,5 +93,19 @@ describe('splitTargets', () => {
       targets: [a],
       skipped: [{ ...b, reason: '공개 작가가 아님' }],
     })
+  })
+})
+
+describe('findDuplicates', () => {
+  it('건너뛸 작품의 중복은 대상만 검사하면 걸리지 않는다', () => {
+    const hidden = work({ artist: { visibility: 'hidden' } })
+    const matched = [
+      { file: 'h1.jpg', artwork: { ...hidden, id: 'h' } },
+      { file: 'h2.jpg', artwork: { ...hidden, id: 'h' } },
+      { file: 'ok.jpg', artwork: { ...work(), id: 'ok' } },
+    ]
+    const { targets } = splitTargets(matched, {})
+    expect(findDuplicates(targets)).toEqual([])
+    expect(findDuplicates(matched)).toEqual([['h', ['h1.jpg', 'h2.jpg']]])
   })
 })

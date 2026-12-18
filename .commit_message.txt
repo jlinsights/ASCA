@@ -1,1 +1,1 @@
-🛡️ Treat failed cleanup as failure, compare JSON null images, skip rows changed since backup
+🛡️ Check one-file-per-artwork only among works that will actually be uploaded
