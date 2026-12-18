@@ -1,7 +1,12 @@
 import { render, screen } from '@testing-library/react'
 import { LanguageProvider } from '@/contexts/language-context'
 import { setTestLanguage } from '@/lib/i18n/testing'
-import { OPEN_ENTRY_COPY, OPEN_ENTRY_EMAIL, OpenEntryNotice } from '../open-entry-notice'
+import {
+  OPEN_ENTRY_COPY,
+  OPEN_ENTRY_EMAIL,
+  OpenEntryNotice,
+  PAYPAL_ENTRY_FEE_LINKS,
+} from '../open-entry-notice'
 
 function renderNotice(lang: 'ko' | 'en' | 'ja' | 'zh', moreHref = '/contests#how') {
   setTestLanguage(lang)
@@ -72,6 +77,36 @@ describe('OpenEntryNotice', () => {
       expect(copy.items[0]?.[1]).toContain('USD 50')
       expect(copy.items[1]?.[1]).toMatch(/2027/)
       expect(copy.ask.split('{email}')).toHaveLength(2)
+    }
+  })
+
+  it.each(['ko', 'en', 'ja', 'zh'] as const)(
+    '%s: PayPal 출품료 버튼 두 개가 각 결제 링크를 새 창으로 연다',
+    async lang => {
+      renderNotice(lang)
+      const copy = OPEN_ENTRY_COPY[lang]
+      expect(
+        await screen.findByRole('heading', { level: 3, name: copy.pay.title })
+      ).toBeInTheDocument()
+      const general = screen.getByRole('link', { name: new RegExp(copy.pay.general) })
+      const student = screen.getByRole('link', { name: new RegExp(copy.pay.student) })
+      expect(general).toHaveAttribute('href', PAYPAL_ENTRY_FEE_LINKS.general)
+      expect(student).toHaveAttribute('href', PAYPAL_ENTRY_FEE_LINKS.student)
+      for (const link of [general, student]) {
+        expect(link).toHaveAttribute('target', '_blank')
+        expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+      }
+      expect(screen.getByText(copy.pay.separate)).toBeInTheDocument()
+    }
+  )
+
+  it('결제 링크는 PayPal 결제 주소이고, 네 언어 모두 별도 청구 안내를 싣는다', () => {
+    for (const url of Object.values(PAYPAL_ENTRY_FEE_LINKS)) {
+      expect(url).toMatch(/^https:\/\/www\.paypal\.com\/ncp\/payment\/PLB-[A-Z0-9]+$/)
+    }
+    for (const copy of Object.values(OPEN_ENTRY_COPY)) {
+      expect(copy.pay.separate).toContain('書境')
+      expect(copy.pay.separate).toContain('PayPal')
     }
   })
 })

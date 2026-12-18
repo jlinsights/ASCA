@@ -1,1 +1,1 @@
-✉️ Add multilingual email inquiry line to the open-entry notice
+💳 Add PayPal entry-fee buttons and separate-invoice notice for overseas entrants
