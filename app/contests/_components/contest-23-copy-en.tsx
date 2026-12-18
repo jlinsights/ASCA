@@ -197,7 +197,7 @@ export function enGuidelines(): GuidelineCopy {
         'If a rule violation is confirmed, selections and awards may be cancelled and the result made public.',
         'Artists who wish to sell may do so under the association’s consignment contract (70% to the artist).',
         'Judging criteria (technique, composition, creativity, completeness) follow the association’s judging regulations, and objections to results are not accepted. Grades and numbers are adjusted if entries fall short of the standard.',
-        'The association mounts works by hand-backing, not machine backing, as a rule. A mounting fee is charged for works selected or higher (at member rates). Prize money is paid after tax.',
+        'The association mounts works by hand-backing, not machine backing, as a rule. A mounting fee is charged for works selected or higher: Society members pay the member rate, and everyone else, including entrants outside Korea, pays the standard rate. Prize money is paid after tax.',
         'Works the artist has mounted themselves cannot be entered in the contest. Self-mounted works are accepted only for the Seokyeong (書境) Recommended and Invited Artists Exhibition.',
         'Artists participating in the exhibition receive one joint exhibition catalogue free.',
         'Anything not covered here follows decisions of the association’s board of directors and steering committee.',

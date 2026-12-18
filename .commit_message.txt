@@ -1,1 +1,1 @@
-💵 Include the PayPal fee in overseas USD amounts and add them to pages and prospectus PDFs
+📝 Say member mounting rates apply to members only; others pay the standard rate
