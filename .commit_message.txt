@@ -1,1 +1,1 @@
-✉️ Add multilingual email inquiry line to the open-entry notice
+🔗 Point PayPal entry-fee buttons to the dashboard-made links
