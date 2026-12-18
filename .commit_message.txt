@@ -1,1 +1,1 @@
-🛡️ Recheck artwork eligibility before every public Storage write and update images only if unchanged
+🛡️ Treat failed cleanup as failure, compare JSON null images, skip rows changed since backup

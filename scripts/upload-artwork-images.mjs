@@ -215,6 +215,11 @@ async function uploadOne({ file, artwork: listed }) {
     return { skipped: last.skip }
   }
   const artwork = last.artwork
+  // 백업(writeBackup)은 처음 목록의 images 로 썼다. 그 뒤 바뀌었으면 백업으로 되돌릴 수 없으니 건너뛴다
+  if (JSON.stringify(artwork.images) !== JSON.stringify(listed.images)) {
+    await discard(uploaded, file)
+    return { skipped: '목록을 읽은 뒤 이미지가 바뀜(백업과 다름)' }
+  }
   const { data } = supabase.storage.from(BUCKET).getPublicUrl(objectPath)
   const images = mainImages(artwork.images, {
     url: data.publicUrl,
@@ -229,10 +234,8 @@ async function uploadOne({ file, artwork: listed }) {
     .update({ images })
     .eq('id', artwork.id)
     .eq('status', 'published')
-  update =
-    artwork.images === null
-      ? update.is('images', null)
-      : update.eq('images', JSON.stringify(artwork.images))
+  // images 는 jsonb NOT NULL — JSON null 도 값이므로 항상 JSON 값으로 비교한다(.is 는 SQL NULL 만 찾는다)
+  update = update.eq('images', JSON.stringify(artwork.images))
   const { data: saved, error: updateError } = await update.select('id')
   if (updateError) {
     // 저장됐는지 알 수 없다 — 연결됐을지 모르는 파일은 지우지 않는다
@@ -265,7 +268,12 @@ async function put(objectPath, data, file) {
 async function discard(paths, file) {
   if (!paths.length) return
   const { error } = await supabase.storage.from(BUCKET).remove(paths)
-  if (error) console.error(`  ⚠ ${file}: 올린 파일 회수 실패 — ${paths.join(', ')}`)
+  if (error) {
+    // 공개 버킷에 파일이 남았다 — 실패로 집계하고 수동 정리할 경로를 남긴다
+    throw new Error(
+      `${file}: 올린 파일 회수 실패, 직접 지우세요 — ${BUCKET}/${paths.join(`, ${BUCKET}/`)} (${error.message})`
+    )
+  }
 }
 
 function writeBackup(matched) {
