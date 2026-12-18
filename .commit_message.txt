@@ -1,1 +1,1 @@
-🔗 Point PayPal entry-fee buttons to the dashboard-made links
+💵 Show USD amounts for separately invoiced fees at the fixed KRW 1,300 rate

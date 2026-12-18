@@ -641,6 +641,35 @@ a.asca-apply__channel:hover {
   font-size: 0.8125rem;
   color: var(--ap-muted);
 }
+.asca-apply__open-entry-fees {
+  margin-top: 10px;
+  font-size: 0.8125rem;
+}
+.asca-apply__open-entry-fees-title {
+  font-weight: 600;
+}
+.asca-apply__open-entry-fees dl {
+  display: grid;
+  gap: 4px;
+  margin: 6px 0 0;
+}
+.asca-apply__open-entry-fees dl > div {
+  display: grid;
+  grid-template-columns: minmax(10rem, 16rem) 1fr;
+  gap: 12px;
+}
+.asca-apply__open-entry-fees dt {
+  font-weight: 600;
+}
+.asca-apply__open-entry-fees dd {
+  margin: 0;
+}
+@media (max-width: 639.98px) {
+  .asca-apply__open-entry-fees dl > div {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
 .asca-apply__open-entry-more:focus-visible {
   outline: 2px solid var(--ap-ring);
   outline-offset: 2px;

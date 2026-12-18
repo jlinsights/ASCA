@@ -2,10 +2,12 @@ import { render, screen } from '@testing-library/react'
 import { LanguageProvider } from '@/contexts/language-context'
 import { setTestLanguage } from '@/lib/i18n/testing'
 import {
+  FIXED_KRW_PER_USD,
   OPEN_ENTRY_COPY,
   OPEN_ENTRY_EMAIL,
   OpenEntryNotice,
   PAYPAL_ENTRY_FEE_LINKS,
+  toUsd,
 } from '../open-entry-notice'
 
 function renderNotice(lang: 'ko' | 'en' | 'ja' | 'zh', moreHref = '/contests#how') {
@@ -109,4 +111,40 @@ describe('OpenEntryNotice', () => {
       expect(copy.pay.separate).toContain('PayPal')
     }
   })
+
+  it('별도 청구 금액은 1,300원 = USD 1 고정 환율로 1달러 단위 반올림한다', () => {
+    expect(FIXED_KRW_PER_USD).toBe(1300)
+    expect(toUsd(100_000)).toBe(77)
+    expect(toUsd(90_000)).toBe(69)
+    expect(toUsd(200_000)).toBe(154)
+    expect(toUsd(190_000)).toBe(146)
+    expect(toUsd(180_000)).toBe(138)
+    expect(toUsd(160_000)).toBe(123)
+    expect(toUsd(140_000)).toBe(108)
+    expect(toUsd(120_000)).toBe(92)
+    expect(toUsd(80_000)).toBe(62)
+    expect(toUsd(60_000)).toBe(46)
+  })
+
+  it.each(['ko', 'en', 'ja', 'zh'] as const)(
+    '%s: 초대작가전·표구비·「書境」 부스 USD 금액 세 줄을 보인다',
+    async lang => {
+      renderNotice(lang)
+      const copy = OPEN_ENTRY_COPY[lang]
+      expect(await screen.findByText(copy.pay.fees.title)).toBeInTheDocument()
+      expect(copy.pay.fees.title).toContain('1,300')
+      const rows = copy.pay.fees.rows(krw => `USD ${toUsd(krw)}`)
+      expect(rows).toHaveLength(3)
+      expect(rows[0][1]).toContain('USD 77')
+      expect(rows[0][1]).toContain('USD 146')
+      expect(rows[1][1]).toContain('USD 92/77')
+      expect(rows[1][1]).toContain('USD 62/46')
+      expect(rows[2][1]).toContain('USD 138/123')
+      expect(rows[2][1]).toContain('USD 92/77')
+      for (const [label, value] of rows) {
+        expect(screen.getByText(label)).toBeInTheDocument()
+        expect(screen.getByText(value)).toBeInTheDocument()
+      }
+    }
+  )
 })
