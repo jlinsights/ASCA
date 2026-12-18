@@ -3,7 +3,7 @@
 const application: Record<string, string> = {
   'ap.ui.heroTitle': '출품원서',
   'ap.ui.heroLede':
-    '대한민국 동양서예대전 출품원서를 온라인으로 바로 작성하거나, Word·PDF 양식을 내려받아 제출하실 수 있습니다.',
+    '대한민국 동양서예대전 출품원서를 온라인으로 바로 작성하거나, PDF 양식을 내려받아 제출하실 수 있습니다.',
   'ap.ui.heroOnline': '온라인 출품원서 작성',
   'ap.ui.heroGuide': '공모요강 보기',
   'ap.ui.factDivisions': '공모 부문',
@@ -25,7 +25,7 @@ const application: Record<string, string> = {
   'ap.ui.applyEyebrow': '작성 방법 세 가지',
   'ap.ui.applyTitle': '출품원서 작성',
   'ap.ui.applyLede':
-    '온라인 양식은 단계별 질문에 답한 뒤 마지막에 전송 버튼을 누르면 접수됩니다. 인쇄해 쓰시려면 아래 Word·PDF 양식을 내려받거나, 공모요강 플립북 5~7쪽의 양식을 내려받아 인쇄하세요.',
+    '온라인 양식은 단계별 질문에 답한 뒤 마지막에 전송 버튼을 누르면 접수됩니다. 인쇄해 쓰시려면 아래 PDF 양식을 내려받거나, 공모요강 플립북 5~7쪽의 양식을 내려받아 인쇄하세요.',
   'ap.ui.flipTitle': '공모요강 플립북에서도 출품원서를 받을 수 있습니다',
   'ap.ui.flipBody':
     '출품원서 양식은 공모요강 플립북 {pages}에 실려 있습니다. 플립북을 열어 해당 쪽을 찾은 뒤, 플립북의 다운로드·인쇄 기능으로 내려받거나 바로 인쇄해 쓰시면 됩니다.',
@@ -85,10 +85,8 @@ const application: Record<string, string> = {
   'ap.ui.contactEyebrow': '문의·상담',
   'ap.ui.contactTitle': '작성하다 막히면',
   'ap.ui.contactLede': '출품원서 작성이나 출품 자격이 궁금하시면 사무국으로 바로 연락해 주세요.',
-  'ap.download.1.title': '출품원서 Word 양식',
-  'ap.download.1.note': 'PC 의 Word 에서 입력해 작성',
-  'ap.download.2.title': '출품원서 PDF 양식',
-  'ap.download.2.note': '내려받아 인쇄한 뒤 손으로 작성',
+  'ap.download.1.title': '출품원서 양식 PDF (별지 제1·1-2·2호)',
+  'ap.download.1.note': '출품신청서·출품작 목록·작품 뒷면 표기지 — 내려받아 인쇄한 뒤 손으로 작성',
   'ap.division.1.title': '한글',
   'ap.division.1.body': '한글정자ㆍ정자혼용ㆍ한글반흘림ㆍ반흘림혼용ㆍ한글진흘림ㆍ판본체, 민체 등',
   'ap.division.2.title': '한문',

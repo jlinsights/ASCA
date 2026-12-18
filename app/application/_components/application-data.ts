@@ -6,30 +6,16 @@
 import { reg, type DownloadItem, type LedgerRow } from '@/components/apply/apply-parts'
 import type { Language } from '@/lib/i18n/types'
 
-const R2_FORMS = 'https://pub-918cc20d48bd44a29913d2bf8f72a874.r2.dev/%EC%84%9C%EC%8B%9D'
-const ENTRY_FORM_FILE =
-  '%E1%84%8E%E1%85%AE%E1%86%AF%E1%84%91%E1%85%AE%E1%86%B7%E1%84%8B%E1%85%AF%E1%86%AB%E1%84%89%E1%85%A5%20%E1%84%8B%E1%85%A3%E1%86%BC%E1%84%89%E1%85%B5%E1%86%A8'
-
+/** 제23회 공모요강 별지 제1호(출품신청서)·제1-2호(출품작 목록)·제2호(표기지) — 공모요강 5~7쪽 (2026-12-18 구형 Word·PDF 양식 대체) */
 export const ENTRY_DOWNLOADS: readonly DownloadItem[] = [
   {
-    type: 'MS WORD',
-    title: '출품원서 Word 양식',
-    note: 'PC 의 Word 에서 입력해 작성',
-    href: `${R2_FORMS}/${ENTRY_FORM_FILE}.docx`,
-  },
-  {
     type: 'ADOBE PDF',
-    title: '출품원서 PDF 양식',
-    note: '내려받아 인쇄한 뒤 손으로 작성',
-    href: `${R2_FORMS}/${ENTRY_FORM_FILE}.pdf`,
+    title: '출품원서 양식 PDF (별지 제1·1-2·2호)',
+    note: '출품신청서·출품작 목록·작품 뒷면 표기지 — 내려받아 인쇄한 뒤 손으로 작성',
+    href: '/downloads/asca-23rd-entry-forms-ko.pdf',
   },
 ]
 
-/**
- * 해외 출품자용 제23회 공모요강(영·일·중) — 출품신청서·작품목록·표기지 포함 7쪽.
- * 한국어 공모요강 8쪽(회원 기행 안내)은 빼고, 해외 출품 조건(원본 도착·PayPal·반송·
- * 현장 휘호 면제)을 더했다. 한국어 화면에는 나오지 않는다. 화면 문구는 ap.ui.prospectusTitle·prospectusNote.
- */
 export const PROSPECTUS_DOWNLOADS: Partial<Record<Language, DownloadItem>> = {
   en: {
     type: 'ADOBE PDF',

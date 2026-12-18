@@ -223,17 +223,17 @@ export const LOCALIZED_PAGE_COPY: Readonly<Record<string, LocalizedPageCopy>> = 
     en: {
       title: 'Entry Form',
       description:
-        'Fill in the entry form for the Korea Oriental Calligraphy Exhibition online, or submit the Word or PDF form. Categories, work sizes, entry fees, judging and awards, with the original regulations.',
+        'Fill in the entry form for the Korea Oriental Calligraphy Exhibition online, or submit the PDF form. Categories, work sizes, entry fees, judging and awards, with the original regulations.',
     },
     ja: {
       title: '出品申込書',
       description:
-        '大韓民國 東洋書藝大展の出品申込書をオンラインで作成するか、Word・PDF様式で提出してください。公募部門と作品規格、出品料、審査方式、表彰内容を規定の原文とともにご案内します。',
+        '大韓民國 東洋書藝大展の出品申込書をオンラインで作成するか、PDF様式で提出してください。公募部門と作品規格、出品料、審査方式、表彰内容を規定の原文とともにご案内します。',
     },
     zh: {
       title: '參展申請表',
       description:
-        '線上填寫大韓民國東洋書藝大展參展申請表，或以 Word・PDF 表單提交。連同規定原文說明徵件類別、作品規格、參展費、評審方式與獎項。',
+        '線上填寫大韓民國東洋書藝大展參展申請表，或以 PDF 表單提交。連同規定原文說明徵件類別、作品規格、參展費、評審方式與獎項。',
     },
   },
   '/application-for-recommended-invited-calligrapher': {

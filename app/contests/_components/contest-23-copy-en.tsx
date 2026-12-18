@@ -73,7 +73,7 @@ export function enGuidelines(): GuidelineCopy {
       rules: [
         {
           title: 'Open to all',
-          body: 'Anyone who practices calligraphy, literati painting or seal engraving may enter, whatever their nationality or country of residence. There are no limits on age, education or experience. If you are entering from outside Korea, please contact the secretariat first about paying the entry fee and shipping your work.',
+          body: 'Anyone who practices calligraphy, literati painting or seal engraving may enter, whatever their nationality or country of residence. There are no limits on age, education or experience. If you are entering from outside Korea, see “Entering from outside Korea” under How to enter.',
         },
         {
           title: 'Young artists',
@@ -159,6 +159,10 @@ export function enGuidelines(): GuidelineCopy {
         {
           title: 'Shipping',
           body: 'Shipping costs and risks are borne by the entrant; submitted works and documents are not returned.',
+        },
+        {
+          title: 'Entering from outside Korea',
+          body: 'These terms apply to entrants outside Korea. The original work must arrive by the deadline; there is no photo preselection. Pay the entry fee by PayPal in US dollars (open call USD 50 for the first work and USD 42 for each further work; student and young artist USD 42 / USD 35). If you cannot collect your work on site on the last day of the exhibition, it is returned at your expense: the Society tells you the cheapest of EMS, UPS, DHL and FedEx beforehand, and you pay the return cost separately by PayPal. You may be exempted from attending the live brushwork judging on 13 March; the judging criteria are the same. Prize money is paid at the award ceremony.',
         },
       ],
     },

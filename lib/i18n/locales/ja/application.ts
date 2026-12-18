@@ -4,7 +4,7 @@
 const application: Record<string, string> = {
   'ap.ui.heroTitle': '出品申込書',
   'ap.ui.heroLede':
-    '大韓民國 東洋書藝大展の出品申込書を、オンラインで直接作成するか、Word・PDF様式をダウンロードして提出することができます。',
+    '大韓民國 東洋書藝大展の出品申込書を、オンラインで直接作成するか、PDF様式をダウンロードして提出することができます。',
   'ap.ui.heroOnline': 'オンライン出品申込書の作成',
   'ap.ui.heroGuide': '公募要項を見る',
   'ap.ui.factDivisions': '公募部門',
@@ -26,7 +26,7 @@ const application: Record<string, string> = {
   'ap.ui.applyEyebrow': '記入方法は3通り',
   'ap.ui.applyTitle': '出品申込書の記入',
   'ap.ui.applyLede':
-    'オンラインの様式は、段階ごとの質問に答えたあと、最後に送信ボタンを押すと受付されます。印刷して手書きされる場合は、下記のWord・PDF様式をダウンロードするか、公募要項フリップブックの5~7ページの様式をダウンロードして印刷してください。',
+    'オンラインの様式は、段階ごとの質問に答えたあと、最後に送信ボタンを押すと受付されます。印刷して手書きされる場合は、下記のPDF様式をダウンロードするか、公募要項フリップブックの5~7ページの様式をダウンロードして印刷してください。',
   'ap.ui.flipTitle': '公募要項フリップブックからも出品申込書を入手できます',
   'ap.ui.flipBody':
     '出品申込書の様式は公募要項フリップブックの{pages}に掲載されています。フリップブックを開いて該当ページを探し、フリップブックのダウンロード・印刷機能でダウンロードするか、そのまま印刷してお使いください。',
@@ -87,10 +87,9 @@ const application: Record<string, string> = {
   'ap.ui.contactTitle': '記入で困ったときは',
   'ap.ui.contactLede':
     '出品申込書の記入や出品資格についてお知りになりたい場合は、事務局へ直接ご連絡ください。',
-  'ap.download.1.title': '出品申込書 韓国語 Word 様式',
-  'ap.download.1.note': 'PCのWordで入力して作成',
-  'ap.download.2.title': '出品申込書 韓国語 PDF 様式',
-  'ap.download.2.note': 'ダウンロードして印刷し、手書きで記入',
+  'ap.download.1.title': '出品申込書 韓国語 PDF 様式',
+  'ap.download.1.note':
+    '出品申込書・出品作目録・作品裏面表記紙（別紙第1・1-2・2号）。印刷して手書きで記入',
   'ap.division.1.title': 'ハングル',
   'ap.division.1.body':
     'ハングル正字・正字混用・ハングル半草書・半草書混用・ハングル草書・版本体、民体など',
