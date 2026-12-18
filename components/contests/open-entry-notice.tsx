@@ -37,8 +37,8 @@ export const OPEN_ENTRY_EMAIL = 'info@orientalcalligraphy.org'
  * 결제 화면 언어는 PayPal이 방문자 브라우저·국가에 맞춰 바꾼다.
  */
 export const PAYPAL_ENTRY_FEE_LINKS = {
-  general: 'https://www.paypal.com/ncp/payment/PLB-CQ2GPTS48V6R',
-  student: 'https://www.paypal.com/ncp/payment/PLB-CPM67SQ8GJ9F',
+  general: 'https://www.paypal.com/ncp/payment/MUR76Y6QACXK6',
+  student: 'https://www.paypal.com/ncp/payment/Z645DL2QY4YMN',
 } as const
 
 export const OPEN_ENTRY_COPY: Record<Language, OpenEntryCopy> = {

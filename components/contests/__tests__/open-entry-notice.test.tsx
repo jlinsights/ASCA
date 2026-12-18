@@ -102,7 +102,7 @@ describe('OpenEntryNotice', () => {
 
   it('결제 링크는 PayPal 결제 주소이고, 네 언어 모두 별도 청구 안내를 싣는다', () => {
     for (const url of Object.values(PAYPAL_ENTRY_FEE_LINKS)) {
-      expect(url).toMatch(/^https:\/\/www\.paypal\.com\/ncp\/payment\/PLB-[A-Z0-9]+$/)
+      expect(url).toMatch(/^https:\/\/www\.paypal\.com\/ncp\/payment\/[A-Z0-9-]+$/)
     }
     for (const copy of Object.values(OPEN_ENTRY_COPY)) {
       expect(copy.pay.separate).toContain('書境')

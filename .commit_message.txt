@@ -1,1 +1,1 @@
-💳 Add PayPal entry-fee buttons, separate-invoice notice, and update EN/JA/ZH prospectus payment lines
+🔗 Point PayPal entry-fee buttons to the dashboard-made links
