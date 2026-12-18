@@ -4,7 +4,7 @@
 const application: Record<string, string> = {
   'ap.ui.heroTitle': 'Entry Form',
   'ap.ui.heroLede':
-    'You can fill in the entry form for the Korea Oriental Calligraphy Exhibition online, or download the Word or PDF form and submit it.',
+    'You can fill in the entry form for the Korea Oriental Calligraphy Exhibition online, or download the PDF form and submit it.',
   'ap.ui.heroOnline': 'Fill in the online entry form',
   'ap.ui.heroGuide': 'View the call for entries',
   'ap.ui.factDivisions': 'Divisions',
@@ -26,7 +26,7 @@ const application: Record<string, string> = {
   'ap.ui.applyEyebrow': 'Three ways to fill in the form',
   'ap.ui.applyTitle': 'Filling in the entry form',
   'ap.ui.applyLede':
-    'Complete the online form by answering the questions step by step, then press the send button at the end to submit it. To print and write by hand, download the Word or PDF form below, or download and print the form on pages 5~7 of the call-for-entries flipbook.',
+    'Complete the online form by answering the questions step by step, then press the send button at the end to submit it. To print and write by hand, download the PDF form below, or download and print the form on pages 5~7 of the call-for-entries flipbook.',
   'ap.ui.flipTitle': 'You can also get the entry form from the call-for-entries flipbook',
   'ap.ui.flipBody':
     'The entry form is included in the call-for-entries flipbook, {pages}. Open the flipbook, find those pages, and download them with the flipbook’s download or print function, or print them directly.',
@@ -94,10 +94,9 @@ const application: Record<string, string> = {
   'ap.ui.contactTitle': 'Stuck while filling in the form?',
   'ap.ui.contactLede':
     'For questions about filling in the entry form or about eligibility to enter, please contact the Secretariat directly.',
-  'ap.download.1.title': 'Entry form in Korean (Word)',
-  'ap.download.1.note': 'Fill in on a PC using Word',
-  'ap.download.2.title': 'Entry form in Korean (PDF)',
-  'ap.download.2.note': 'Download, print and fill in by hand',
+  'ap.download.1.title': 'Entry forms in Korean (PDF)',
+  'ap.download.1.note':
+    'Entry application, list of works and label (Forms 1, 1-2 and 2) to print and fill in by hand',
   'ap.division.1.title': 'Hangul',
   'ap.division.1.body':
     'Hangul regular script, mixed regular script, Hangul semi-cursive, mixed semi-cursive, Hangul cursive, Panbonche (woodblock-print style), Minche, etc.',

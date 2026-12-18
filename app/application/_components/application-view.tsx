@@ -46,7 +46,7 @@ export function ApplicationView() {
 
   const [flipPre, flipPost = ''] = ui('flipBody').split('{pages}')
   const steps = [1, 2, 3, 4] as const
-  // 영·일·중 화면은 그 언어의 공모요강 PDF 를 맨 앞에 둔다 — Word·PDF 출품원서는 한국어 양식이다
+  // 영·일·중 화면은 그 언어의 공모요강 PDF 를 맨 앞에 둔다 — 출품원서 양식 PDF 는 한국어다
   const prospectus = PROSPECTUS_DOWNLOADS[language]
   const downloads = prospectus
     ? [

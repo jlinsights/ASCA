@@ -3,8 +3,7 @@
 
 const application: Record<string, string> = {
   'ap.ui.heroTitle': '參展申請書',
-  'ap.ui.heroLede':
-    '可於線上直接填寫大韓民國 東洋書藝大展的參展申請書，或下載 Word・PDF 表格後提交。',
+  'ap.ui.heroLede': '可於線上直接填寫大韓民國 東洋書藝大展的參展申請書，或下載 PDF 表格後提交。',
   'ap.ui.heroOnline': '線上填寫參展申請書',
   'ap.ui.heroGuide': '查看徵件要項',
   'ap.ui.factDivisions': '徵件部門',
@@ -26,7 +25,7 @@ const application: Record<string, string> = {
   'ap.ui.applyEyebrow': '三種填寫方式',
   'ap.ui.applyTitle': '填寫參展申請書',
   'ap.ui.applyLede':
-    '線上表格請依步驟回答問題，最後按下送出按鈕即完成提交。若要列印手寫，請下載以下 Word・PDF 表格，或下載並列印徵件要項翻頁書第5~7頁的表格。',
+    '線上表格請依步驟回答問題，最後按下送出按鈕即完成提交。若要列印手寫，請下載以下 PDF 表格，或下載並列印徵件要項翻頁書第5~7頁的表格。',
   'ap.ui.flipTitle': '亦可從徵件要項翻頁書取得參展申請書',
   'ap.ui.flipBody':
     '參展申請書表格收錄於徵件要項翻頁書的{pages}。請開啟翻頁書找到該頁，使用翻頁書的下載或列印功能下載，或直接列印使用。',
@@ -84,10 +83,9 @@ const application: Record<string, string> = {
   'ap.ui.contactEyebrow': '諮詢',
   'ap.ui.contactTitle': '填寫時遇到困難？',
   'ap.ui.contactLede': '如對參展申請書的填寫或參展資格有疑問，請直接聯絡祕書處。',
-  'ap.download.1.title': '參展申請書 韓文 Word 表格',
-  'ap.download.1.note': '於電腦上以 Word 填寫',
-  'ap.download.2.title': '參展申請書 韓文 PDF 表格',
-  'ap.download.2.note': '下載列印後以手寫填寫',
+  'ap.download.1.title': '參展申請書 韓文 PDF 表格',
+  'ap.download.1.note':
+    '參展申請書・作品目錄・作品背面標示紙（附表第1・1-2・2號），下載列印後以手寫填寫',
   'ap.division.1.title': '韓文',
   'ap.division.1.body': '韓文正書、正書混用、韓文半行草、半行草混用、韓文行草、版本體、民體等',
   'ap.division.2.title': '漢文',
