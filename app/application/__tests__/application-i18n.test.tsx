@@ -19,6 +19,7 @@ jest.mock('@/contexts/language-context', () => {
 jest.mock('@/components/layout/layout-footer', () => ({ LayoutFooter: () => null }))
 jest.mock('@/components/contests/contest-flipbook', () => ({
   CONTEST_FLIPBOOK_URL: 'https://online.fliphtml5.com/orientalcalligraphy/ulsw/',
+  contestFlipbookUrl: () => 'https://online.fliphtml5.com/orientalcalligraphy/ulsw/',
   ContestFlipbook: () => null,
 }))
 
@@ -113,5 +114,22 @@ describe('/application 화면', () => {
     )
     expect(links[0]?.getAttribute('href')).toBe(`/downloads/asca-23rd-call-for-entries-${lang}.pdf`)
     expect(links[0]?.textContent).toContain(tables[lang]['ap.ui.prospectusTitle'])
+  })
+
+  it('ko: 출품원서 양식은 한국어 PDF 다', () => {
+    render(<ApplicationPage />)
+    expect(
+      document.querySelector('a[href="/downloads/asca-23rd-entry-forms-ko.pdf"]')
+    ).not.toBeNull()
+  })
+
+  it.each(LANGS)('%s: 출품원서 양식도 그 언어의 PDF 로 내려받는다', lang => {
+    mockLanguage = lang
+    render(<ApplicationPage />)
+    const hrefs = Array.from(
+      document.querySelectorAll<HTMLAnchorElement>('.asca-apply__downloads a')
+    ).map(link => link.getAttribute('href'))
+    expect(hrefs).toContain(`/downloads/asca-23rd-entry-forms-${lang}.pdf`)
+    expect(hrefs).not.toContain('/downloads/asca-23rd-entry-forms-ko.pdf')
   })
 })

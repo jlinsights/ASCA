@@ -6,13 +6,21 @@
 import { reg, type DownloadItem, type LedgerRow } from '@/components/apply/apply-parts'
 import type { Language } from '@/lib/i18n/types'
 
+/** 출품원서 양식 PDF — 언어별. 영·일·중은 그 언어 공모요강 5~7쪽(별지 제1·1-2·2호)을 떼어 낸 것 (2026-12-18) */
+export const ENTRY_FORM_FILES: Record<Language, string> = {
+  ko: '/downloads/asca-23rd-entry-forms-ko.pdf',
+  en: '/downloads/asca-23rd-entry-forms-en.pdf',
+  ja: '/downloads/asca-23rd-entry-forms-ja.pdf',
+  zh: '/downloads/asca-23rd-entry-forms-zh.pdf',
+}
+
 /** 제23회 공모요강 별지 제1호(출품신청서)·제1-2호(출품작 목록)·제2호(표기지) — 공모요강 5~7쪽 (2026-12-18 구형 Word·PDF 양식 대체) */
 export const ENTRY_DOWNLOADS: readonly DownloadItem[] = [
   {
     type: 'ADOBE PDF',
     title: '출품원서 양식 PDF (별지 제1·1-2·2호)',
     note: '출품신청서·출품작 목록·작품 뒷면 표기지 — 내려받아 인쇄한 뒤 손으로 작성',
-    href: '/downloads/asca-23rd-entry-forms-ko.pdf',
+    href: ENTRY_FORM_FILES.ko,
   },
 ]
 

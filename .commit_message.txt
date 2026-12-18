@@ -1,1 +1,1 @@
-📝 Replace the old Korean entry form with the 23rd call-for-entries forms and add overseas terms to the contest page
+🌐 Localize entry form downloads (EN/JA/ZH PDFs) and per-language contest flipbook links

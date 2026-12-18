@@ -87,7 +87,7 @@ const application: Record<string, string> = {
   'ap.ui.contactTitle': '記入で困ったときは',
   'ap.ui.contactLede':
     '出品申込書の記入や出品資格についてお知りになりたい場合は、事務局へ直接ご連絡ください。',
-  'ap.download.1.title': '出品申込書 韓国語 PDF 様式',
+  'ap.download.1.title': '出品申込書 日本語 PDF 様式',
   'ap.download.1.note':
     '出品申込書・出品作目録・作品裏面表記紙（別紙第1・1-2・2号）。印刷して手書きで記入',
   'ap.division.1.title': 'ハングル',
