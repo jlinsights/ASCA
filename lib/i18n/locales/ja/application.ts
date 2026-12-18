@@ -33,6 +33,8 @@ const application: Record<string, string> = {
   'ap.ui.flipPages': '5~7ページ',
   'ap.ui.flipBelow': '下で公募要項を見る',
   'ap.ui.flipOpen': '新しいウィンドウでフリップブックを開く',
+  'ap.ui.prospectusTitle': '公募要項（日本語 PDF）',
+  'ap.ui.prospectusNote': '要項・出品申込書・作品目録・表示紙。海外からの出品案内を含む',
   'ap.ui.sendTo': '出品申込書の提出先 — {office}',
   'ap.ui.office': '事務所',
   'ap.ui.sendToNote': '出品申込書の受付およびすべての行政業務は事務所で処理します。',
@@ -85,9 +87,9 @@ const application: Record<string, string> = {
   'ap.ui.contactTitle': '記入で困ったときは',
   'ap.ui.contactLede':
     '出品申込書の記入や出品資格についてお知りになりたい場合は、事務局へ直接ご連絡ください。',
-  'ap.download.1.title': '出品申込書 Word 様式',
+  'ap.download.1.title': '出品申込書 韓国語 Word 様式',
   'ap.download.1.note': 'PCのWordで入力して作成',
-  'ap.download.2.title': '出品申込書 PDF 様式',
+  'ap.download.2.title': '出品申込書 韓国語 PDF 様式',
   'ap.download.2.note': 'ダウンロードして印刷し、手書きで記入',
   'ap.division.1.title': 'ハングル',
   'ap.division.1.body':

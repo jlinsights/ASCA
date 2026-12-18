@@ -18,7 +18,7 @@ import { CONTACT_LABELS } from '@/app/contests/_components/contest-i18n'
 import { useLanguage } from '@/contexts/language-context'
 import { OFFICE, formatAddress } from '@/lib/content/contact-info'
 import type { Language } from '@/lib/i18n/types'
-import { ENTRY_FAQ_IDS, PODCAST_EMBED } from './application-data'
+import { ENTRY_FAQ_IDS, PODCAST_EMBED, PROSPECTUS_DOWNLOADS } from './application-data'
 import { localizeApplication } from './application-copy'
 import { localizeAwards } from './award-copy'
 import { EntryForm } from './entry-form'
@@ -46,6 +46,18 @@ export function ApplicationView() {
 
   const [flipPre, flipPost = ''] = ui('flipBody').split('{pages}')
   const steps = [1, 2, 3, 4] as const
+  // 영·일·중 화면은 그 언어의 공모요강 PDF 를 맨 앞에 둔다 — Word·PDF 출품원서는 한국어 양식이다
+  const prospectus = PROSPECTUS_DOWNLOADS[language]
+  const downloads = prospectus
+    ? [
+        {
+          ...prospectus,
+          title: ui('prospectusTitle'),
+          note: ui('prospectusNote'),
+        },
+        ...copy.downloads,
+      ]
+    : copy.downloads
 
   return (
     <>
@@ -95,7 +107,7 @@ export function ApplicationView() {
             lede={ui('applyLede')}
           />
           <EntryForm />
-          <DownloadList items={copy.downloads} newWindow={ui('newWindow')} />
+          <DownloadList items={downloads} newWindow={ui('newWindow')} />
           {/* 공모요강 플립북 5~7쪽에 출품원서 양식이 들어 있다 — 플립북에서 내려받거나 바로 인쇄할 수 있다 (2026-10-31) */}
           <p className='asca-apply__flipnote'>
             <strong>{ui('flipTitle')}</strong>

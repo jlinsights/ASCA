@@ -4,6 +4,7 @@
  * 규정이 바뀌면 테스트가 먼저 깨진다. 날짜·접수 기간처럼 규정에 없는 값은 여기 두지 않고 공모요강(플립북)에 맡긴다.
  */
 import { reg, type DownloadItem, type LedgerRow } from '@/components/apply/apply-parts'
+import type { Language } from '@/lib/i18n/types'
 
 const R2_FORMS = 'https://pub-918cc20d48bd44a29913d2bf8f72a874.r2.dev/%EC%84%9C%EC%8B%9D'
 const ENTRY_FORM_FILE =
@@ -23,6 +24,32 @@ export const ENTRY_DOWNLOADS: readonly DownloadItem[] = [
     href: `${R2_FORMS}/${ENTRY_FORM_FILE}.pdf`,
   },
 ]
+
+/**
+ * 해외 출품자용 제23회 공모요강(영·일·중) — 출품신청서·작품목록·표기지 포함 7쪽.
+ * 한국어 공모요강 8쪽(회원 기행 안내)은 빼고, 해외 출품 조건(원본 도착·PayPal·반송·
+ * 현장 휘호 면제)을 더했다. 한국어 화면에는 나오지 않는다. 화면 문구는 ap.ui.prospectusTitle·prospectusNote.
+ */
+export const PROSPECTUS_DOWNLOADS: Partial<Record<Language, DownloadItem>> = {
+  en: {
+    type: 'ADOBE PDF',
+    title: 'Call for Entries (English)',
+    note: 'Guidelines, entry form, list of works and label',
+    href: '/downloads/asca-23rd-call-for-entries-en.pdf',
+  },
+  ja: {
+    type: 'ADOBE PDF',
+    title: '公募要項（日本語）',
+    note: '要項・出品申込書・作品目録・表示紙',
+    href: '/downloads/asca-23rd-call-for-entries-ja.pdf',
+  },
+  zh: {
+    type: 'ADOBE PDF',
+    title: '徵件簡章（中文）',
+    note: '簡章・參展申請書・作品目錄・標示紙',
+    href: '/downloads/asca-23rd-call-for-entries-zh.pdf',
+  },
+}
 
 export const PODCAST_EMBED =
   'https://open.spotify.com/embed/episode/1yd6KxiQs8nCpVkRB5QKe5?utm_source=generator'

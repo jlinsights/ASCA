@@ -99,4 +99,19 @@ describe('/application 화면', () => {
     expect(visibleText().match(/[^\s]*[가-힣][^\s]*/g)).toBeNull()
     expect(document.body.textContent).not.toMatch(/\b(ap|aw)\.[a-z]/)
   })
+
+  it('ko: 해외 출품자용 공모요강 PDF 는 내려받기 목록에 없다', () => {
+    render(<ApplicationPage />)
+    expect(document.querySelector('a[href^="/downloads/asca-23rd-call-for-entries"]')).toBeNull()
+  })
+
+  it.each(LANGS)('%s: 그 언어의 공모요강 PDF 를 내려받기 목록 맨 앞에 둔다', lang => {
+    mockLanguage = lang
+    render(<ApplicationPage />)
+    const links = Array.from(
+      document.querySelectorAll<HTMLAnchorElement>('.asca-apply__downloads a')
+    )
+    expect(links[0]?.getAttribute('href')).toBe(`/downloads/asca-23rd-call-for-entries-${lang}.pdf`)
+    expect(links[0]?.textContent).toContain(tables[lang]['ap.ui.prospectusTitle'])
+  })
 })

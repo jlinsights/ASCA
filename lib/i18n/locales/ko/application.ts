@@ -32,6 +32,8 @@ const application: Record<string, string> = {
   'ap.ui.flipPages': '5~7쪽',
   'ap.ui.flipBelow': '아래에서 공모요강 보기',
   'ap.ui.flipOpen': '새 창에서 플립북 열기',
+  'ap.ui.prospectusTitle': '해외 출품자용 공모요강 PDF',
+  'ap.ui.prospectusNote': '영어·일본어·중국어 화면에서만 보인다',
   'ap.ui.sendTo': '출품원서 접수처 — {office}',
   'ap.ui.office': '사무소',
   'ap.ui.sendToNote': '출품원서 접수와 모든 행정업무는 사무소에서 처리합니다.',

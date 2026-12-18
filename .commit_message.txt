@@ -1,1 +1,1 @@
-🛡️ Clean up uploaded files in one place so a retried cleanup never reports a false manual-delete warning
+🌏 Update overseas call-for-entries PDFs with USD fees, return shipping and English address
