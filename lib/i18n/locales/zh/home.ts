@@ -24,6 +24,12 @@ const home: Record<string, string> = {
   homeJoinLede: '受理正會員、準會員入會申請，以及展覽與課程洽詢。',
   homeJoinCta: '入會說明',
   homeJoinContact: '聯絡我們',
+  homeQuickLabel: '快速連結',
+  homeQuickContests: '徵件',
+  homeQuickExhibitions: '展覽',
+  homeQuickArtists: '藝術家',
+  homeQuickAcademy: '講座',
+  homeQuickAbout: '協會',
 }
 
 export default home

@@ -27,6 +27,12 @@ const home: Record<string, string> = {
     'We welcome applications for full and associate membership, and inquiries about exhibitions and classes.',
   homeJoinCta: 'Membership',
   homeJoinContact: 'Contact Us',
+  homeQuickLabel: 'Quick links',
+  homeQuickContests: 'Open Call',
+  homeQuickExhibitions: 'Exhibitions',
+  homeQuickArtists: 'Artists',
+  homeQuickAcademy: 'Classes',
+  homeQuickAbout: 'About',
 }
 
 export default home

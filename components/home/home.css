@@ -362,6 +362,97 @@
 }
 
 /* =====================================================================
+   Quick links — 인스타그램 하이라이트와 같은 다섯 갈래(募·展·作·學·會)
+   커버 이미지 대신 글자로 그린다. 둥근 한지 바탕에 먹 글자, 아래 작은 인주 낙관.
+   ===================================================================== */
+.asca-quick {
+  border-bottom: 1px solid var(--border);
+}
+.asca-quick__list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 20px clamp(16px, 4vw, 56px);
+  max-width: var(--shell-frame);
+  margin: 0 auto;
+  padding: 40px var(--shell-gutter);
+  list-style: none;
+}
+.asca-quick__link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 96px;
+  color: var(--fg);
+  text-decoration: none;
+}
+.asca-quick__mark {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 80px;
+  height: 80px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface-2);
+  font-family: var(--font-h-tc);
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1;
+  /* 낙관 자리만큼 글자를 살짝 올린다 */
+  padding-bottom: 6px;
+  transition:
+    border-color var(--dur-normal) var(--ease-out),
+    background-color var(--dur-normal) var(--ease-out);
+}
+.asca-quick__mark::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 13px;
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  background: var(--seal-red);
+}
+.asca-quick__label {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-align: center;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.asca-quick__link:hover .asca-quick__mark {
+  border-color: var(--gold-500);
+  background: var(--bg);
+}
+.asca-quick__link:hover .asca-quick__label {
+  color: var(--accent-text);
+}
+.dark .asca-quick__mark::after {
+  background: var(--seal-red-soft);
+}
+@media (max-width: 640px) {
+  .asca-quick__list {
+    padding: 28px var(--shell-gutter);
+  }
+  .asca-quick__link {
+    width: 72px;
+  }
+  .asca-quick__mark {
+    width: 64px;
+    height: 64px;
+    font-size: 28px;
+  }
+  .asca-quick__mark::after {
+    bottom: 10px;
+  }
+}
+
+/* =====================================================================
    Section shell
    ===================================================================== */
 .asca-section {

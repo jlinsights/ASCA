@@ -4,6 +4,7 @@ import { historyEvents } from '@/app/history/_data/history-events'
 import blogPosts from '@/lib/data/blog-posts.json'
 import { getHomeStats, getLatestPosts, getRecentExhibitions } from '@/components/home/home-data'
 import { HomeHero } from '@/components/home/home-hero'
+import { HomeQuickLinks } from '@/components/home/home-quick-links'
 import { HomeExhibitions } from '@/components/home/home-exhibitions'
 import { HomeJournal } from '@/components/home/home-journal'
 import { HomeJoin } from '@/components/home/home-join'
@@ -44,6 +45,7 @@ export default function Home() {
   return (
     <div className='asca-home min-h-screen'>
       <HomeHero stats={stats} />
+      <HomeQuickLinks />
       <HomeExhibitions exhibitions={exhibitions} />
       <HomeJournal posts={posts} />
       <HomeJoin />
