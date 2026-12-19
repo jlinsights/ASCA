@@ -363,7 +363,8 @@
 
 /* =====================================================================
    Quick links — 인스타그램 하이라이트와 같은 다섯 갈래(募·展·作·學·會)
-   커버 이미지 대신 글자로 그린다. 둥근 한지 바탕에 먹 글자, 아래 작은 인주 낙관.
+   커버 이미지 대신 글자로 그린다. 둥근 한지 바탕에 남색 한자, 아래 짧은 금색 헤어라인.
+   인주 낙관은 쓰지 않는다 — /brand: 붉은 인장은 히어로 하단과 작품 카드에만 둔다.
    ===================================================================== */
 .asca-quick {
   border-bottom: 1px solid var(--border);
@@ -411,11 +412,11 @@
   content: '';
   position: absolute;
   left: 50%;
-  bottom: 13px;
-  width: 5px;
-  height: 5px;
-  margin-left: -2.5px;
-  background: var(--seal-red);
+  bottom: 15px;
+  width: 16px;
+  height: 1px;
+  margin-left: -8px;
+  background: var(--gold-500);
 }
 .asca-quick__label {
   font-size: 13px;
@@ -433,7 +434,7 @@
   color: var(--accent-text);
 }
 .dark .asca-quick__mark::after {
-  background: var(--seal-red-soft);
+  background: var(--gold-400);
 }
 @media (max-width: 640px) {
   .asca-quick__list {
@@ -448,7 +449,7 @@
     font-size: 28px;
   }
   .asca-quick__mark::after {
-    bottom: 10px;
+    bottom: 12px;
   }
 }
 
