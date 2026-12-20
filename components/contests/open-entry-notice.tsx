@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useLanguage } from '@/contexts/language-context'
 import { useLocalizedHref } from '@/lib/i18n/use-locale-path'
 import type { Language } from '@/lib/i18n/types'
+import './pay-notes.css'
 
 /**
  * 국적과 관계없이 누구나 응모할 수 있다는 안내와 해외 출품 조건 요약 (2026-12-18 재홍님 결정).

@@ -32,6 +32,8 @@ import { zhGuidelines } from './contest-23-copy-zh'
 export interface CopyRule {
   title: string
   body: ReactNode
+  /** 조건이 여럿이면 한 줄씩 나눠 보인다 */
+  points?: readonly ReactNode[]
 }
 
 export interface CopyRow {
@@ -112,9 +114,8 @@ const KO: GuidelineCopy = {
       <strong>
         {CONTEST_23.account.bank} {CONTEST_23.account.number}
       </strong>{' '}
-      · 예금주 {CONTEST_23.account.holder} · 입금 확인증을 출품신청서와 함께 보내 주세요. 표구비와
-      10점 이상 개인전·단체 부스전은 <Link href='/application#fees'>출품원서</Link>와 공모요강을
-      확인하세요.
+      · 예금주 {CONTEST_23.account.holder} · 입금 확인증을 출품신청서와 함께 보내 주세요. 10점 이상
+      개인전·단체 부스전은 <Link href='/application#fees'>출품원서</Link>와 공모요강을 확인하세요.
     </>
   ),
   how: {

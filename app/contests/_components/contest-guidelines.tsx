@@ -1,9 +1,12 @@
 'use client'
 
+import { useMemo } from 'react'
 import { ApplySectionHead, LedgerTable } from '@/components/apply/apply-parts'
+import { localizeApplication } from '@/app/application/_components/application-copy'
 import { KrwPayNote } from '@/components/contests/krw-pay-note'
 import { OpenEntryNotice } from '@/components/contests/open-entry-notice'
 import { useLanguage } from '@/contexts/language-context'
+import type { Language } from '@/lib/i18n/types'
 import { GUIDELINE_COPY, type CopyRule } from './contest-23-copy'
 
 /**
@@ -20,6 +23,13 @@ function NumberedRules({ items }: { items: readonly CopyRule[] }) {
           <div>
             <strong>{item.title}</strong>
             <span>{item.body}</span>
+            {item.points && (
+              <ul className='asca-apply__dash-list asca-apply__rule-points'>
+                {item.points.map((point, index) => (
+                  <li key={index}>{point}</li>
+                ))}
+              </ul>
+            )}
           </div>
         </li>
       ))}
@@ -28,8 +38,11 @@ function NumberedRules({ items }: { items: readonly CopyRule[] }) {
 }
 
 export function ContestGuidelines() {
-  const { language } = useLanguage()
+  const { language, t } = useLanguage() as { t: (key: string) => string; language: Language }
   const copy = GUIDELINE_COPY[language]
+  // 표구비 표는 출품원서(/application)와 같은 원본·번역을 쓴다 — 두 화면의 출품료 절을 같은 모양으로
+  const framingFees = useMemo(() => localizeApplication(key => t(key)).framingFees, [t])
+  const ui = (name: string) => t(`ap.ui.${name}`)
   const { next, entry, specs, fees, how, prizes, notice } = copy
   return (
     <>
@@ -99,8 +112,24 @@ export function ContestGuidelines() {
           title={fees.title}
           lede={fees.lede}
         />
-        <LedgerTable caption={fees.caption} columns={fees.columns} rows={fees.rows} />
-        <p className='asca-apply__note'>{copy.feesNote}</p>
+        <div className='asca-apply__split'>
+          <div>
+            <LedgerTable caption={fees.caption} columns={fees.columns} rows={fees.rows} />
+            <p className='asca-apply__note'>{copy.feesNote}</p>
+          </div>
+          <div>
+            <LedgerTable
+              caption={ui('framingCaption')}
+              columns={[
+                { label: ui('colSize') },
+                { label: ui('colNonMember'), numeric: true },
+                { label: ui('colMember'), numeric: true },
+              ]}
+              rows={framingFees}
+            />
+            <p className='asca-apply__note'>{ui('framingNote')}</p>
+          </div>
+        </div>
         <KrwPayNote />
         {/* 해외 출품자 PayPal 안내 — 국내 출품료 안내 바로 아래 (맨 위에 두면 국내 작가가 헷갈린다, 2026-12-20) */}
         <OpenEntryNotice moreHref='#how' />

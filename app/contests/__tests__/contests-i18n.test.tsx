@@ -7,6 +7,7 @@ import { Daejeon23HubView } from '../23/_components/daejeon-23-hub-view'
 import { GUIDELINE_COPY } from '../_components/contest-23-copy'
 import { contestDate, editionLabel, parseManwon } from '../_components/contest-i18n'
 import { OFFICE_EN } from '@/lib/content/contact-info'
+import { KRW_PAY_COPY } from '@/components/contests/krw-pay-note'
 
 let language: Language = 'ko'
 jest.mock('@/contexts/language-context', () => ({
@@ -142,12 +143,29 @@ describe('해외 출품 PayPal 안내 위치', () => {
       expect(fees.contains(notice)).toBe(true)
       const krw = notice.previousElementSibling as HTMLElement
       expect(krw.className).toContain('asca-apply__krw-pay')
-      expect(krw.querySelector('a')?.getAttribute('href')).toBe(
-        'https://secure.donus.org/orientalcalligraphy/pay'
-      )
-      expect(krw.previousElementSibling?.className).toContain('asca-apply__note')
+      const pay = krw.querySelector('a') as HTMLAnchorElement
+      expect(pay.getAttribute('href')).toBe('https://secure.donus.org/orientalcalligraphy/pay')
+      // 문장 속 링크가 아니라 눈에 띄는 버튼으로
+      expect(pay.className).toContain('asca-apply__krw-pay-btn')
+      expect(pay.textContent).toContain(KRW_PAY_COPY[lang].cta)
+      // 출품료 표와 표구비 표를 /application 처럼 나란히 둔 뒤에 온다
+      const split = krw.previousElementSibling as HTMLElement
+      expect(split.className).toContain('asca-apply__split')
+      expect(split.querySelectorAll('table')).toHaveLength(2)
       const toc = container.querySelector('.asca-apply__body')?.firstElementChild
       expect(toc?.nextElementSibling?.className ?? '').not.toContain('asca-apply__open-entry')
     }
   )
+})
+
+describe('공모요강 ‘해외 출품’ 조건은 한 줄씩 읽힌다', () => {
+  it.each(['ko', ...FOREIGN] as Language[])('%s: 조건 여섯 줄, 옛 ‘맨 위 안내’ 문구 없음', lang => {
+    language = lang
+    const { container } = render(<ContestsView />)
+    const how = container.querySelector('#how') as HTMLElement
+    const points = how.querySelectorAll('.asca-apply__rule-points li')
+    expect(points).toHaveLength(6)
+    expect(how.textContent).not.toMatch(/위 안내 상자|top of this page|ページ上部|本頁上方/)
+    expect(how.textContent).toContain('USD 53')
+  })
 })

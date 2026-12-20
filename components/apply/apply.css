@@ -256,6 +256,16 @@
   color: var(--ap-muted);
   font-size: 0.875rem;
 }
+/* 조건이 여럿인 줄 — 긴 문단 대신 한 조건씩 (공모요강 ‘해외 출품’, 2026-12-20) */
+.asca-apply__numbered .asca-apply__rule-points {
+  margin-top: 10px;
+  gap: 6px;
+}
+.asca-apply__numbered .asca-apply__rule-points li {
+  font-size: 0.875rem;
+  color: var(--ap-muted);
+  word-break: keep-all;
+}
 /* 경로별 바로가기 — 본문 끝에 붙이면 줄 높이(약 17px)만큼만 눌려 손가락으로 누르기 어렵다.
    따로 줄을 세우고 링크마다 44px 높이를 준다 (WCAG 2.5.8 은 24px 이상) */
 .asca-apply__links {
