@@ -384,7 +384,7 @@
   flex-direction: column;
   align-items: center;
   gap: 12px;
-  width: 96px;
+  min-width: 96px;
   color: var(--fg);
   text-decoration: none;
 }
@@ -423,8 +423,8 @@
   font-weight: 500;
   letter-spacing: 0.06em;
   text-align: center;
-  word-break: keep-all;
-  overflow-wrap: anywhere;
+  /* 이름은 한 줄로 둔다 — overflow-wrap: anywhere 는 Regulations 를 글자 중간에서 끊었다 */
+  white-space: nowrap;
 }
 .asca-quick__link:hover .asca-quick__mark {
   border-color: var(--gold-500);
@@ -440,13 +440,15 @@
   /* 여섯 갈래를 좁은 화면에서는 3×2 로 맞춘다 — 한 줄 넘침(5+1)을 막는다 */
   .asca-quick__list {
     display: grid;
-    grid-template-columns: repeat(3, 72px);
+    grid-template-columns: repeat(3, minmax(72px, auto));
+    justify-items: center;
     justify-content: center;
     gap: 20px clamp(20px, 8vw, 40px);
     padding: 28px var(--shell-gutter);
   }
   .asca-quick__link {
-    width: 72px;
+    width: auto;
+    min-width: 72px;
   }
   .asca-quick__mark {
     width: 64px;
