@@ -1,1 +1,1 @@
-🏷️ Account page: label the admin entry button "관리자 화면" instead of "2단계 확인"
+🧭 Artist page link: card first and wide, what linking unlocks, 3-step guide with current step, large visible search; profile edit link once linked

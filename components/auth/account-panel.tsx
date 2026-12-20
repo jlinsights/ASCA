@@ -120,7 +120,19 @@ export function AccountView({
       )}
 
       <div className='asca-account__grid'>
-        <section className='asca-account__card' aria-labelledby='account-profile-title'>
+        {/* 연결 전에는 작가 페이지 연결을 맨 위·전체 폭에 — 가장 먼저 해야 할 일이다 */}
+        {!linkedArtist && (
+          <div className='asca-account__card asca-account__card--wide asca-account__card--claim'>
+            <ArtistClaimSection defaultName={user.displayName} onChanged={onClaimChanged} />
+          </div>
+        )}
+
+        <section
+          className={
+            linkedArtist ? 'asca-account__card' : 'asca-account__card asca-account__card--wide'
+          }
+          aria-labelledby='account-profile-title'
+        >
           <h2 id='account-profile-title' className='asca-account__card-title'>
             {t('authAcProfileTitle')}
           </h2>
@@ -146,21 +158,20 @@ export function AccountView({
           </form>
         </section>
 
-        {linkedArtist ? (
+        {linkedArtist && (
           <section className='asca-account__card' aria-labelledby='account-artist-title'>
             <h2 id='account-artist-title' className='asca-account__card-title'>
               {t('authAcArtistTitle')}
             </h2>
             <div className='asca-account__actions'>
               <Button asChild>
+                <Link href='/profile/edit'>{t('claimEditProfile')}</Link>
+              </Button>
+              <Button asChild variant='outline'>
                 <Link href='/archive/submit'>{t('authNativeArchive')}</Link>
               </Button>
             </div>
           </section>
-        ) : (
-          <div className='asca-account__card'>
-            <ArtistClaimSection defaultName={user.displayName} onChanged={onClaimChanged} />
-          </div>
         )}
 
         <div className='asca-account__card asca-account__card--wide'>
