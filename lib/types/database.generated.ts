@@ -1914,8 +1914,14 @@ export type Database = {
         Args: { p_admin: string; p_artwork: string; p_image: Json }
         Returns: Json
       }
-      artist_artwork_check_fields: { Args: { p_fields: Json }; Returns: undefined }
-      artist_artwork_text: { Args: { p_fields: Json; p_key: string }; Returns: string }
+      artist_artwork_check_fields: {
+        Args: { p_fields: Json }
+        Returns: undefined
+      }
+      artist_artwork_text: {
+        Args: { p_fields: Json; p_key: string }
+        Returns: string
+      }
       artwork_upload_image_ok: {
         Args: { p_bucket: string; p_image: Json; p_prefix: string }
         Returns: boolean
@@ -1974,11 +1980,21 @@ export type Database = {
         Returns: Json
       }
       submit_artist_artwork: {
-        Args: { p_account: string; p_artist: string; p_fields: Json; p_image: Json }
+        Args: {
+          p_account: string
+          p_artist: string
+          p_fields: Json
+          p_image: Json
+        }
         Returns: string
       }
       update_artist_artwork: {
-        Args: { p_account: string; p_artwork: string; p_fields: Json; p_image?: Json }
+        Args: {
+          p_account: string
+          p_artwork: string
+          p_fields: Json
+          p_image?: Json
+        }
         Returns: Json
       }
       withdraw_artist_artwork: {
