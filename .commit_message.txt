@@ -1,1 +1,1 @@
-🎨 Contests fees: KRW pay card with button, overseas card styles on /contests, fee tables side by side
+🔐 Reset password: step guide, clear new-password labels, saved confirmation on the same screen, red notice when MFA blocks the save

@@ -55,7 +55,7 @@ const nativeAuth: Record<string, string> = {
   authNativeRecover: 'Send password reset email',
   authNativeReset: 'Save new password',
   authNativeResetTitle: 'Reset your password',
-  authNativeResetLede: 'Set a new password using the link in your email.',
+  authNativeResetLede: 'Your email link is confirmed. Enter your new password below.',
   authNativeForgotTitle: 'Recover your account',
   authNativeForgotLede:
     'Enter the email used for your new website account. If you have not created an account here yet, sign up first.',
@@ -91,6 +91,16 @@ const nativeAuth: Record<string, string> = {
   authAcArtistTitle: 'My artist profile',
   authAcSecurityTitle: 'Account',
   authAcChangePassword: 'Change password',
+  authNativeResetStep1: 'Enter a new password of at least 12 characters.',
+  authNativeResetStep2: 'Enter the same password again in the box below.',
+  authNativeResetStep3: 'Press ‘Save new password’.',
+  authNativeNewPasswordLabel: 'New password',
+  authNativeNewPasswordConfirm: 'Enter new password again',
+  authNativeResetSavedTitle: 'Your new password is saved.',
+  authNativeResetSavedBody: 'Use this password the next time you sign in. You are signed in now.',
+  authNativeResetContinue: 'Go to my artist space',
+  authNativeResetNotSaved:
+    'Your password has not changed yet. This account must complete two-factor verification before it can be saved.',
 }
 
 export default nativeAuth
