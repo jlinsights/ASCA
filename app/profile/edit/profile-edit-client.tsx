@@ -234,6 +234,21 @@ export function ProfileEditClient() {
               )
             }}
           />
+          <section
+            aria-labelledby='my-artworks-link-title'
+            className='space-y-3 rounded-lg border border-primary/30 bg-muted/40 p-4'
+          >
+            <h2 id='my-artworks-link-title' className='font-serif text-xl text-foreground'>
+              {t('myArtworksTitle')}
+            </h2>
+            <p className='text-base text-muted-foreground'>{t('myArtworksOpenHelp')}</p>
+            <Link
+              href='/profile/artworks'
+              className='inline-flex min-h-12 items-center rounded-md bg-primary px-5 text-base font-medium text-primary-foreground hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
+            >
+              {t('myArtworksOpen')} →
+            </Link>
+          </section>
           <form onSubmit={save} className='space-y-6' aria-busy={saving}>
             <fieldset disabled={saving} className='space-y-6'>
               <section

@@ -31,6 +31,8 @@ jobs:
         run: node scripts/test-artist-claims.mjs
       - name: Test artist profile revisions
         run: node scripts/test-profile-revisions.mjs
+      - name: Test artist artwork submission functions
+        run: node scripts/test-artwork-submissions.mjs
       - name: Test contest entry mirror
         run: node scripts/test-contest-entries.mjs
       - name: Test inquiry inbox roles and constraints
