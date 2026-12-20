@@ -87,6 +87,7 @@ const nativeAuth: Record<string, string> = {
   authAcArtistTitle: '作家情報',
   authAcSecurityTitle: 'アカウント管理',
   authAcChangePassword: 'パスワードを変更',
+  authAcAdminLink: '管理画面',
   authNativeResetStep1: '新しいパスワードを12文字以上で入力してください。',
   authNativeResetStep2: '同じパスワードを下の欄にもう一度入力してください。',
   authNativeResetStep3: '「新しいパスワードを保存」ボタンを押してください。',

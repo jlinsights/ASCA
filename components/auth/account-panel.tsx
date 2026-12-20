@@ -192,7 +192,7 @@ export function AccountView({
             {user.role === 'admin' && (
               <Button asChild variant='outline'>
                 <Link href={user.assuranceLevel === 'aal2' ? '/admin' : '/auth/mfa?next=/admin'}>
-                  {t('authNativeMfaTitle')}
+                  {t('authAcAdminLink')}
                 </Link>
               </Button>
             )}
