@@ -130,7 +130,10 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
       document.getElementById('auth-email')?.focus()
       return
     }
-    if (mode !== 'forgot' && (!password || (newPassword && password.length < MIN_PASSWORD_LENGTH))) {
+    if (
+      mode !== 'forgot' &&
+      (!password || (newPassword && password.length < MIN_PASSWORD_LENGTH))
+    ) {
       setPasswordInvalid(true)
       document.getElementById('auth-password')?.focus()
       return
