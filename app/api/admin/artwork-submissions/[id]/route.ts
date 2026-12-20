@@ -38,17 +38,17 @@ function mainImage(images: unknown): Record<string, unknown> | null {
 
 /** 비공개 버킷의 그림을 공개 버킷의 새 경로로 옮긴다(원본은 승인 뒤에 지운다) */
 async function copyToPublic(db: Db, artworkId: string, main: Record<string, unknown>) {
-  const from = storedImagePaths(main, SUBMISSION_BUCKET)
+  const [fromMain, fromThumb, ...extra] = storedImagePaths(main, SUBMISSION_BUCKET)
   const width = Number(main.width)
   const height = Number(main.height)
-  if (from.length !== 2 || !(width > 0) || !(height > 0))
+  if (!fromMain || !fromThumb || extra.length > 0 || !(width > 0) || !(height > 0))
     throw new Error('submission image missing')
   const to = publicImagePaths(artworkId, randomBytes(8).toString('hex'))
   const uploaded: string[] = []
   try {
     for (const [source, target] of [
-      [from[0], to.main],
-      [from[1], to.thumb],
+      [fromMain, to.main],
+      [fromThumb, to.thumb],
     ] as const) {
       const { data, error } = await db.storage.from(SUBMISSION_BUCKET).download(source)
       if (error || !data) throw error ?? new Error('download failed')
