@@ -165,9 +165,9 @@ describe('/application 해외 출품 PayPal 안내 위치', () => {
       expect(fees.contains(notice)).toBe(true)
       const krw = notice.previousElementSibling as HTMLElement
       expect(krw.className).toContain('asca-apply__krw-pay')
-      expect(krw.querySelector('a')?.getAttribute('href')).toBe(
-        'https://secure.donus.org/orientalcalligraphy/pay'
-      )
+      const pay = krw.querySelector('a') as HTMLAnchorElement
+      expect(pay.getAttribute('href')).toBe('https://secure.donus.org/orientalcalligraphy/pay')
+      expect(pay.className).toContain('asca-apply__krw-pay-btn')
       expect(krw.previousElementSibling?.className).toContain('asca-apply__cite')
       const apply = document.getElementById('apply') as HTMLElement
       expect(apply.compareDocumentPosition(notice) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()

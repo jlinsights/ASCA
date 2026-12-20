@@ -138,8 +138,8 @@ export function enGuidelines(): GuidelineCopy {
     feesNote: (
       <>
         Account <Account lang='en' /> · Holder <Holder /> · Please send the payment receipt with
-        your entry application. For mounting fees and solo or group booth exhibitions of 10 or more
-        works, see the <Link href='/application#fees'>entry form</Link> and the guidelines.
+        your entry application. For solo or group booth exhibitions of 10 or more works, see the{' '}
+        <Link href='/application#fees'>entry form</Link> and the guidelines.
       </>
     ),
     how: {
@@ -162,7 +162,15 @@ export function enGuidelines(): GuidelineCopy {
         },
         {
           title: 'Entering from outside Korea',
-          body: 'These terms apply to entrants outside Korea. The original work must arrive by the deadline; there is no photo preselection. Pay the entry fee by PayPal in US dollars (PayPal fee included; total for 1 to 9 works: open call USD 53, 97, 141, 185, 229, 273, 317, 361, 405; student and young artist USD 45, 81, 118, 155, 191, 228, 264, 301, 338), using the PayPal buttons in the notice at the top of this page and the entry form page. Entry fees for the Invited Artists Exhibition, Seokyeong (書境) solo or group booths (after approval) and mounting fees (Selected works and above only) are invoiced separately by PayPal in US dollars, at a fixed rate of KRW 1,300 = USD 1, PayPal fee included; the amounts are listed in the notice at the top of this page. If you cannot collect your work on site on the last day of the exhibition, it is returned at your expense: the Society tells you the cheapest of EMS, UPS, DHL and FedEx beforehand, and you pay the return cost separately by PayPal. You may be exempted from attending the live brushwork judging on 13 March; the judging criteria are the same. Prize money is paid at the award ceremony.',
+          body: 'These terms apply to entrants outside Korea.',
+          points: [
+            'The original work must arrive by the deadline; there is no photo preselection.',
+            'Pay the entry fee by PayPal in US dollars (PayPal fee included; total for 1 to 9 works: open call USD 53, 97, 141, 185, 229, 273, 317, 361, 405; student and young artist USD 45, 81, 118, 155, 191, 228, 264, 301, 338). The PayPal buttons are in the notice for entrants outside Korea under Entry fees on this page, and on the entry form page.',
+            'Entry fees for the Invited Artists Exhibition, Seokyeong (書境) solo or group booths (after approval) and mounting fees (Selected works and above only) are invoiced separately by PayPal in US dollars, at a fixed rate of KRW 1,300 = USD 1, PayPal fee included. The amounts are listed in the same notice under Entry fees.',
+            'If you cannot collect your work on site on the last day of the exhibition, it is returned at your expense. The Society tells you the cheapest of EMS, UPS, DHL and FedEx beforehand, and you pay the return cost separately by PayPal.',
+            'You may be exempted from attending the live brushwork judging on 13 March; the judging criteria are the same.',
+            'Prize money is paid at the award ceremony.',
+          ],
         },
       ],
     },
