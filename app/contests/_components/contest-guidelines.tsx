@@ -1,6 +1,8 @@
 'use client'
 
 import { ApplySectionHead, LedgerTable } from '@/components/apply/apply-parts'
+import { KrwPayNote } from '@/components/contests/krw-pay-note'
+import { OpenEntryNotice } from '@/components/contests/open-entry-notice'
 import { useLanguage } from '@/contexts/language-context'
 import { GUIDELINE_COPY, type CopyRule } from './contest-23-copy'
 
@@ -99,6 +101,9 @@ export function ContestGuidelines() {
         />
         <LedgerTable caption={fees.caption} columns={fees.columns} rows={fees.rows} />
         <p className='asca-apply__note'>{copy.feesNote}</p>
+        <KrwPayNote />
+        {/* 해외 출품자 PayPal 안내 — 국내 출품료 안내 바로 아래 (맨 위에 두면 국내 작가가 헷갈린다, 2026-12-20) */}
+        <OpenEntryNotice moreHref='#how' />
       </section>
 
       <section id='how' aria-labelledby='how-title' className='asca-apply__anchor'>

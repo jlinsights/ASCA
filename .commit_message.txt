@@ -1,1 +1,1 @@
-🐛 Keep quick link labels on one line so Regulations no longer breaks mid-word
+💳 Add KRW online payment note (donus) under domestic entry-fee info

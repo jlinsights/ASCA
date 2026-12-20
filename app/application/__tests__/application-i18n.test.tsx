@@ -153,3 +153,24 @@ describe('/application 화면', () => {
     expect(box.textContent).not.toContain('Hoguk-ro')
   })
 })
+
+describe('/application 해외 출품 PayPal 안내 위치', () => {
+  it.each(['ko', ...LANGS] as Lang[])(
+    '%s: 맨 위가 아니라 출품료 절의 국내 안내·원화 납부 안내 바로 아래에 있다',
+    lang => {
+      mockLanguage = lang
+      render(<ApplicationPage />)
+      const notice = document.querySelector('.asca-apply__open-entry') as HTMLElement
+      const fees = document.getElementById('fees') as HTMLElement
+      expect(fees.contains(notice)).toBe(true)
+      const krw = notice.previousElementSibling as HTMLElement
+      expect(krw.className).toContain('asca-apply__krw-pay')
+      expect(krw.querySelector('a')?.getAttribute('href')).toBe(
+        'https://secure.donus.org/orientalcalligraphy/pay'
+      )
+      expect(krw.previousElementSibling?.className).toContain('asca-apply__cite')
+      const apply = document.getElementById('apply') as HTMLElement
+      expect(apply.compareDocumentPosition(notice) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    }
+  )
+})
