@@ -276,6 +276,37 @@
   background: color-mix(in srgb, var(--gold-400) 20%, var(--bg));
 }
 
+/* 막히기 쉬운 순간의 안내 상자 — 메일 받기 전 차례, 링크가 열리지 않았을 때 */
+.asca-auth__guide {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1.125rem 1.25rem;
+  border: 1px solid color-mix(in srgb, var(--gold-600) 45%, var(--bg));
+  border-radius: 0.625rem;
+  background: color-mix(in srgb, var(--gold-400) 9%, var(--bg));
+  font-size: 1.0625rem;
+  line-height: 1.65;
+}
+
+.asca-auth__guide--alert {
+  border-width: 2px;
+  border-color: color-mix(in srgb, var(--gold-600) 75%, var(--bg));
+  background: color-mix(in srgb, var(--gold-400) 18%, var(--bg));
+}
+
+.asca-auth__guide-title {
+  font-size: 1.1875rem;
+  font-weight: 700;
+}
+
+/* 한글 입력·대문자 고정 — 입력하는 바로 그 칸 아래에 보인다 */
+.asca-auth__typing-hint {
+  padding: 0.625rem 0.875rem;
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, var(--gold-400) 18%, var(--bg));
+  font-weight: 600;
+}
+
 .asca-auth__mail-help summary {
   cursor: pointer;
   padding-block: 0.5rem;

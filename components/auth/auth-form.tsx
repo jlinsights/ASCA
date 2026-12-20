@@ -7,11 +7,20 @@ import { useLanguage } from '@/contexts/language-context'
 import { TERMS_VERSION } from '@/app/terms-of-service/_data/terms-articles'
 import { createAuthBrowserClient } from '@/lib/auth/supabase/browser'
 import { safeAuthRedirect } from '@/lib/auth/supabase/redirect'
-import { RECOVERY_EMAIL_SUBJECT } from '@/lib/auth/recovery-email'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { authErrorKey, SUBMIT_LABEL_KEY } from './auth-errors'
+import { AuthMailSent } from './auth-mail-sent'
+import { AuthPasswordSaved } from './auth-password-saved'
 import { PasswordField } from './password-field'
+import {
+  RecoveryBeforeSend,
+  RecoveryLinkFailed,
+  ResetSteps,
+  useRecoverySessionMissing,
+} from './recovery-guides'
+import { TypingHint } from './typing-hints'
 import { handOffEmail, savedRecoveryEmail, takeHandedOffEmail } from './email-handoff'
 import { useAuthCaptcha } from './turnstile'
 
@@ -32,14 +41,19 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
   const [consentInvalid, setConsentInvalid] = useState(false)
   const [passwordInvalid, setPasswordInvalid] = useState(false)
   const [busy, setBusy] = useState(false)
-  const [message, setMessage] = useState(search.get('error') ? 'authNativeCallback' : '')
-  const [failed, setFailed] = useState(!!search.get('error'))
+  // 비밀번호 찾기 메일의 링크가 열리지 않으면 콜백이 ?error= 로 돌려보낸다 — 이유와 새 링크 받는 법을 크게 보여 준다
+  const [linkFailed, setLinkFailed] = useState(mode === 'forgot' && !!search.get('error'))
+  const [message, setMessage] = useState(
+    search.get('error') && mode !== 'forgot' ? 'authNativeCallback' : ''
+  )
+  const [failed, setFailed] = useState(!!search.get('error') && mode !== 'forgot')
   const [mfaRequired, setMfaRequired] = useState(false)
   // 재설정 화면은 저장이 끝나면 같은 화면에 완료를 보여 준다
   // (바로 이동하면 저장됐는지 알아차리기 어렵다)
   const [saved, setSaved] = useState(false)
   const savedTitle = useRef<HTMLHeadingElement>(null)
   const [sent, setSent] = useState<'recovery' | 'signup' | null>(null)
+  const [resent, setResent] = useState(false)
   const [retryAt, setRetryAt] = useState(0)
   const [waitSeconds, setWaitSeconds] = useState(0)
   const [failures, setFailures] = useState(0)
@@ -63,6 +77,8 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
     const initial = takeHandedOffEmail() ?? (mode === 'forgot' ? savedRecoveryEmail() : null)
     if (initial) setEmail(initial)
   }, [mode])
+
+  const sessionMissing = useRecoverySessionMissing(mode === 'reset')
 
   useEffect(() => {
     if (sent) confirmationTitle.current?.focus()
@@ -91,20 +107,8 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
     return callback.toString()
   }
   function reportError(error: unknown) {
-    const code = error && typeof error === 'object' && 'code' in error ? error.code : ''
-    setMessage(
-      code === 'captcha_failed'
-        ? 'authNativeCaptcha'
-        : code === 'email_not_confirmed'
-          ? 'authNativeUnconfirmed'
-          : code === 'user_already_exists' || code === 'email_exists'
-            ? 'authNativeExisting'
-            : code === 'over_email_send_rate_limit' || code === 'over_request_rate_limit'
-              ? 'authNativeTooSoon'
-              : mode === 'sign-in' && code === 'invalid_credentials'
-                ? 'authNativeInvalid'
-                : 'authNativeUnavailable'
-    )
+    const code = error && typeof error === 'object' && 'code' in error ? String(error.code) : ''
+    setMessage(authErrorKey(code, mode))
     setFailed(code !== 'user_already_exists' && code !== 'email_exists')
     if (mode === 'sign-in') setFailures(value => value + 1)
   }
@@ -115,6 +119,7 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
     const form = new FormData(event.currentTarget)
     setMessage('')
     setFailed(false)
+    setLinkFailed(false)
     setEmailInvalid(false)
     setPasswordInvalid(false)
     setNameInvalid(false)
@@ -195,8 +200,7 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
       } else if (mode === 'reset') {
         const { data, error: sessionError } = await client.auth.getUser()
         if (sessionError || !data.user) {
-          setMessage('authNativeCallback')
-          setFailed(true)
+          setLinkFailed(true)
           return
         }
         const { data: level, error: levelError } =
@@ -265,6 +269,7 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
             })
       if (error) throw error
       showSent(kind)
+      setResent(true)
     } catch (error) {
       reportError(error)
     } finally {
@@ -273,84 +278,38 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
     }
   }
 
-  if (saved)
-    return (
-      <section className='space-y-5' aria-labelledby='auth-saved-title'>
-        <div role='status' className='asca-auth__saved'>
-          <h2 id='auth-saved-title' ref={savedTitle} tabIndex={-1} className='font-serif text-2xl'>
-            {t('authNativeResetSavedTitle')}
-          </h2>
-          <p>{t('authNativeResetSavedBody')}</p>
-        </div>
-        <Button asChild className='w-full'>
-          <Link href='/profile?password=updated'>{t('authNativeResetContinue')}</Link>
-        </Button>
-      </section>
-    )
+  if (saved) return <AuthPasswordSaved titleRef={savedTitle} />
 
   if (sent)
     return (
-      <section className='space-y-5' aria-labelledby='auth-mail-title'>
-        <h2
-          id='auth-mail-title'
-          ref={confirmationTitle}
-          tabIndex={-1}
-          className='font-serif text-2xl'
-        >
-          {t('authNativeMailTitle')}
-        </h2>
-        <p className='break-words'>
-          <strong>{email.trim()}</strong>
-          <br />
-          {t('authNativeMailAddress')}
-        </p>
-        <p role='status'>{t('authNativeEmailSent')}</p>
-        {sent === 'recovery' ? (
-          <ol className='list-decimal space-y-3 pl-6'>
-            <li>
-              {t('authNativeMailSubject')} <strong>{RECOVERY_EMAIL_SUBJECT}</strong>
-            </li>
-            <li>{t('authNativeMailOpen')}</li>
-            <li>{t('authNativeMailExpiry')}</li>
-          </ol>
-        ) : (
-          <p>{t('authNativeSignupMail')}</p>
-        )}
-        {sent === 'signup' && <p>{t('authNativeArtistLink')}</p>}
-        <details className='asca-auth__mail-help'>
-          <summary>{t('authNativeMailMissing')}</summary>
-          <p>{t('authNativeSpam')}</p>
-          <p>{t('authNativeNaverSpam')}</p>
-          <p>{t('authNativeDaumSpam')}</p>
-          <p>{t('authNativeMailWait')}</p>
-          {captcha.widget}
-          <Button
-            type='button'
-            variant='outline'
-            disabled={busy || waitSeconds > 0}
-            onClick={() => void resend(sent)}
-          >
-            {t('authNativeSendAgain')}
-            {waitSeconds > 0 && ` (${waitSeconds})`}
-          </Button>
-          <p>{t('authNativeMailOffice')}</p>
-        </details>
-        {message && <p role={failed ? 'alert' : 'status'}>{t(message)}</p>}
-        <Button
-          type='button'
-          variant='outline'
-          disabled={busy}
-          onClick={() => {
-            setSent(null)
-            setMessage('')
-          }}
-        >
-          {t('authNativeChangeEmail')}
-        </Button>
-        <Link className='asca-auth__link block' href={keepNext('/sign-in')}>
+      <AuthMailSent
+        kind={sent}
+        email={email.trim()}
+        busy={busy}
+        waitSeconds={waitSeconds}
+        resent={resent}
+        message={message}
+        failed={failed}
+        captchaWidget={captcha.widget}
+        titleRef={confirmationTitle}
+        backHref={keepNext('/sign-in')}
+        onResend={() => void resend(sent)}
+        onChangeEmail={() => {
+          setSent(null)
+          setResent(false)
+          setMessage('')
+        }}
+      />
+    )
+
+  if (mode === 'reset' && (linkFailed || sessionMissing))
+    return (
+      <div className='space-y-5'>
+        <RecoveryLinkFailed withAction />
+        <Link className='asca-auth__link block' href='/sign-in'>
           {t('authNativeBack')}
         </Link>
-      </section>
+      </div>
     )
 
   return (
@@ -373,13 +332,8 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
           </Link>
         </div>
       )}
-      {mode === 'reset' && (
-        <ol className='asca-auth__steps list-decimal space-y-1 pl-6'>
-          <li>{t('authNativeResetStep1')}</li>
-          <li>{t('authNativeResetStep2')}</li>
-          <li>{t('authNativeResetStep3')}</li>
-        </ol>
-      )}
+      {mode === 'forgot' && (linkFailed ? <RecoveryLinkFailed /> : <RecoveryBeforeSend />)}
+      {mode === 'reset' && <ResetSteps />}
       {mfaRequired && (
         <div role='alert' className='space-y-2 text-destructive'>
           <p>{t('authNativeResetNotSaved')}</p>
@@ -427,6 +381,7 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
             aria-invalid={emailInvalid || undefined}
             aria-describedby={emailInvalid ? 'auth-email-error' : undefined}
           />
+          <TypingHint id='auth-email-typing' value={email} />
           {emailInvalid && (
             <p id='auth-email-error' role='alert' className='text-destructive'>
               {t('authNativeEmailError')}
@@ -530,17 +485,7 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
       )}
       {captcha.widget}
       <Button type='submit' disabled={busy} className='w-full'>
-        {t(
-          busy
-            ? 'authNativeBusy'
-            : signup
-              ? 'authNativeSignUp'
-              : mode === 'forgot'
-                ? 'authNativeRecover'
-                : mode === 'reset'
-                  ? 'authNativeReset'
-                  : 'authNativeSignIn'
-        )}
+        {t(busy ? 'authNativeBusy' : SUBMIT_LABEL_KEY[mode])}
       </Button>
       {(mode === 'forgot' || mode === 'reset') && (
         <Link className='asca-auth__link block' href='/sign-in'>

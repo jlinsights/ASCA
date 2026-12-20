@@ -5,6 +5,7 @@ import { useLanguage } from '@/contexts/language-context'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { TypingHint, useCapsLock } from './typing-hints'
 
 export interface PasswordFieldProps {
   id: string
@@ -27,6 +28,7 @@ export function PasswordField({
 }: PasswordFieldProps) {
   const { t } = useLanguage()
   const [visible, setVisible] = useState(false)
+  const caps = useCapsLock()
   return (
     <div className='space-y-2'>
       <Label htmlFor={id}>{label}</Label>
@@ -37,7 +39,12 @@ export function PasswordField({
           type={visible ? 'text' : 'password'}
           value={value}
           onChange={event => onChange(event.target.value)}
-          onBlur={onBlur}
+          onKeyDown={caps.handlers.onKeyDown}
+          onKeyUp={caps.handlers.onKeyUp}
+          onBlur={() => {
+            caps.handlers.onBlur()
+            onBlur?.()
+          }}
           autoComplete={newPassword ? 'new-password' : 'current-password'}
           required
           aria-invalid={invalid || undefined}
@@ -60,6 +67,7 @@ export function PasswordField({
           {t(visible ? 'authNativeHide' : 'authNativeShow')}
         </Button>
       </div>
+      <TypingHint id={`${id}-typing`} value={value} capsLock={caps.on} />
     </div>
   )
 }

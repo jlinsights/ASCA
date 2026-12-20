@@ -14,7 +14,7 @@ const nativeAuth: Record<string, string> = {
   authNativeMailSubject: '次の件名のメールを探してください：',
   authNativeMailOpen: 'メール内の「新しいパスワードを作る」ボタンを押してください。',
   authNativeMailExpiry:
-    'リンクは1時間以内に1回だけ使えます。メールを申請したブラウザで開いてください。',
+    'リンクは1時間以内に1回だけ使えます。いまこの画面を開いている端末でメールを開いてください。',
   authNativeSignupMail:
     'メール内の登録確認ボタンから作家スペースに入れます。メールを申請したブラウザで開いてください。',
   authNativeMailMissing: 'メールが届きませんか？',
@@ -99,6 +99,29 @@ const nativeAuth: Record<string, string> = {
   authNativeResetContinue: 'マイ作家スペースへ',
   authNativeResetNotSaved:
     'パスワードはまだ変更されていません。このアカウントは2段階認証を完了してから保存できます。',
+  authNativeHangulTyping:
+    'ハングルで入力されています。キーボードの韓/英キーで英字に切り替えてから入力し直してください。',
+  authNativeCapsLock: 'Caps Lock がオンになっています。パスワードは大文字と小文字を区別します。',
+  authNativeBeforeTitle: '手順',
+  authNativeBeforeStep1: '登録時のメールアドレスを下に入力し、送信ボタンを押します。',
+  authNativeBeforeStep2: '届いたメールの「新しいパスワードを作成」ボタンを押します。',
+  authNativeBeforeStep3: '開いた画面で新しいパスワードを2回入力して保存します。',
+  authNativeSameDevice:
+    'メールのボタンは、いまこの画面を開いている端末で押してください。パソコンで申請した場合はパソコンで、スマートフォンで申請した場合はそのスマートフォンで開いてください。',
+  authNativeMailStillWaiting: 'まだメールが届いていない場合は、下を順に確認してください。',
+  authNativeLatestMail:
+    'メールを再送した場合は、最後に届いたメールのボタンを押してください。先に届いたメールのボタンは使えません。',
+  authNativeCopyLink:
+    'スマートフォンのメールアプリでボタンが開かない場合は、メール下部のアドレスを長押ししてコピーし、この画面を開いているブラウザ(Chrome・Samsung Internet・Safari など)のアドレス欄に貼り付けてください。',
+  authNativeLinkFailedTitle: 'メールのリンクが開きませんでした',
+  authNativeLinkFailedBody:
+    'ご心配はいりません。下で新しいリンクを受け取れば続けられます。リンクが開かない主な理由は次のとおりです。',
+  authNativeLinkCauseDevice:
+    '申請した端末と別の端末、またはスマートフォンのメールアプリでボタンを押した場合',
+  authNativeLinkCauseTime: 'メールが届いてから1時間が過ぎた場合',
+  authNativeLinkCauseUsed: 'すでに一度押したリンクの場合',
+  authNativeLinkCauseOld: 'メールを何度か受け取り、先に届いたメールのボタンを押した場合',
+  authNativeLinkFailedAction: '新しいリンクを受け取る',
 }
 
 export default nativeAuth

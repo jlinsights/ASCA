@@ -14,7 +14,7 @@ const nativeAuth: Record<string, string> = {
   authNativeMailSubject: 'Look for an email with this subject:',
   authNativeMailOpen: 'Select the “Create a new password” button in the email.',
   authNativeMailExpiry:
-    'The link works once within one hour. Open it in the browser where you requested the email.',
+    'The link works once within one hour. Open the email on the device you are using now.',
   authNativeSignupMail:
     'Use the confirmation button in the email to enter your artist space. Open it in the browser where you requested the email.',
   authNativeMailMissing: 'Has the email not arrived?',
@@ -102,6 +102,30 @@ const nativeAuth: Record<string, string> = {
   authNativeResetContinue: 'Go to my artist space',
   authNativeResetNotSaved:
     'Your password has not changed yet. This account must complete two-factor verification before it can be saved.',
+  authNativeHangulTyping:
+    'Your keyboard is typing Korean letters. Press the Han/Eng key to switch to English, then type again.',
+  authNativeCapsLock: 'Caps Lock is on. Passwords are case-sensitive.',
+  authNativeBeforeTitle: 'How it works',
+  authNativeBeforeStep1: 'Enter the email you signed up with below and press the send button.',
+  authNativeBeforeStep2: 'In the email you receive, press the ‘Create a new password’ button.',
+  authNativeBeforeStep3: 'On the page that opens, enter your new password twice and save it.',
+  authNativeSameDevice:
+    'Press the button in the email on the device that shows this page now. If you asked on a computer, open it on that computer; if you asked on a phone, open it on that phone.',
+  authNativeMailStillWaiting:
+    'If the email has not arrived yet, please check the steps below in order.',
+  authNativeLatestMail:
+    'If you asked for the email again, press the button in the most recent email. Buttons in earlier emails no longer work.',
+  authNativeCopyLink:
+    'If the button does not open in your phone’s mail app, press and hold the address at the bottom of the email to copy it, then paste it into the address bar of the browser that shows this page (Chrome, Samsung Internet, Safari and so on).',
+  authNativeLinkFailedTitle: 'The link in the email did not open',
+  authNativeLinkFailedBody:
+    'There is no need to worry. Get a new link below and you can continue. These are the usual reasons a link does not open:',
+  authNativeLinkCauseDevice:
+    'The button was pressed on a different device, or in a phone’s mail app',
+  authNativeLinkCauseTime: 'More than one hour has passed since the email arrived',
+  authNativeLinkCauseUsed: 'The link was already used once',
+  authNativeLinkCauseOld: 'You asked for several emails and pressed the button in an earlier one',
+  authNativeLinkFailedAction: 'Get a new link',
 }
 
 export default nativeAuth
