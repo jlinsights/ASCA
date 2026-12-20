@@ -1,11 +1,13 @@
 'use client'
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { Camera, Check, Images, PenLine } from 'lucide-react'
 import { useLanguage } from '@/contexts/language-context'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
+import './artist-claim.css'
 
 interface Claim {
   id: string
@@ -26,12 +28,22 @@ interface Candidate {
 
 const CLAIMS_URL = '/api/profile/artist-claims'
 const SEARCH_LIMIT = 8
+const STEPS = ['claimStep1', 'claimStep2', 'claimStep3'] as const
+const BENEFITS = [
+  { key: 'claimBenefitPhoto', Icon: Camera },
+  { key: 'claimBenefitCareer', Icon: PenLine },
+  { key: 'claimBenefitWorks', Icon: Images },
+] as const
 
 async function readJson<T>(response: Response): Promise<T | null> {
   return (await response.json().catch(() => null)) as T | null
 }
 
-/** 아직 작가 페이지와 연결되지 않은 계정에만 보인다 — 연결 요청·대기·반려 상태를 다룬다. */
+/**
+ * 아직 작가 페이지와 연결되지 않은 계정에만 보인다 — 연결 요청·대기·반려 상태를 다룬다.
+ * 처음 보는 작가(고령 작가 포함)가 "왜·어떻게"를 한눈에 알도록 ① 연결하면 할 수 있는 일
+ * ② 세 단계 안내(지금 단계 표시) ③ 큰 검색 칸 순서로 놓는다.
+ */
 export function ArtistClaimSection({
   defaultName,
   onChanged,
@@ -134,22 +146,72 @@ export function ArtistClaimSection({
   const pending = claims.find(claim => claim.status === 'pending')
   const rejected = claims[0]?.status === 'rejected' ? claims[0] : null
   const choosing = Boolean(selected) || unlisted
+  // 1: 찾기, 2: 요청 보내기, 3: 사무국 확인
+  const step = pending ? 3 : choosing ? 2 : 1
 
   return (
-    <section aria-labelledby='artist-claim-title' className='space-y-4 border-t pt-6'>
-      <h2 id='artist-claim-title' className='font-serif text-xl'>
-        {t('claimTitle')}
-      </h2>
+    <section aria-labelledby='artist-claim-title' className='asca-claim'>
+      <header className='asca-claim__head'>
+        <p className='asca-claim__eyebrow'>{t('claimEyebrow')}</p>
+        <h2 id='artist-claim-title' className='asca-claim__title'>
+          {t('claimTitle')}
+        </h2>
+        {!pending && <p className='asca-claim__lead'>{t('claimIntro')}</p>}
+      </header>
+
       {failed && (
-        <p role='alert' className='text-destructive'>
+        <p role='alert' className='asca-claim__alert'>
           {t(failed)}
         </p>
       )}
+
+      <div
+        className={step === 1 ? 'asca-claim__guide' : 'asca-claim__guide asca-claim__guide--steps'}
+      >
+        {step === 1 && (
+          <div className='asca-claim__benefits'>
+            <h3 className='asca-claim__subtitle'>{t('claimBenefitsTitle')}</h3>
+            <ul>
+              {BENEFITS.map(({ key, Icon }) => (
+                <li key={key}>
+                  <Icon aria-hidden='true' className='asca-claim__benefit-icon' />
+                  <span>{t(key)}</span>
+                </li>
+              ))}
+            </ul>
+            <p className='asca-claim__keep'>{t('claimKeepNote')}</p>
+          </div>
+        )}
+        <div className='asca-claim__steps'>
+          <h3 className='asca-claim__subtitle'>{t('claimStepsTitle')}</h3>
+          <ol>
+            {STEPS.map((key, index) => {
+              const number = index + 1
+              const state = number < step ? 'done' : number === step ? 'current' : 'next'
+              return (
+                <li
+                  key={key}
+                  className={`asca-claim__step asca-claim__step--${state}`}
+                  aria-current={state === 'current' ? 'step' : undefined}
+                >
+                  <span className='asca-claim__step-mark' aria-hidden='true'>
+                    {state === 'done' ? <Check className='asca-claim__step-check' /> : number}
+                  </span>
+                  <span>{t(key)}</span>
+                </li>
+              )
+            })}
+          </ol>
+        </div>
+      </div>
+
       {pending ? (
-        <div className='space-y-3'>
-          <p role='status'>{t('claimPending')}</p>
-          <p className='text-sm text-muted-foreground'>
-            {t('claimRequested')}: {pending.claimed_name}
+        <div className='asca-claim__panel asca-claim__panel--pending'>
+          <p role='status' className='asca-claim__pending'>
+            {t('claimPending')}
+          </p>
+          <p className='asca-claim__muted'>
+            {t('claimRequested')}: <strong>{pending.claimed_name}</strong>
           </p>
           <Button variant='outline' disabled={busy} onClick={() => void withdraw(pending)}>
             {t('claimWithdraw')}
@@ -157,9 +219,8 @@ export function ArtistClaimSection({
         </div>
       ) : (
         <>
-          <p className='text-muted-foreground'>{t('claimIntro')}</p>
           {rejected && (
-            <div className='rounded-md bg-muted px-3 py-2 text-sm'>
+            <div className='asca-claim__rejected'>
               <p>{t('claimRejected')}</p>
               {rejected.decision_note && (
                 <p className='mt-1'>
@@ -169,59 +230,77 @@ export function ArtistClaimSection({
             </div>
           )}
           {!choosing && (
-            <>
-              <form className='flex gap-2' onSubmit={search} role='search'>
-                <Label htmlFor='claim-search' className='sr-only'>
+            <div className='asca-claim__panel'>
+              <form className='asca-claim__search' onSubmit={search} role='search'>
+                <Label htmlFor='claim-search' className='asca-claim__label'>
                   {t('claimSearchLabel')}
                 </Label>
-                <Input
-                  id='claim-search'
-                  type='search'
-                  value={query}
-                  maxLength={50}
-                  placeholder={t('claimSearchPlaceholder')}
-                  onChange={event => setQuery(event.target.value)}
-                />
-                <Button type='submit' variant='outline' disabled={searching}>
-                  {t(searching ? 'claimSearching' : 'claimSearch')}
-                </Button>
+                <p id='claim-search-hint' className='asca-claim__muted'>
+                  {t('claimSearchHint')}
+                </p>
+                <div className='asca-claim__search-row'>
+                  <Input
+                    id='claim-search'
+                    type='search'
+                    value={query}
+                    maxLength={50}
+                    placeholder={t('claimSearchPlaceholder')}
+                    aria-describedby='claim-search-hint'
+                    onChange={event => setQuery(event.target.value)}
+                  />
+                  <Button type='submit' disabled={searching}>
+                    {t(searching ? 'claimSearching' : 'claimSearch')}
+                  </Button>
+                </div>
               </form>
               {results && results.length === 0 && (
-                <p className='text-sm text-muted-foreground'>{t('claimNoResults')}</p>
+                <p role='status' className='asca-claim__muted'>
+                  {t('claimNoResults')}
+                </p>
               )}
               {results && results.length > 0 && (
-                <ul className='divide-y rounded-md border'>
-                  {results.map(candidate => (
-                    <li key={candidate.id} className='flex items-center justify-between gap-3 p-3'>
-                      <CandidateLabel candidate={candidate} />
-                      <Button size='sm' onClick={() => setSelected(candidate)}>
-                        {t('claimPick')}
-                      </Button>
-                    </li>
-                  ))}
-                </ul>
+                <>
+                  <p role='status' className='asca-claim__muted'>
+                    {t('claimResultsHint')}
+                  </p>
+                  <ul className='asca-claim__results'>
+                    {results.map(candidate => (
+                      <li key={candidate.id} className='asca-claim__result'>
+                        <CandidateLabel candidate={candidate} />
+                        <Button onClick={() => setSelected(candidate)}>{t('claimPick')}</Button>
+                      </li>
+                    ))}
+                  </ul>
+                </>
               )}
-              <Button variant='link' className='px-0' onClick={() => setUnlisted(true)}>
-                {t('claimUnlisted')}
-              </Button>
-            </>
+              <div className='asca-claim__unlisted'>
+                <p>{t('claimUnlistedLead')}</p>
+                <Button variant='outline' onClick={() => setUnlisted(true)}>
+                  {t('claimUnlisted')}
+                </Button>
+              </div>
+            </div>
           )}
           {choosing && (
-            <form className='space-y-4' onSubmit={submit}>
+            <form className='asca-claim__panel asca-claim__form' onSubmit={submit}>
+              <div>
+                <h3 className='asca-claim__subtitle'>{t('claimFormTitle')}</h3>
+                <p className='asca-claim__muted'>{t('claimFormLead')}</p>
+              </div>
               {selected ? (
-                <div className='flex items-center justify-between gap-3 rounded-md border p-3'>
+                <div className='asca-claim__picked'>
                   <div>
-                    <p className='text-xs text-muted-foreground'>{t('claimSelected')}</p>
+                    <p className='asca-claim__muted'>{t('claimSelected')}</p>
                     <CandidateLabel candidate={selected} />
                   </div>
-                  <Button variant='ghost' size='sm' onClick={() => setSelected(null)}>
+                  <Button type='button' variant='ghost' onClick={() => setSelected(null)}>
                     {t('claimChange')}
                   </Button>
                 </div>
               ) : (
-                <div className='flex items-center justify-between gap-3'>
-                  <p className='text-sm text-muted-foreground'>{t('claimUnlistedHint')}</p>
-                  <Button variant='ghost' size='sm' onClick={() => setUnlisted(false)}>
+                <div className='asca-claim__picked'>
+                  <p>{t('claimUnlistedHint')}</p>
+                  <Button type='button' variant='ghost' onClick={() => setUnlisted(false)}>
                     {t('claimChange')}
                   </Button>
                 </div>
@@ -242,8 +321,10 @@ export function ArtistClaimSection({
                 label={t('claimArtName')}
                 defaultValue={selected?.artNameHanja ?? selected?.artNameKo ?? ''}
               />
-              <div className='space-y-2'>
-                <Label htmlFor='claim-note'>{t('claimNote')}</Label>
+              <div className='asca-claim__field'>
+                <Label htmlFor='claim-note' className='asca-claim__label'>
+                  {t('claimNote')}
+                </Label>
                 <Textarea
                   id='claim-note'
                   name='note'
@@ -251,11 +332,11 @@ export function ArtistClaimSection({
                   rows={3}
                   aria-describedby='claim-note-hint'
                 />
-                <p id='claim-note-hint' className='text-xs text-muted-foreground'>
+                <p id='claim-note-hint' className='asca-claim__muted'>
                   {t('claimNoteHint')}
                 </p>
               </div>
-              <Button type='submit' disabled={busy}>
+              <Button type='submit' size='lg' className='asca-claim__submit' disabled={busy}>
                 {t(busy ? 'authNativeBusy' : 'claimSubmit')}
               </Button>
             </form>
@@ -269,13 +350,13 @@ export function ArtistClaimSection({
 function CandidateLabel({ candidate }: { candidate: Candidate }) {
   const artName = candidate.artNameHanja ?? candidate.artNameKo
   return (
-    <div>
-      <p className='font-medium'>
+    <div className='asca-claim__candidate'>
+      <p className='asca-claim__candidate-name'>
         {candidate.name}
-        {candidate.nameZh && <span className='ml-2 text-muted-foreground'>{candidate.nameZh}</span>}
+        {candidate.nameZh && <span className='asca-claim__candidate-zh'>{candidate.nameZh}</span>}
       </p>
       {(artName || candidate.membershipType) && (
-        <p className='text-xs text-muted-foreground'>
+        <p className='asca-claim__muted'>
           {[artName, candidate.membershipType].filter(Boolean).join(' · ')}
         </p>
       )}
@@ -295,8 +376,10 @@ function ClaimField({
   required?: boolean
 }) {
   return (
-    <div className='space-y-2'>
-      <Label htmlFor={`claim-${id}`}>{label}</Label>
+    <div className='asca-claim__field'>
+      <Label htmlFor={`claim-${id}`} className='asca-claim__label'>
+        {label}
+      </Label>
       <Input
         id={`claim-${id}`}
         name={id}

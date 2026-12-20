@@ -1,18 +1,34 @@
 // artist-claim 화면 번역 (en). 네 언어를 모으는 곳은 lib/i18n/translations/artist-claim.ts 다.
 const artistClaim: Record<string, string> = {
+  claimEyebrow: 'Are you an ASCA artist?',
   claimTitle: 'Link your artist page',
   claimIntro:
-    'Find your page in the association’s artist list and request a link. Once the office confirms it is you, you can manage your profile and works from this account.',
-  claimSearchLabel: 'Search artist name',
-  claimSearchPlaceholder: 'Name · Chinese characters · pen name',
+    'Your page may already be in the association’s artist list. Link it to this account. You only need to do this once.',
+  claimBenefitsTitle: 'Once linked, you can',
+  claimBenefitPhoto: 'Upload or change your profile photo',
+  claimBenefitCareer: 'Edit your introduction, pen name, awards and exhibitions',
+  claimBenefitWorks: 'Add photos of your works (published after the office reviews them)',
+  claimKeepNote:
+    'Your official name, grade and dues status are kept by the office and do not change when you link.',
+  claimStepsTitle: 'How it works',
+  claimStep1: 'Find your artist page by name',
+  claimStep2: 'Press “This is me” and send the request',
+  claimStep3: 'The office confirms it is you and approves',
+  claimSearchLabel: 'Find by your name',
+  claimSearchHint: 'Your name, name in Chinese characters or pen name — any one is enough.',
+  claimSearchPlaceholder: 'e.g. Hong Gildong · 洪吉童 · 素石',
   claimSearch: 'Search',
   claimSearching: 'Searching…',
-  claimNoResults: 'No artists found.',
+  claimResultsHint: 'Choose your page below.',
+  claimNoResults: 'No artists found. Try your name in Chinese characters or your pen name.',
   claimPick: 'This is me',
   claimSelected: 'Selected page',
   claimChange: 'Choose again',
+  claimUnlistedLead: 'Still can’t see your page?',
   claimUnlisted: 'I can’t find my page in the list',
   claimUnlistedHint: 'Leave your name and the office will find and link your page.',
+  claimFormTitle: 'Check your request',
+  claimFormLead: 'Check that your name is right, then press “Request link” below.',
   claimName: 'Name',
   claimNameHanja: 'Name in Chinese characters (optional)',
   claimArtName: 'Pen name (optional)',
@@ -28,6 +44,7 @@ const artistClaim: Record<string, string> = {
   claimError: 'We couldn’t process the request. Please try again shortly.',
   claimErrorLinked:
     'This artist page is already linked to another account. Please contact the office.',
+  claimEditProfile: 'Edit my artist profile',
 }
 
 export default artistClaim
