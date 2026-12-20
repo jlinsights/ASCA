@@ -55,7 +55,7 @@ const nativeAuth: Record<string, string> = {
   authNativeRecover: '비밀번호 재설정 메일 보내기',
   authNativeReset: '새 비밀번호 저장',
   authNativeResetTitle: '비밀번호 재설정',
-  authNativeResetLede: '이메일로 받은 링크에서 새 비밀번호를 설정하세요.',
+  authNativeResetLede: '메일 링크 확인이 끝났습니다. 아래에 새 비밀번호를 입력해 주세요.',
   authNativeForgotTitle: '비밀번호 새로 만들기',
   authNativeForgotLede:
     '새 홈페이지 계정을 만들 때 사용한 이메일을 입력해 주세요. 아직 계정을 만들지 않으셨다면 회원가입을 먼저 진행해 주세요.',
@@ -93,6 +93,16 @@ const nativeAuth: Record<string, string> = {
   authAcSecurityTitle: '계정 관리',
   authAcChangePassword: '비밀번호 바꾸기',
   authAcAdminLink: '관리자 화면',
+  authNativeResetStep1: '새 비밀번호를 12자 이상으로 입력하세요.',
+  authNativeResetStep2: '같은 비밀번호를 아래 칸에 한 번 더 입력하세요.',
+  authNativeResetStep3: '‘새 비밀번호 저장’ 버튼을 누르세요.',
+  authNativeNewPasswordLabel: '새 비밀번호',
+  authNativeNewPasswordConfirm: '새 비밀번호 다시 입력',
+  authNativeResetSavedTitle: '새 비밀번호가 저장되었습니다.',
+  authNativeResetSavedBody: '다음 로그인부터 이 비밀번호를 쓰세요. 지금은 로그인된 상태입니다.',
+  authNativeResetContinue: '내 작가 공간으로 가기',
+  authNativeResetNotSaved:
+    '비밀번호는 아직 바뀌지 않았습니다. 이 계정은 2단계 확인을 먼저 마쳐야 저장됩니다.',
 }
 
 export default nativeAuth
