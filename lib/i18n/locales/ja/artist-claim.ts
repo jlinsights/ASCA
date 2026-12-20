@@ -1,18 +1,33 @@
 // artist-claim 화면 번역 (ja). 네 언어를 모으는 곳은 lib/i18n/translations/artist-claim.ts 다.
 const artistClaim: Record<string, string> = {
+  claimEyebrow: '協会の作家の方へ',
   claimTitle: '作家ページの連携',
   claimIntro:
-    '協会の作家一覧からご自身のページを探し、連携を申請してください。事務局が本人確認のうえ承認すると、このアカウントで作家情報と作品を管理できます。',
-  claimSearchLabel: '作家名で検索',
-  claimSearchPlaceholder: '氏名・漢字・雅号',
+    '協会の作家一覧にすでにあるご自身のページを、このアカウントと連携してください。連携は一度だけで済みます。',
+  claimBenefitsTitle: '連携するとご自身でできること',
+  claimBenefitPhoto: 'プロフィール写真の登録・変更',
+  claimBenefitCareer: '紹介文・雅号・受賞歴・展示歴の修正',
+  claimBenefitWorks: '作品写真の登録（事務局の確認後に掲載）',
+  claimKeepNote: '正式な氏名・等級・会費の状況は事務局が管理するため、連携しても変わりません。',
+  claimStepsTitle: '連携の手順',
+  claimStep1: 'お名前で作家ページを探す',
+  claimStep2: '「これが私のページです」を押して申請する',
+  claimStep3: '事務局が本人確認のうえ承認',
+  claimSearchLabel: 'お名前で探す',
+  claimSearchHint: '氏名・漢字氏名・雅号のいずれか一つで探せます。',
+  claimSearchPlaceholder: '例：洪吉童・素石',
   claimSearch: '検索',
   claimSearching: '検索中…',
-  claimNoResults: '該当する作家がいません。',
+  claimResultsHint: '下の一覧からご自身のページを選んでください。',
+  claimNoResults: '該当する作家がいません。漢字氏名や雅号でもお試しください。',
   claimPick: 'これが私のページです',
   claimSelected: '選択したページ',
   claimChange: '選び直す',
+  claimUnlistedLead: '探してもご自身のページが見つかりませんか？',
   claimUnlisted: '一覧に自分のページが見つかりません',
   claimUnlistedHint: 'お名前を残していただければ、事務局が探して連携します。',
+  claimFormTitle: '申請内容の確認',
+  claimFormLead: 'お名前をご確認のうえ、下の「連携を申請」ボタンを押してください。',
   claimName: '氏名',
   claimNameHanja: '漢字氏名（任意）',
   claimArtName: '雅号（任意）',
@@ -27,6 +42,7 @@ const artistClaim: Record<string, string> = {
   claimError: '申請を処理できませんでした。しばらくしてから再度お試しください。',
   claimErrorLinked:
     'この作家ページはすでに別のアカウントと連携されています。事務局にお問い合わせください。',
+  claimEditProfile: '作家情報を編集',
 }
 
 export default artistClaim

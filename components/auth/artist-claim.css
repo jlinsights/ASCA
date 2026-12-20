@@ -1,0 +1,322 @@
+/* ── 작가 페이지 연결(내 작가 공간) ─────────────────────────────────── */
+/* 처음 보는 작가도 "왜·어떻게"를 한눈에 — 할 수 있는 일, 세 단계(지금 단계 강조), 큰 검색 칸.
+   남색·금색·한지만 쓴다. 붉은 낙관색은 히어로·작품 카드 전용이라 여기서는 쓰지 않는다. */
+
+.asca-claim {
+  --claim-fg: var(--fg, var(--navy-900));
+  --claim-muted: var(--fg-muted, #424a5e);
+  --claim-rule: var(--rule, #e5e0ce);
+  --claim-gold: var(--gold-700);
+  --claim-gold-soft: color-mix(in srgb, var(--gold-400) 14%, var(--paper));
+  --claim-panel: color-mix(in srgb, var(--paper) 70%, white);
+
+  display: grid;
+  gap: clamp(1.25rem, 2.5vw, 1.75rem);
+  color: var(--claim-fg);
+  font-size: 1.125rem;
+  line-height: 1.65;
+  word-break: keep-all;
+}
+
+.dark .asca-claim {
+  --claim-gold: var(--gold-400);
+  --claim-gold-soft: color-mix(in srgb, var(--gold-400) 10%, var(--navy-900));
+  --claim-panel: var(--navy-950);
+}
+
+.asca-claim__head {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.asca-claim__eyebrow {
+  margin: 0;
+  color: var(--claim-gold);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+/* 카드 제목 규칙(.asca-account__card > section > h2)보다 크게 — 이 화면의 주인공이다 */
+.asca-account__card > section > h2.asca-claim__title,
+.asca-claim__title {
+  margin: 0;
+  font-family: var(--font-display), var(--font-noto-serif-kr), serif;
+  font-size: clamp(1.625rem, 1.2rem + 1.2vw, 2rem);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.asca-claim__lead {
+  margin: 0.25rem 0 0;
+  max-width: 46ch;
+  font-size: 1.1875rem;
+}
+
+.asca-claim__subtitle {
+  margin: 0 0 0.75rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.asca-claim__muted {
+  margin: 0;
+  color: var(--claim-muted);
+  font-size: 1.0625rem;
+}
+
+.asca-claim__alert {
+  margin: 0;
+  padding: 0.875rem 1.125rem;
+  border: 1px solid color-mix(in srgb, var(--destructive) 50%, transparent);
+  border-radius: 0.625rem;
+  color: var(--destructive);
+  font-weight: 600;
+}
+
+/* ① 할 수 있는 일 + ② 순서 — 넓은 화면에서 나란히 */
+.asca-claim__guide {
+  display: grid;
+  gap: 1rem;
+}
+
+@media (min-width: 768px) {
+  .asca-claim__guide:not(.asca-claim__guide--steps) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.asca-claim__benefits,
+.asca-claim__steps {
+  padding: 1.125rem 1.25rem;
+  border: 1px solid var(--claim-rule);
+  border-radius: 0.875rem;
+  background: var(--claim-panel);
+}
+
+.asca-claim__benefits ul,
+.asca-claim__steps ol {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.asca-claim__benefits li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.asca-claim__benefit-icon {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-top: 0.125rem;
+  color: var(--claim-gold);
+}
+
+.asca-claim__keep {
+  margin: 1rem 0 0;
+  padding-top: 0.875rem;
+  border-top: 1px dashed var(--claim-rule);
+  color: var(--claim-muted);
+  font-size: 1rem;
+}
+
+.asca-claim__step {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  color: var(--claim-muted);
+}
+
+.asca-claim__step-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 2px solid var(--claim-rule);
+  border-radius: 50%;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.asca-claim__step-check {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.asca-claim__step--current {
+  color: var(--claim-fg);
+  font-weight: 700;
+}
+
+.asca-claim__step--current .asca-claim__step-mark {
+  border-color: var(--claim-gold);
+  background: var(--claim-gold);
+  color: var(--paper);
+}
+
+.dark .asca-claim__step--current .asca-claim__step-mark {
+  color: var(--navy-950);
+}
+
+.asca-claim__step--done {
+  color: var(--claim-fg);
+}
+
+.asca-claim__step--done .asca-claim__step-mark {
+  border-color: var(--claim-gold);
+  color: var(--claim-gold);
+}
+
+/* ③ 검색·요청 — 금색 테두리로 "여기서 시작"을 보인다 */
+.asca-claim__panel {
+  display: grid;
+  gap: 1rem;
+  padding: clamp(1.125rem, 2.5vw, 1.5rem);
+  border: 2px solid color-mix(in srgb, var(--gold-600) 55%, var(--claim-rule));
+  border-radius: 1rem;
+  background: var(--claim-gold-soft);
+}
+
+.asca-claim__search {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.asca-claim__label {
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.asca-claim__search-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+  margin-top: 0.375rem;
+}
+
+.asca-claim__search-row input {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+
+.asca-claim input:not([type='checkbox']),
+.asca-claim textarea {
+  min-height: 3.5rem;
+  font-size: 1.125rem;
+  background: var(--card, white);
+}
+
+.asca-claim textarea {
+  padding: 0.875rem 1rem;
+  border-radius: 0.625rem;
+}
+
+.asca-claim button {
+  min-height: 3.25rem;
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.asca-claim__results {
+  display: grid;
+  gap: 0.625rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.asca-claim__result,
+.asca-claim__picked {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--claim-rule);
+  border-radius: 0.75rem;
+  background: var(--card, white);
+}
+
+.asca-claim__picked p {
+  margin: 0;
+}
+
+.asca-claim__candidate p {
+  margin: 0;
+}
+
+.asca-claim__candidate-name {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.asca-claim__candidate-zh {
+  margin-left: 0.5rem;
+  color: var(--claim-muted);
+  font-weight: 500;
+}
+
+.asca-claim__unlisted {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding-top: 0.875rem;
+  border-top: 1px solid var(--claim-rule);
+}
+
+.asca-claim__unlisted p {
+  margin: 0;
+  color: var(--claim-muted);
+}
+
+.asca-claim__field {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.asca-claim__submit {
+  justify-self: start;
+  min-width: 12rem;
+}
+
+.asca-claim__pending {
+  margin: 0;
+  font-size: 1.1875rem;
+  font-weight: 600;
+}
+
+.asca-claim__panel--pending button {
+  justify-self: start;
+}
+
+.asca-claim__rejected {
+  padding: 0.875rem 1.125rem;
+  border: 1px solid var(--claim-rule);
+  border-radius: 0.75rem;
+  background: var(--claim-panel);
+}
+
+.asca-claim__rejected p {
+  margin: 0;
+}
+
+@media (max-width: 480px) {
+  .asca-claim__search-row button,
+  .asca-claim__submit,
+  .asca-claim__result button {
+    width: 100%;
+  }
+}
+
+/* 내 작가 공간에서 연결 카드 — 다른 카드보다 한 단계 눈에 띄게 */
+.asca-account__card--claim {
+  border-color: color-mix(in srgb, var(--gold-600) 40%, var(--rule, #e5e0ce));
+}

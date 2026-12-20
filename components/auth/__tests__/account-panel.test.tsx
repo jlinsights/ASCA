@@ -66,6 +66,11 @@ describe('AccountView', () => {
       'href',
       '/archive/submit'
     )
+    // 연결하면 열리는 사진·경력 편집으로 가는 입구
+    expect(screen.getByRole('link', { name: '내 작가 정보 편집' })).toHaveAttribute(
+      'href',
+      '/profile/edit'
+    )
     // 회귀(Codex P2): 비공개 작가는 공개 페이지가 404 — 작가 페이지로 바로 잇지 않는다
     expect(screen.queryByRole('link', { name: /작가 페이지/ })).not.toBeInTheDocument()
     expect(screen.queryByLabelText('작가 연결')).not.toBeInTheDocument()
@@ -75,6 +80,12 @@ describe('AccountView', () => {
     view()
     expect(screen.getByLabelText('작가 연결')).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: '작품 기록하기' })).not.toBeInTheDocument()
+    // 연결 칸이 내 정보보다 먼저 — 가장 먼저 할 일이다
+    const claim = screen.getByLabelText('작가 연결')
+    const profileTitle = screen.getByRole('heading', { name: '내 정보' })
+    expect(claim.compareDocumentPosition(profileTitle) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING
+    )
   })
 
   it('이름을 저장하면 공백을 지운 이름으로 onSave', () => {
