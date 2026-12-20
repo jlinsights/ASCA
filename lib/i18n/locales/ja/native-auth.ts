@@ -53,7 +53,7 @@ const nativeAuth: Record<string, string> = {
   authNativeRecover: '再設定メールを送信',
   authNativeReset: '新しいパスワードを保存',
   authNativeResetTitle: 'パスワード再設定',
-  authNativeResetLede: 'メール内のリンクから新しいパスワードを設定してください。',
+  authNativeResetLede: 'メールのリンク確認が完了しました。下に新しいパスワードを入力してください。',
   authNativeForgotTitle: 'アカウントの復旧',
   authNativeForgotLede:
     '新しいホームページに登録したメールアドレスを入力してください。未登録の場合は、先にアカウントを作成してください。',
@@ -87,6 +87,17 @@ const nativeAuth: Record<string, string> = {
   authAcArtistTitle: '作家情報',
   authAcSecurityTitle: 'アカウント管理',
   authAcChangePassword: 'パスワードを変更',
+  authNativeResetStep1: '新しいパスワードを12文字以上で入力してください。',
+  authNativeResetStep2: '同じパスワードを下の欄にもう一度入力してください。',
+  authNativeResetStep3: '「新しいパスワードを保存」ボタンを押してください。',
+  authNativeNewPasswordLabel: '新しいパスワード',
+  authNativeNewPasswordConfirm: '新しいパスワード（再入力）',
+  authNativeResetSavedTitle: '新しいパスワードを保存しました。',
+  authNativeResetSavedBody:
+    '次回のログインからこのパスワードをお使いください。現在はログインした状態です。',
+  authNativeResetContinue: 'マイ作家スペースへ',
+  authNativeResetNotSaved:
+    'パスワードはまだ変更されていません。このアカウントは2段階認証を完了してから保存できます。',
 }
 
 export default nativeAuth

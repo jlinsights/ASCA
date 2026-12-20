@@ -32,6 +32,10 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
   const [message, setMessage] = useState(search.get('error') ? 'authNativeCallback' : '')
   const [failed, setFailed] = useState(!!search.get('error'))
   const [mfaRequired, setMfaRequired] = useState(false)
+  // 재설정 화면은 저장이 끝나면 같은 화면에 완료를 보여 준다
+  // (바로 이동하면 저장됐는지 알아차리기 어렵다)
+  const [saved, setSaved] = useState(false)
+  const savedTitle = useRef<HTMLHeadingElement>(null)
   const [sent, setSent] = useState<'recovery' | 'signup' | null>(null)
   const [retryAt, setRetryAt] = useState(0)
   const [waitSeconds, setWaitSeconds] = useState(0)
@@ -60,6 +64,9 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
   useEffect(() => {
     if (sent) confirmationTitle.current?.focus()
   }, [sent])
+  useEffect(() => {
+    if (saved) savedTitle.current?.focus()
+  }, [saved])
   useEffect(() => {
     if (!retryAt) return
     const tick = () => setWaitSeconds(Math.max(0, Math.ceil((retryAt - Date.now()) / 1000)))
@@ -109,6 +116,7 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
     setPasswordInvalid(false)
     setNameInvalid(false)
     setConsentInvalid(false)
+    setMfaRequired(false)
     if (signup && !String(form.get('name') || '').trim()) {
       setNameInvalid(true)
       document.getElementById('auth-name')?.focus()
@@ -199,8 +207,11 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
         } catch {
           /* Storage may be unavailable. */
         }
-        // Recovery already established a signed-in session. Preserve it and go directly to the member space.
-        window.location.assign('/profile?password=updated')
+        // Recovery already established a signed-in session. Confirm the save on this screen first;
+        // the member space link keeps the session.
+        setPassword('')
+        setConfirm('')
+        setSaved(true)
       } else {
         const { error } = await client.auth.signInWithPassword({
           email: email.trim(),
@@ -255,6 +266,21 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
       setBusy(false)
     }
   }
+
+  if (saved)
+    return (
+      <section className='space-y-5' aria-labelledby='auth-saved-title'>
+        <div role='status' className='asca-auth__saved'>
+          <h2 id='auth-saved-title' ref={savedTitle} tabIndex={-1} className='font-serif text-2xl'>
+            {t('authNativeResetSavedTitle')}
+          </h2>
+          <p>{t('authNativeResetSavedBody')}</p>
+        </div>
+        <Button asChild className='w-full'>
+          <Link href='/profile?password=updated'>{t('authNativeResetContinue')}</Link>
+        </Button>
+      </section>
+    )
 
   if (sent)
     return (
@@ -341,12 +367,20 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
           </Link>
         </div>
       )}
+      {mode === 'reset' && (
+        <ol className='asca-auth__steps list-decimal space-y-1 pl-6'>
+          <li>{t('authNativeResetStep1')}</li>
+          <li>{t('authNativeResetStep2')}</li>
+          <li>{t('authNativeResetStep3')}</li>
+        </ol>
+      )}
       {mfaRequired && (
-        <p role='status'>
-          <Link className='asca-auth__link' href='/auth/mfa?next=/reset-password'>
-            {t('authNativeMfaRecovery')}
+        <div role='alert' className='space-y-2 text-destructive'>
+          <p>{t('authNativeResetNotSaved')}</p>
+          <Link className='asca-auth__link block' href='/auth/mfa?next=/reset-password'>
+            {t('authNativeMfaRecovery')} →
           </Link>
-        </p>
+        </div>
       )}
       {signup && (
         <div className='space-y-2'>
@@ -398,7 +432,7 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
         <>
           <PasswordField
             id='auth-password'
-            label={t('authNativePassword')}
+            label={t(mode === 'reset' ? 'authNativeNewPasswordLabel' : 'authNativePassword')}
             value={password}
             onChange={value => {
               setPassword(value)
@@ -429,7 +463,7 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
         <>
           <PasswordField
             id='auth-confirm'
-            label={t('authNativeConfirm')}
+            label={t(mode === 'reset' ? 'authNativeNewPasswordConfirm' : 'authNativeConfirm')}
             value={confirm}
             onChange={setConfirm}
             onBlur={() => setConfirmTouched(true)}

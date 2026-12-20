@@ -92,11 +92,15 @@ test('기존 회원: 로그인 실패 → 메일 → 새 비밀번호 → 로그
     await page.goto(link)
     await expect(page).toHaveURL(/\/reset-password$/)
     const nextPassword = `New-password-${randomUUID()}!`
-    await tabTo(page, page.getByLabel('비밀번호', { exact: true }))
+    await tabTo(page, page.getByLabel('새 비밀번호', { exact: true }))
     await page.keyboard.type(nextPassword)
-    await tabTo(page, page.getByLabel('비밀번호 확인', { exact: true }))
+    await tabTo(page, page.getByLabel('새 비밀번호 다시 입력', { exact: true }))
     await page.keyboard.type(nextPassword)
     await tabTo(page, page.getByRole('button', { name: '새 비밀번호 저장', exact: true }))
+    await page.keyboard.press('Enter')
+    const saved = page.getByRole('heading', { name: '새 비밀번호가 저장되었습니다.' })
+    await expect(saved).toBeFocused()
+    await tabTo(page, page.getByRole('link', { name: '내 작가 공간으로 가기', exact: true }))
     await page.keyboard.press('Enter')
     await expect(page).toHaveURL(/\/profile\?password=updated$/)
     // 작가 연결 칸(#140)이 불러오는 동안 '처리 중…' status 가 하나 더 있다 — 로그인 상태 줄만 고른다

@@ -46,7 +46,7 @@ const nativeAuth: Record<string, string> = {
   authNativeRecover: '寄送密碼重設郵件',
   authNativeReset: '儲存新密碼',
   authNativeResetTitle: '重設密碼',
-  authNativeResetLede: '請透過郵件中的連結設定新密碼。',
+  authNativeResetLede: '郵件連結已確認。請在下方輸入新密碼。',
   authNativeForgotTitle: '帳號復原',
   authNativeForgotLede: '請輸入新網站帳號的註冊電子郵件。若尚未建立帳號，請先註冊。',
   authNativePasswordHint: '新密碼請使用至少12個字元。',
@@ -78,6 +78,15 @@ const nativeAuth: Record<string, string> = {
   authAcArtistTitle: '我的作家資料',
   authAcSecurityTitle: '帳戶管理',
   authAcChangePassword: '變更密碼',
+  authNativeResetStep1: '請輸入至少12個字元的新密碼。',
+  authNativeResetStep2: '請在下方欄位再輸入一次相同的密碼。',
+  authNativeResetStep3: '請按「儲存新密碼」按鈕。',
+  authNativeNewPasswordLabel: '新密碼',
+  authNativeNewPasswordConfirm: '再次輸入新密碼',
+  authNativeResetSavedTitle: '新密碼已儲存。',
+  authNativeResetSavedBody: '下次登入時請使用此密碼。您目前已登入。',
+  authNativeResetContinue: '前往我的藝術家空間',
+  authNativeResetNotSaved: '密碼尚未變更。此帳號需先完成雙重驗證才能儲存。',
 }
 
 export default nativeAuth
