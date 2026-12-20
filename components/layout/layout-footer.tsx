@@ -61,8 +61,12 @@ export function LayoutFooter({ variant = 'default' }: LayoutFooterProps) {
               </p>
               <p>
                 <span className='mb-1 block font-medium text-rice-paper'>{copy.office}</span>
-                〒10467
-                <br />
+                {copy.officePostal && (
+                  <>
+                    {copy.officePostal}
+                    <br />
+                  </>
+                )}
                 {copy.officeAddress}
                 <br />
                 {copy.officeBuilding}

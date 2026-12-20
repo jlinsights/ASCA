@@ -8,6 +8,7 @@ import { footerCopy } from '../footer-copy'
 import { translations } from '@/lib/i18n/translations'
 import { findRegulation } from '@/lib/regulations/catalog'
 import { setTestLanguage } from '@/lib/i18n/testing'
+import { OFFICE_EN } from '@/lib/content/contact-info'
 
 function renderFooter(lang: string) {
   setTestLanguage(lang)
@@ -157,5 +158,21 @@ describe('LayoutFooter — 공식 소셜 채널', () => {
     renderFooter('ko')
     const link = await screen.findByRole('link', { name: /LinkedIn/ })
     expect(link.getAttribute('href')).not.toMatch(/admin/)
+  })
+})
+
+describe('LayoutFooter — 사무국 영문 주소', () => {
+  it('영문 푸터는 접수처 영문 주소와 같은 표기이고 〒 줄을 따로 두지 않는다', async () => {
+    renderFooter('en')
+    const en = footerCopy.en
+    expect(`${en.officeAddress} ${en.officeBuilding}`).toBe(OFFICE_EN)
+    expect(await screen.findByText(/207-1403 Raemian Hurest, 860 Hoguk-ro/)).toBeInTheDocument()
+    expect(screen.queryByText(/Seongsa-dong/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/〒10467/)).not.toBeInTheDocument()
+  })
+
+  it('한국어 푸터는 〒10467 줄을 그대로 둔다', async () => {
+    renderFooter('ko')
+    expect(await screen.findByText(/〒10467/)).toBeInTheDocument()
   })
 })
