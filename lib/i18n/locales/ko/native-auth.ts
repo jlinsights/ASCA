@@ -59,7 +59,7 @@ const nativeAuth: Record<string, string> = {
   authNativeForgotTitle: '비밀번호 새로 만들기',
   authNativeForgotLede:
     '새 홈페이지 계정을 만들 때 사용한 이메일을 입력해 주세요. 아직 계정을 만들지 않으셨다면 회원가입을 먼저 진행해 주세요.',
-  authNativePasswordHint: '새 비밀번호는 12자 이상으로 입력하세요.',
+  authNativePasswordHint: '새 비밀번호는 8자 이상으로 입력하세요.',
   authNativeAgree: '이용약관과 개인정보처리방침을 확인하고 동의합니다.',
   authNativeMembership: '계정 가입과 협회 회원 자격·작가 등록은 별도 절차입니다.',
   authNativeBusy: '처리 중…',
@@ -93,7 +93,7 @@ const nativeAuth: Record<string, string> = {
   authAcSecurityTitle: '계정 관리',
   authAcChangePassword: '비밀번호 바꾸기',
   authAcAdminLink: '관리자 화면',
-  authNativeResetStep1: '새 비밀번호를 12자 이상으로 입력하세요.',
+  authNativeResetStep1: '새 비밀번호를 8자 이상으로 입력하세요.',
   authNativeResetStep2: '같은 비밀번호를 아래 칸에 한 번 더 입력하세요.',
   authNativeResetStep3: '‘새 비밀번호 저장’ 버튼을 누르세요.',
   authNativeNewPasswordLabel: '새 비밀번호',

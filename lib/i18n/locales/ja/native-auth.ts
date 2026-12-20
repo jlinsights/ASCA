@@ -57,7 +57,7 @@ const nativeAuth: Record<string, string> = {
   authNativeForgotTitle: 'アカウントの復旧',
   authNativeForgotLede:
     '新しいホームページに登録したメールアドレスを入力してください。未登録の場合は、先にアカウントを作成してください。',
-  authNativePasswordHint: '新しいパスワードは12文字以上で入力してください。',
+  authNativePasswordHint: '新しいパスワードは8文字以上で入力してください。',
   authNativeAgree: '利用規約とプライバシーポリシーを確認し、同意します。',
   authNativeMembership: 'アカウント登録と協会会員資格・作家登録は別の手続きです。',
   authNativeBusy: '処理中…',
@@ -88,7 +88,7 @@ const nativeAuth: Record<string, string> = {
   authAcSecurityTitle: 'アカウント管理',
   authAcChangePassword: 'パスワードを変更',
   authAcAdminLink: '管理画面',
-  authNativeResetStep1: '新しいパスワードを12文字以上で入力してください。',
+  authNativeResetStep1: '新しいパスワードを8文字以上で入力してください。',
   authNativeResetStep2: '同じパスワードを下の欄にもう一度入力してください。',
   authNativeResetStep3: '「新しいパスワードを保存」ボタンを押してください。',
   authNativeNewPasswordLabel: '新しいパスワード',

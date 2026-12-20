@@ -1,1 +1,1 @@
-🖼️ Artists can upload their own artworks for secretariat review before publishing
+🔑 Auth: lower the minimum new-password length from 12 to 8 characters, with a 7/8-character test

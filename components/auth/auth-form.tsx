@@ -17,6 +17,9 @@ import { useAuthCaptcha } from './turnstile'
 
 export type AuthFormMode = 'sign-in' | 'sign-up' | 'forgot' | 'reset'
 
+// Supabase Auth 의 최소 비밀번호 길이 설정과 같아야 한다 — 서버가 더 길면 저장이 거부된다.
+export const MIN_PASSWORD_LENGTH = 8
+
 export function AuthForm({ mode }: { mode: AuthFormMode }) {
   const { t, language } = useLanguage()
   const search = useSearchParams()
@@ -127,7 +130,10 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
       document.getElementById('auth-email')?.focus()
       return
     }
-    if (mode !== 'forgot' && (!password || (newPassword && password.length < 12))) {
+    if (
+      mode !== 'forgot' &&
+      (!password || (newPassword && password.length < MIN_PASSWORD_LENGTH))
+    ) {
       setPasswordInvalid(true)
       document.getElementById('auth-password')?.focus()
       return
@@ -448,7 +454,7 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
           )}
           {newPassword && (
             <p id='auth-password-hint'>
-              {password.length >= 12 ? '✓ ' : ''}
+              {password.length >= MIN_PASSWORD_LENGTH ? '✓ ' : ''}
               {t('authNativePasswordHint')}
             </p>
           )}
