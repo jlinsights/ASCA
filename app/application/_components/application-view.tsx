@@ -5,6 +5,7 @@ import { BookOpen, PenLine } from 'lucide-react'
 import { HeroFacts, PageHero } from '@/components/layout/page-hero'
 import { PAGE_HERO_MARKS } from '@/components/layout/page-hero-marks'
 import { ContestFlipbook, contestFlipbookUrl } from '@/components/contests/contest-flipbook'
+import { KrwPayNote } from '@/components/contests/krw-pay-note'
 import { OpenEntryNotice } from '@/components/contests/open-entry-notice'
 import { SiteFaqList } from '@/components/faq/site-faq-list'
 import {
@@ -215,6 +216,7 @@ export function ApplicationView() {
             </div>
           </div>
           <RegCite sources={copy.feeSources} label={ui('cite')} />
+          <KrwPayNote />
           {/* 해외 출품자 PayPal 안내 — 국내 출품료 안내 바로 아래 (맨 위에 두면 국내 작가가 헷갈린다, 2026-12-20) */}
           <OpenEntryNotice moreHref='/contests#how' />
         </section>
