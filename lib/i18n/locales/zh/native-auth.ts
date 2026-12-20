@@ -78,6 +78,7 @@ const nativeAuth: Record<string, string> = {
   authAcArtistTitle: '我的作家資料',
   authAcSecurityTitle: '帳戶管理',
   authAcChangePassword: '變更密碼',
+  authAcAdminLink: '管理後台',
   authNativeResetStep1: '請輸入至少12個字元的新密碼。',
   authNativeResetStep2: '請在下方欄位再輸入一次相同的密碼。',
   authNativeResetStep3: '請按「儲存新密碼」按鈕。',

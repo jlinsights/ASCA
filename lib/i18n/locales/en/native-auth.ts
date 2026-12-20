@@ -91,6 +91,7 @@ const nativeAuth: Record<string, string> = {
   authAcArtistTitle: 'My artist profile',
   authAcSecurityTitle: 'Account',
   authAcChangePassword: 'Change password',
+  authAcAdminLink: 'Admin dashboard',
   authNativeResetStep1: 'Enter a new password of at least 12 characters.',
   authNativeResetStep2: 'Enter the same password again in the box below.',
   authNativeResetStep3: 'Press ‘Save new password’.',

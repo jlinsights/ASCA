@@ -92,6 +92,7 @@ const nativeAuth: Record<string, string> = {
   authAcArtistTitle: '내 작가 정보',
   authAcSecurityTitle: '계정 관리',
   authAcChangePassword: '비밀번호 바꾸기',
+  authAcAdminLink: '관리자 화면',
   authNativeResetStep1: '새 비밀번호를 12자 이상으로 입력하세요.',
   authNativeResetStep2: '같은 비밀번호를 아래 칸에 한 번 더 입력하세요.',
   authNativeResetStep3: '‘새 비밀번호 저장’ 버튼을 누르세요.',

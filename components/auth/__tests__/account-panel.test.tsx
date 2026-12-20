@@ -90,17 +90,22 @@ describe('AccountView', () => {
     expect(props.onSignOut).toHaveBeenCalledTimes(1)
   })
 
-  it('관리자만 2단계 확인 링크 — 확인 전이면 MFA 로', () => {
+  it('관리자만 관리자 화면 링크 — 확인 전이면 MFA 로', () => {
     view({ role: 'admin' })
-    expect(screen.getByRole('link', { name: '2단계 확인' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: '관리자 화면' })).toHaveAttribute(
       'href',
       '/auth/mfa?next=/admin'
     )
   })
 
-  it('관리자가 아니면 2단계 확인 링크가 없다', () => {
+  it('2단계 확인을 마친 관리자는 관리자 화면으로 바로 간다', () => {
+    view({ role: 'admin', assuranceLevel: 'aal2' })
+    expect(screen.getByRole('link', { name: '관리자 화면' })).toHaveAttribute('href', '/admin')
+  })
+
+  it('관리자가 아니면 관리자 화면 링크가 없다', () => {
     view()
-    expect(screen.queryByRole('link', { name: '2단계 확인' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: '관리자 화면' })).not.toBeInTheDocument()
   })
 
   it('저장 실패를 알린다', () => {

@@ -1,1 +1,1 @@
-🔐 Reset password: step guide, clear new-password labels, saved confirmation on the same screen, red notice when MFA blocks the save
+🏷️ Account page: label the admin entry button "관리자 화면" instead of "2단계 확인"
