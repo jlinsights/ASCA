@@ -130,3 +130,19 @@ describe('접수처 영문 주소', () => {
     expect(found).toBe(true)
   })
 })
+
+describe('해외 출품 PayPal 안내 위치', () => {
+  it.each(['ko', ...FOREIGN] as Language[])(
+    '%s: 맨 위가 아니라 출품료 절의 국내 안내 바로 아래에 있다',
+    lang => {
+      language = lang
+      const { container } = render(<ContestsView />)
+      const notice = container.querySelector('.asca-apply__open-entry') as HTMLElement
+      const fees = container.querySelector('#fees') as HTMLElement
+      expect(fees.contains(notice)).toBe(true)
+      expect(notice.previousElementSibling?.className).toContain('asca-apply__note')
+      const toc = container.querySelector('.asca-apply__body')?.firstElementChild
+      expect(toc?.nextElementSibling?.className ?? '').not.toContain('asca-apply__open-entry')
+    }
+  )
+})

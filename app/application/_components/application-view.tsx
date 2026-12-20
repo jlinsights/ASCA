@@ -106,8 +106,6 @@ export function ApplicationView() {
       <div className='asca-apply__body'>
         <ApplyToc items={toc} label={ui('tocLabel')} />
 
-        <OpenEntryNotice moreHref='/contests#how' />
-
         <section id='apply' aria-labelledby='apply-title' className='asca-apply__anchor'>
           <ApplySectionHead
             id='apply-title'
@@ -217,6 +215,8 @@ export function ApplicationView() {
             </div>
           </div>
           <RegCite sources={copy.feeSources} label={ui('cite')} />
+          {/* 해외 출품자 PayPal 안내 — 국내 출품료 안내 바로 아래 (맨 위에 두면 국내 작가가 헷갈린다, 2026-12-20) */}
+          <OpenEntryNotice moreHref='/contests#how' />
         </section>
 
         <section id='judging' aria-labelledby='judging-title' className='asca-apply__anchor'>

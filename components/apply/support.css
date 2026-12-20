@@ -552,6 +552,10 @@ a.asca-apply__channel:hover {
   color: var(--ap-fg);
   word-break: keep-all;
 }
+/* 출품료 절 안에 둘 때 — 위 표·안내문과 띄운다 */
+.asca-apply__anchor .asca-apply__open-entry {
+  margin-top: 24px;
+}
 .asca-apply__open-entry-title {
   margin: 0 0 6px;
   font-size: 1.0625rem;
