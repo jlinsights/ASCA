@@ -25,6 +25,12 @@ const home: Record<string, string> = {
   homeJoinLede: '正会員・準会員の入会、展示・講座のお問い合わせを受け付けています。',
   homeJoinCta: '入会案内',
   homeJoinContact: 'お問い合わせ',
+  homeQuickLabel: 'クイックリンク',
+  homeQuickContests: '公募',
+  homeQuickExhibitions: '展覧会',
+  homeQuickArtists: '作家',
+  homeQuickAcademy: '講座',
+  homeQuickAbout: '協会',
 }
 
 export default home

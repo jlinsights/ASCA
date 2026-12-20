@@ -25,6 +25,12 @@ const home: Record<string, string> = {
   homeJoinLede: '정회원·준회원 입회와 전시·강좌 문의를 받습니다.',
   homeJoinCta: '입회 안내',
   homeJoinContact: '문의하기',
+  homeQuickLabel: '바로가기',
+  homeQuickContests: '공모',
+  homeQuickExhibitions: '전시',
+  homeQuickArtists: '작가',
+  homeQuickAcademy: '강좌',
+  homeQuickAbout: '협회',
 }
 
 export default home
