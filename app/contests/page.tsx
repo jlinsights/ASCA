@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { defaultSEO } from '@/lib/seo-constants'
 import { LayoutFooter } from '@/components/layout/layout-footer'
+import { SectionQuickLinks } from '@/components/layout/section-quick-links'
 import { ContestsView } from './_components/contests-view'
 import { localizedPageMetadata } from '@/lib/seo/localized-metadata'
 import '@/components/apply/apply.css'
@@ -30,6 +31,7 @@ export default function ContestsPage() {
   return (
     <div className='asca-apply min-h-screen'>
       <ContestsView />
+      <SectionQuickLinks current='/contests' />
       <LayoutFooter />
     </div>
   )

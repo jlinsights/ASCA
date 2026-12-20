@@ -107,6 +107,7 @@ const siteChrome: Record<string, string> = {
   siteKakaoChat: 'KakaoTalk 諮詢',
   siteKakaoChatNewTab: 'KakaoTalk 諮詢（在新分頁開啟）',
   siteConsultBook: '預約諮詢',
+  siteQuickNavLabel: '協會導覽',
 }
 
 export default siteChrome

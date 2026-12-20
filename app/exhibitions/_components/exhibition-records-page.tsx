@@ -5,6 +5,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { ArrowRight, ArrowUpRight, Search } from 'lucide-react'
 import { LayoutFooter } from '@/components/layout/layout-footer'
+import { SectionQuickLinks } from '@/components/layout/section-quick-links'
 import { PageHero, type PageHeroStat } from '@/components/layout/page-hero'
 import { PAGE_HERO_MARKS, type PageHeroKey } from '@/components/layout/page-hero-marks'
 import { useLanguage } from '@/contexts/language-context'
@@ -307,6 +308,7 @@ export function ExhibitionRecordsPage({
         <IndustryAdvertisement />
         <ExhibitionServices />
       </div>
+      <SectionQuickLinks current='/exhibitions' />
       <LayoutFooter />
     </div>
   )

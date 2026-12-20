@@ -437,7 +437,12 @@
   background: var(--gold-400);
 }
 @media (max-width: 640px) {
+  /* 여섯 갈래를 좁은 화면에서는 3×2 로 맞춘다 — 한 줄 넘침(5+1)을 막는다 */
   .asca-quick__list {
+    display: grid;
+    grid-template-columns: repeat(3, 72px);
+    justify-content: center;
+    gap: 20px clamp(20px, 8vw, 40px);
     padding: 28px var(--shell-gutter);
   }
   .asca-quick__link {

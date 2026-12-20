@@ -1,0 +1,127 @@
+/* =====================================================================
+   갈래 둘러보기 — 공모·전시·작가·강좌·협회·규정 페이지 하단 (홈 .asca-quick 의 작은 형)
+   색은 전역 토큰만 쓴다: 남색·한지·금색. 금색 가는 선이 표지 아래에 놓인다.
+   ===================================================================== */
+.asca-xnav {
+  border-top: 1px solid var(--border);
+  background: var(--background);
+  color: var(--foreground);
+}
+.asca-xnav__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  max-width: var(--shell-frame);
+  margin: 0 auto;
+  padding: 40px var(--shell-gutter) 44px;
+}
+.asca-xnav__title {
+  margin: 0;
+  color: var(--accent-text);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+}
+.asca-xnav__list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px clamp(12px, 3vw, 40px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.asca-xnav__link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 72px;
+  color: var(--foreground);
+  text-decoration: none;
+}
+.asca-xnav__mark {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  padding-bottom: 4px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface-2);
+  font-family: var(--font-noto-serif-tc), 'Noto Serif TC', serif;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1;
+  transition:
+    border-color 200ms var(--ease-out),
+    background-color 200ms var(--ease-out),
+    color 200ms var(--ease-out);
+}
+.asca-xnav__mark::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  width: 12px;
+  height: 1px;
+  margin-left: -6px;
+  background: var(--gold-500);
+}
+.asca-xnav__label {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-align: center;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.asca-xnav__link:hover .asca-xnav__mark {
+  border-color: var(--gold-500);
+  background: var(--background);
+}
+.asca-xnav__link:hover .asca-xnav__label {
+  color: var(--accent-text);
+}
+.asca-xnav__link:focus-visible {
+  outline: 2px solid var(--gold-500);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+/* 지금 갈래 — 남색으로 채우고 이름을 굵게 */
+.asca-xnav__link[aria-current='page'] .asca-xnav__mark {
+  border-color: var(--navy-900);
+  background: var(--navy-900);
+  color: var(--paper);
+}
+.asca-xnav__link[aria-current='page'] .asca-xnav__label {
+  font-weight: 700;
+}
+.dark .asca-xnav__mark::after {
+  background: var(--gold-400);
+}
+.dark .asca-xnav__link[aria-current='page'] .asca-xnav__mark {
+  border-color: var(--gold-500);
+  background: var(--gold-500);
+  color: var(--navy-950);
+}
+.dark .asca-xnav__link[aria-current='page'] .asca-xnav__mark::after {
+  background: var(--navy-950);
+}
+@media (max-width: 560px) {
+  /* 여섯 갈래를 좁은 화면에서는 3×2 로 맞춘다 */
+  .asca-xnav__list {
+    display: grid;
+    grid-template-columns: repeat(3, 72px);
+    justify-content: center;
+    gap: 16px clamp(16px, 8vw, 36px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .asca-xnav__mark {
+    transition: none;
+  }
+}

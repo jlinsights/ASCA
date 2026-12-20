@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { defaultSEO } from '@/lib/seo-constants'
 import { LayoutFooter } from '@/components/layout/layout-footer'
+import { SectionQuickLinks } from '@/components/layout/section-quick-links'
 import {
   RegulationsIndex,
   type RegulationSummary,
@@ -47,6 +48,7 @@ export default function RegulationsPage() {
         totalArticles={regulations.reduce((sum, item) => sum + item.articleCount, 0)}
         latestEffective={latestEffectiveDate(regulations.map(item => item.effectiveNote))}
       />
+      <SectionQuickLinks current='/regulations' />
       <LayoutFooter />
     </>
   )
