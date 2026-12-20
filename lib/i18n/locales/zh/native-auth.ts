@@ -11,7 +11,7 @@ const nativeAuth: Record<string, string> = {
   authNativeMailAddress: '請檢查此信箱。若地址輸入有誤，可在下方修改。',
   authNativeMailSubject: '請尋找以下主旨的郵件：',
   authNativeMailOpen: '請按郵件中的「建立新密碼」按鈕。',
-  authNativeMailExpiry: '連結在一小時內僅能使用一次。請在申請郵件的瀏覽器開啟。',
+  authNativeMailExpiry: '連結在一小時內僅能使用一次。請在現在開啟此畫面的裝置上開啟郵件。',
   authNativeSignupMail: '按郵件中的註冊確認按鈕即可進入藝術家空間。請在申請郵件的瀏覽器開啟。',
   authNativeMailMissing: '沒有收到郵件嗎？',
   authNativeSpam: '請同時檢查垃圾郵件和促銷郵件資料夾。',
@@ -88,6 +88,26 @@ const nativeAuth: Record<string, string> = {
   authNativeResetSavedBody: '下次登入時請使用此密碼。您目前已登入。',
   authNativeResetContinue: '前往我的藝術家空間',
   authNativeResetNotSaved: '密碼尚未變更。此帳號需先完成雙重驗證才能儲存。',
+  authNativeHangulTyping: '目前正以韓文輸入。請按鍵盤上的韓/英鍵切換為英文後重新輸入。',
+  authNativeCapsLock: '大寫鎖定（Caps Lock）已開啟。密碼會區分大小寫。',
+  authNativeBeforeTitle: '進行步驟',
+  authNativeBeforeStep1: '在下方輸入註冊時使用的電子郵件，並按下寄送按鈕。',
+  authNativeBeforeStep2: '在收到的郵件中按下「建立新密碼」按鈕。',
+  authNativeBeforeStep3: '在開啟的畫面輸入兩次新密碼並儲存。',
+  authNativeSameDevice:
+    '請在現在開啟此畫面的裝置上按下郵件中的按鈕。在電腦上申請就用電腦開啟，在手機上申請就用那支手機開啟。',
+  authNativeMailStillWaiting: '如果還沒收到郵件，請依序確認以下事項。',
+  authNativeLatestMail:
+    '若重新寄送過郵件，請按最後收到的那封郵件中的按鈕。先前郵件的按鈕已無法使用。',
+  authNativeCopyLink:
+    '若在手機郵件應用程式中無法開啟按鈕，請長按郵件下方的網址複製，再貼到開啟此畫面的瀏覽器（Chrome、Samsung Internet、Safari 等）網址列。',
+  authNativeLinkFailedTitle: '郵件中的連結無法開啟',
+  authNativeLinkFailedBody: '請不用擔心。在下方取得新連結即可繼續。連結無法開啟的常見情況如下：',
+  authNativeLinkCauseDevice: '在與申請時不同的裝置，或在手機郵件應用程式中按下按鈕',
+  authNativeLinkCauseTime: '收到郵件後已超過一小時',
+  authNativeLinkCauseUsed: '連結已使用過一次',
+  authNativeLinkCauseOld: '收到多封郵件，卻按了較早那封郵件的按鈕',
+  authNativeLinkFailedAction: '取得新連結',
 }
 
 export default nativeAuth

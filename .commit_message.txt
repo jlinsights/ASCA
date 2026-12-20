@@ -1,1 +1,1 @@
-🔑 Auth: lower the minimum new-password length from 12 to 8 characters, with a 7/8-character test
+🧓 Auth: show plain guidance at the moments members get stuck in password recovery (Korean/Caps Lock typing, same-device mail, auto-open mail help, failed-link reasons)

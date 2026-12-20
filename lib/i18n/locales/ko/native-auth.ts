@@ -15,7 +15,7 @@ const nativeAuth: Record<string, string> = {
   authNativeMailSubject: '다음 제목의 메일을 찾으세요:',
   authNativeMailOpen: '메일 안의 ‘새 비밀번호 만들기’ 버튼을 누르세요.',
   authNativeMailExpiry:
-    '링크는 1시간 동안 한 번만 사용할 수 있습니다. 메일을 요청한 브라우저에서 열어 주세요.',
+    '링크는 1시간 동안 한 번만 쓸 수 있습니다. 지금 이 화면을 연 기기에서 메일을 열어 주세요.',
   authNativeSignupMail:
     '가입 확인 메일의 버튼을 누르면 내 작가 공간으로 들어갑니다. 메일을 요청한 브라우저에서 열어 주세요.',
   authNativeMailMissing: '메일이 안 오나요?',
@@ -103,6 +103,30 @@ const nativeAuth: Record<string, string> = {
   authNativeResetContinue: '내 작가 공간으로 가기',
   authNativeResetNotSaved:
     '비밀번호는 아직 바뀌지 않았습니다. 이 계정은 2단계 확인을 먼저 마쳐야 저장됩니다.',
+  authNativeHangulTyping:
+    '한글로 입력되고 있습니다. 키보드의 한/영 키를 눌러 영문으로 바꾼 뒤 다시 입력해 주세요.',
+  authNativeCapsLock:
+    '대문자 고정(Caps Lock)이 켜져 있습니다. 비밀번호는 대문자와 소문자를 구분합니다.',
+  authNativeBeforeTitle: '이렇게 진행됩니다',
+  authNativeBeforeStep1: '아래에 가입할 때 쓴 이메일을 넣고 메일 보내기 버튼을 누릅니다.',
+  authNativeBeforeStep2: '받은 메일의 ‘새 비밀번호 만들기’ 버튼을 누릅니다.',
+  authNativeBeforeStep3: '열린 화면에서 새 비밀번호를 두 번 입력하고 저장합니다.',
+  authNativeSameDevice:
+    '메일 속 버튼은 지금 이 화면을 연 기기에서 눌러 주세요. 컴퓨터에서 요청했다면 컴퓨터에서, 휴대전화에서 요청했다면 그 휴대전화에서 여세요.',
+  authNativeMailStillWaiting: '아직 메일이 오지 않았다면 아래를 차례로 확인해 주세요.',
+  authNativeLatestMail:
+    '메일을 다시 받으셨다면 가장 나중에 온 메일의 버튼을 눌러 주세요. 먼저 온 메일의 버튼은 더 이상 열리지 않습니다.',
+  authNativeCopyLink:
+    '휴대전화 메일 앱에서 버튼이 열리지 않으면, 메일 아래쪽의 주소를 길게 눌러 복사한 뒤 이 화면을 연 인터넷 앱(크롬·삼성 인터넷·사파리 등) 주소창에 붙여 넣어 주세요.',
+  authNativeLinkFailedTitle: '메일 속 링크가 열리지 않았습니다',
+  authNativeLinkFailedBody:
+    '걱정하지 않으셔도 됩니다. 아래에서 새 링크를 받으면 다시 진행할 수 있습니다. 링크가 열리지 않는 흔한 경우는 다음과 같습니다.',
+  authNativeLinkCauseDevice:
+    '메일을 요청한 기기와 다른 기기, 또는 휴대전화 메일 앱에서 버튼을 누른 경우',
+  authNativeLinkCauseTime: '메일을 받은 지 1시간이 지난 경우',
+  authNativeLinkCauseUsed: '이미 한 번 누른 링크인 경우',
+  authNativeLinkCauseOld: '메일을 여러 번 받고 먼저 온 메일의 버튼을 누른 경우',
+  authNativeLinkFailedAction: '새 링크 받기',
 }
 
 export default nativeAuth

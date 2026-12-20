@@ -113,6 +113,16 @@ test('기존 회원: 로그인 실패 → 메일 → 새 비밀번호 → 로그
   }
 })
 
+test('링크 없이 연 새 비밀번호 화면은 입력 전에 새 링크로 이끈다', async ({ page }) => {
+  await page.goto('/reset-password')
+  await expect(page.locator('.asca-auth [role="alert"]')).toContainText('휴대전화 메일 앱')
+  await expect(page.getByLabel('새 비밀번호', { exact: true })).toHaveCount(0)
+  await expect(page.getByRole('link', { name: '새 링크 받기', exact: true })).toHaveAttribute(
+    'href',
+    '/forgot-password'
+  )
+})
+
 test('만료된 재설정 링크는 새 링크 요청과 사무국 도움말로 안내', async ({ page }) => {
   await page.goto('/auth/callback?code=expired-fixture&next=/reset-password')
   await expect(page).toHaveURL(/\/forgot-password\?error=callback$/)
@@ -130,7 +140,11 @@ for (const width of [360, 390, 768, 1440]) {
       for (const path of ['/sign-in', '/forgot-password', '/reset-password', '/sign-up']) {
         await page.goto(path)
         await expect(page.locator('.asca-auth')).toBeVisible()
-        await expect(page.locator('.asca-auth input').first()).toBeVisible()
+        // 메일 링크 없이 연 새 비밀번호 화면은 입력 칸 대신 '새 링크 받기' 안내를 보여 준다
+        const linkless = path === '/reset-password'
+        if (linkless)
+          await expect(page.locator('.asca-auth [role="alert"]')).toContainText('새 링크')
+        else await expect(page.locator('.asca-auth input').first()).toBeVisible()
         await page.evaluate(() => {
           document.documentElement.style.fontSize = '200%'
         })
@@ -138,14 +152,21 @@ for (const width of [360, 390, 768, 1440]) {
           () => document.documentElement.scrollWidth > window.innerWidth + 1
         )
         expect(overflow).toBeFalsy()
-        const input = page.locator('.asca-auth input:not([type="checkbox"])').first()
-        expect(
-          await input.evaluate(el => parseFloat(getComputedStyle(el).fontSize))
-        ).toBeGreaterThanOrEqual(34)
-        const button = page.locator('.asca-auth button').first()
-        expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(48)
-        await tabTo(page, input)
-        await expect(input).toBeFocused()
+        if (linkless) {
+          const action = page.getByRole('link', { name: '새 링크 받기', exact: true })
+          expect((await action.boundingBox())!.height).toBeGreaterThanOrEqual(48)
+          await tabTo(page, action)
+          await expect(action).toBeFocused()
+        } else {
+          const input = page.locator('.asca-auth input:not([type="checkbox"])').first()
+          expect(
+            await input.evaluate(el => parseFloat(getComputedStyle(el).fontSize))
+          ).toBeGreaterThanOrEqual(34)
+          const button = page.locator('.asca-auth button').first()
+          expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(48)
+          await tabTo(page, input)
+          await expect(input).toBeFocused()
+        }
         // addScriptTag also listens to unrelated iframe CSP errors. Inject this
         // test tool in the main frame without changing the application's CSP.
         await page.evaluate(axeSource)
