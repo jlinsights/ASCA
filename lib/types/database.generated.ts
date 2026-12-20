@@ -589,6 +589,71 @@ export type Database = {
           },
         ]
       }
+      artwork_submissions: {
+        Row: {
+          account_id: string | null
+          artwork_id: string
+          created_at: string
+          review_note: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          state: string
+          submitted_at: string
+          updated_at: string
+        }
+        Insert: {
+          account_id?: string | null
+          artwork_id: string
+          created_at?: string
+          review_note?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          state?: string
+          submitted_at?: string
+          updated_at?: string
+        }
+        Update: {
+          account_id?: string | null
+          artwork_id?: string
+          created_at?: string
+          review_note?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          state?: string
+          submitted_at?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'artwork_submissions_account_id_fkey'
+            columns: ['account_id']
+            isOneToOne: false
+            referencedRelation: 'account_profiles'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'artwork_submissions_artwork_id_fkey'
+            columns: ['artwork_id']
+            isOneToOne: true
+            referencedRelation: 'artworks'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'artwork_submissions_artwork_id_fkey'
+            columns: ['artwork_id']
+            isOneToOne: true
+            referencedRelation: 'public_artworks'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'artwork_submissions_reviewed_by_fkey'
+            columns: ['reviewed_by']
+            isOneToOne: false
+            referencedRelation: 'account_profiles'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       artworks: {
         Row: {
           artist_id: string
@@ -1845,6 +1910,22 @@ export type Database = {
         }
         Returns: string
       }
+      approve_artwork_submission: {
+        Args: { p_admin: string; p_artwork: string; p_image: Json }
+        Returns: Json
+      }
+      artist_artwork_check_fields: {
+        Args: { p_fields: Json }
+        Returns: undefined
+      }
+      artist_artwork_text: {
+        Args: { p_fields: Json; p_key: string }
+        Returns: string
+      }
+      artwork_upload_image_ok: {
+        Args: { p_bucket: string; p_image: Json; p_prefix: string }
+        Returns: boolean
+      }
       assert_claim_reviewer: { Args: { p_admin: string }; Returns: undefined }
       community_create_thread: {
         Args: {
@@ -1874,8 +1955,16 @@ export type Database = {
         Returns: undefined
       }
       is_archive_path: { Args: { value: string }; Returns: boolean }
+      lock_owned_public_artist: {
+        Args: { p_account: string; p_artist: string }
+        Returns: undefined
+      }
       reject_artist_claim: {
         Args: { p_admin: string; p_note?: string; p_request: string }
+        Returns: undefined
+      }
+      return_artwork_submission: {
+        Args: { p_admin: string; p_artwork: string; p_note: string }
         Returns: undefined
       }
       revert_artist_profile_revision: {
@@ -1888,6 +1977,28 @@ export type Database = {
       }
       set_artist_profile_fields: {
         Args: { p_artist: string; p_values: Json }
+        Returns: Json
+      }
+      submit_artist_artwork: {
+        Args: {
+          p_account: string
+          p_artist: string
+          p_fields: Json
+          p_image: Json
+        }
+        Returns: string
+      }
+      update_artist_artwork: {
+        Args: {
+          p_account: string
+          p_artwork: string
+          p_fields: Json
+          p_image?: Json
+        }
+        Returns: Json
+      }
+      withdraw_artist_artwork: {
+        Args: { p_account: string; p_artwork: string }
         Returns: Json
       }
     }

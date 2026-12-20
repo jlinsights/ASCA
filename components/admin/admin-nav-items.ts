@@ -3,6 +3,7 @@ import {
   EyeOff,
   FileCheck2,
   History,
+  ImagePlus,
   Inbox,
   Link2,
   Users,
@@ -50,6 +51,12 @@ export const ADMIN_NAV_ITEMS: readonly AdminNavItem[] = [
     href: '/admin/contest-entries',
     icon: FileCheck2,
     label: { ko: '출품 작가 연결', en: 'Entry links' },
+  },
+  {
+    key: 'artwork-submissions',
+    href: '/admin/artwork-submissions',
+    icon: ImagePlus,
+    label: { ko: '작가 작품 검토', en: 'Artwork review' },
   },
   {
     key: 'profile-changes',
