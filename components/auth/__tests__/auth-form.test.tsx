@@ -133,7 +133,7 @@ it('guides the new password entry and confirms the save on the same screen', asy
     },
   } as any)
   const { container } = show('reset')
-  expect(screen.getByText('새 비밀번호를 12자 이상으로 입력하세요.')).toBeInTheDocument()
+  expect(screen.getByText('새 비밀번호를 8자 이상으로 입력하세요.')).toBeInTheDocument()
   expect(screen.getByText('‘새 비밀번호 저장’ 버튼을 누르세요.')).toBeInTheDocument()
   type('새 비밀번호', 'a-secure-passphrase')
   type('새 비밀번호 다시 입력', 'a-secure-passphrase')
@@ -147,6 +147,34 @@ it('guides the new password entry and confirms the save on the same screen', asy
     'href',
     '/profile?password=updated'
   )
+})
+
+it('accepts an 8-character new password and rejects a 7-character one', async () => {
+  const updateUser = jest.fn().mockResolvedValue({ error: null })
+  jest.mocked(createAuthBrowserClient).mockReturnValue({
+    auth: {
+      getUser: async () => ({ data: { user: { id: 'recovered-user' } }, error: null }),
+      mfa: {
+        getAuthenticatorAssuranceLevel: async () => ({
+          data: { currentLevel: 'aal1', nextLevel: 'aal1' },
+          error: null,
+        }),
+      },
+      updateUser,
+    },
+  } as any)
+  const { container } = show('reset')
+  type('새 비밀번호', 'brush07')
+  type('새 비밀번호 다시 입력', 'brush07')
+  fireEvent.submit(container.querySelector('form')!)
+  expect(await screen.findByRole('alert')).toHaveTextContent('8자 이상')
+  expect(updateUser).not.toHaveBeenCalled()
+
+  type('새 비밀번호', 'brush078')
+  type('새 비밀번호 다시 입력', 'brush078')
+  fireEvent.submit(container.querySelector('form')!)
+  await screen.findByRole('heading', { name: '새 비밀번호가 저장되었습니다.' })
+  expect(updateUser).toHaveBeenCalledWith({ password: 'brush078' })
 })
 
 it('hands the entered email to recovery without putting it in the URL', async () => {

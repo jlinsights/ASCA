@@ -59,7 +59,7 @@ const nativeAuth: Record<string, string> = {
   authNativeForgotTitle: 'Recover your account',
   authNativeForgotLede:
     'Enter the email used for your new website account. If you have not created an account here yet, sign up first.',
-  authNativePasswordHint: 'Use at least 12 characters for a new password.',
+  authNativePasswordHint: 'Use at least 8 characters for a new password.',
   authNativeAgree: 'I have read and agree to the Terms of Service and Privacy Policy.',
   authNativeMembership: 'An account does not grant association membership or an artist profile.',
   authNativeBusy: 'Please wait…',
@@ -92,7 +92,7 @@ const nativeAuth: Record<string, string> = {
   authAcSecurityTitle: 'Account',
   authAcChangePassword: 'Change password',
   authAcAdminLink: 'Admin dashboard',
-  authNativeResetStep1: 'Enter a new password of at least 12 characters.',
+  authNativeResetStep1: 'Enter a new password of at least 8 characters.',
   authNativeResetStep2: 'Enter the same password again in the box below.',
   authNativeResetStep3: 'Press ‘Save new password’.',
   authNativeNewPasswordLabel: 'New password',
