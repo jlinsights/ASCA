@@ -33,7 +33,8 @@ export async function ownedArtist(db: Db, id: string, accountId: string) {
 /** 비공개 버킷의 그림을 지운다. 실패해도 요청은 그대로 끝낸다(개수만 기록) */
 export async function removeSubmissionImages(db: Db, paths: string[]) {
   if (!paths.length) return
-  const removed = await db.storage.from(SUBMISSION_BUCKET).remove(paths)
+  // 호출한 쪽이 목록을 비워도 지울 경로가 남도록 복사해서 넘긴다
+  const removed = await db.storage.from(SUBMISSION_BUCKET).remove([...paths])
   if (removed.error) log.error('artist artwork image cleanup failed', { count: paths.length })
 }
 
