@@ -483,8 +483,15 @@ security:
 - 메뉴의 화면(단일 출처는 `components/admin/admin-nav-items.ts`):
   `/admin/inquiries` 문의 접수함, `/admin/artists` 작가 회비 관리,
   `/admin/artist-claims` 작가 페이지 연결, `/admin/artist-applications` 작가
-  신청 심사, `/admin/contest-entries` 출품 작가 연결, `/admin/profile-changes`
-  프로필 수정 기록, `/admin/board-hidden` 게시판 숨긴 글.
+  신청 심사, `/admin/contest-entries` 출품 작가 연결,
+  `/admin/artwork-submissions` 작가 작품 검토, `/admin/profile-changes` 프로필
+  수정 기록, `/admin/board-hidden` 게시판 숨긴 글.
+- **작가 본인 작품 올리기**: 연결된 공개 작가가 `/profile/artworks` 에서 올린
+  작품은 바로 공개되지 않는다. 그림은 비공개 버킷 `archive-private` 의
+  `artwork-submissions/<작가 id>/` 에, 작품은 `pending_review` 로 남고, 관리자가
+  `/admin/artwork-submissions` 에서 승인하면 그림을 `artwork-images` 로 옮겨
+  공개한다. 쓰기는 마이그레이션 `20261220120000_artist_artwork_submissions.sql`
+  의 DB 함수로만 한다. 계약은 `docs/03-analysis/artist-artwork-self-upload.md`.
 - **`/admin/artists` — 작가 회비 관리**: 이름 검색·등급·회비 상태 필터, 행마다
   `dues_status` 변경(`PATCH /api/admin/artists/[id]`, Origin 검사·분당 60회·
   `auditTrail.trackDataChange` 기록). 회비 상태를 바꾸면 트리거가 공개 여부를
