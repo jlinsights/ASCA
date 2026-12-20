@@ -1,1 +1,1 @@
-🏠 Footer EN office address matches receiving address (no Seongsa-dong)
+🔐 Reset password: step guide, clear new-password labels, saved confirmation on the same screen, red notice when MFA blocks the save

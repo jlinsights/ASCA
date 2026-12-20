@@ -266,6 +266,16 @@
   background: color-mix(in srgb, var(--gold-400) 20%, var(--bg));
 }
 
+/* 재설정 저장 완료 — 같은 화면에서 저장됐음을 분명히 보여 준다 */
+.asca-auth__saved {
+  display: grid;
+  gap: 0.5rem;
+  padding: 1.125rem 1.25rem;
+  border: 1px solid color-mix(in srgb, var(--gold-600) 45%, var(--bg));
+  border-radius: 0.625rem;
+  background: color-mix(in srgb, var(--gold-400) 20%, var(--bg));
+}
+
 .asca-auth__mail-help summary {
   cursor: pointer;
   padding-block: 0.5rem;

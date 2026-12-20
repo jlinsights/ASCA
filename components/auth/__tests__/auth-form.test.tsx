@@ -106,14 +106,47 @@ it('requires registered MFA before changing a recovered account password', async
     },
   } as any)
   const { container } = show('reset')
-  type('비밀번호', 'a-secure-passphrase')
-  type('비밀번호 확인', 'a-secure-passphrase')
+  type('새 비밀번호', 'a-secure-passphrase')
+  type('새 비밀번호 다시 입력', 'a-secure-passphrase')
   fireEvent.submit(container.querySelector('form')!)
   expect(await screen.findByRole('link', { name: /먼저 2단계/ })).toHaveAttribute(
     'href',
     '/auth/mfa?next=/reset-password'
   )
+  // 작은 링크만 보이면 저장된 줄 안다 — 저장되지 않았다고 경고로 알린다
+  expect(screen.getByRole('alert')).toHaveTextContent('아직 바뀌지 않았습니다')
   expect(updateUser).not.toHaveBeenCalled()
+})
+
+it('guides the new password entry and confirms the save on the same screen', async () => {
+  const updateUser = jest.fn().mockResolvedValue({ error: null })
+  jest.mocked(createAuthBrowserClient).mockReturnValue({
+    auth: {
+      getUser: async () => ({ data: { user: { id: 'recovered-user' } }, error: null }),
+      mfa: {
+        getAuthenticatorAssuranceLevel: async () => ({
+          data: { currentLevel: 'aal1', nextLevel: 'aal1' },
+          error: null,
+        }),
+      },
+      updateUser,
+    },
+  } as any)
+  const { container } = show('reset')
+  expect(screen.getByText('새 비밀번호를 12자 이상으로 입력하세요.')).toBeInTheDocument()
+  expect(screen.getByText('‘새 비밀번호 저장’ 버튼을 누르세요.')).toBeInTheDocument()
+  type('새 비밀번호', 'a-secure-passphrase')
+  type('새 비밀번호 다시 입력', 'a-secure-passphrase')
+  fireEvent.submit(container.querySelector('form')!)
+  const savedName = '새 비밀번호가 저장되었습니다.'
+  const title = await screen.findByRole('heading', { name: savedName })
+  expect(updateUser).toHaveBeenCalledWith({ password: 'a-secure-passphrase' })
+  await waitFor(() => expect(title).toHaveFocus())
+  expect(screen.getByRole('status')).toHaveTextContent('다음 로그인부터')
+  expect(screen.getByRole('link', { name: '내 작가 공간으로 가기' })).toHaveAttribute(
+    'href',
+    '/profile?password=updated'
+  )
 })
 
 it('hands the entered email to recovery without putting it in the URL', async () => {
