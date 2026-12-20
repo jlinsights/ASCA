@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { LayoutFooter } from '@/components/layout/layout-footer'
+import { SectionQuickLinks } from '@/components/layout/section-quick-links'
 import { RegulationReader } from '@/components/regulations/regulation-reader'
 import { REGULATIONS, findRegulation, regulationHref } from '@/lib/regulations/catalog'
 import { loadRegulation, loadRegulationTranslations } from '@/lib/regulations/load'
@@ -66,6 +67,7 @@ export default async function RegulationPage({ params }: RegulationPageProps) {
         prev={neighbor(position - 1)}
         next={neighbor(position + 1)}
       />
+      <SectionQuickLinks current='/regulations' />
       <LayoutFooter />
     </>
   )

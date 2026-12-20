@@ -107,6 +107,7 @@ const siteChrome: Record<string, string> = {
   siteKakaoChat: 'Chat on KakaoTalk',
   siteKakaoChatNewTab: 'Chat on KakaoTalk (opens in a new tab)',
   siteConsultBook: 'Book a consultation',
+  siteQuickNavLabel: 'Explore ASCA',
 }
 
 export default siteChrome

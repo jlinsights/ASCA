@@ -1,5 +1,6 @@
 import { Metadata } from 'next'
 import { LayoutFooter } from '@/components/layout/layout-footer'
+import { SectionQuickLinks } from '@/components/layout/section-quick-links'
 import { AcademyHero, AcademyToc } from './_components/academy-hero'
 import { AcademyIntro } from './_components/academy-intro'
 import { AcademySubjects } from './_components/academy-subjects'
@@ -33,6 +34,7 @@ export default function AcademyPage() {
         <SacAcademy />
         <PartnershipCta />
       </div>
+      <SectionQuickLinks current='/academy' />
       <LayoutFooter />
     </div>
   )

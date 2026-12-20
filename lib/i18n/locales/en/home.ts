@@ -33,6 +33,7 @@ const home: Record<string, string> = {
   homeQuickArtists: 'Artists',
   homeQuickAcademy: 'Classes',
   homeQuickAbout: 'About',
+  homeQuickRegulations: 'Regulations',
 }
 
 export default home

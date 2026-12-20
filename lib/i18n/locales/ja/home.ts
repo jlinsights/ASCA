@@ -31,6 +31,7 @@ const home: Record<string, string> = {
   homeQuickArtists: '作家',
   homeQuickAcademy: '講座',
   homeQuickAbout: '協会',
+  homeQuickRegulations: '規程',
 }
 
 export default home

@@ -107,6 +107,7 @@ const siteChrome: Record<string, string> = {
   siteKakaoChat: '카카오톡 상담',
   siteKakaoChatNewTab: '카카오톡 상담 (새 탭)',
   siteConsultBook: '상담 예약',
+  siteQuickNavLabel: '협회 둘러보기',
 }
 
 export default siteChrome

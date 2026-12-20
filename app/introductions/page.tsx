@@ -1,5 +1,6 @@
 import { Metadata } from 'next'
 import { LayoutFooter } from '@/components/layout/layout-footer'
+import { SectionQuickLinks } from '@/components/layout/section-quick-links'
 import { AboutPage } from '@/components/about/about-layout'
 import { AboutMotion } from '@/components/about/about-motion'
 import { AboutNav } from '@/components/about/about-nav'
@@ -33,6 +34,7 @@ export default function IntroductionsPage() {
         <IntroductionsTabs />
         <AboutMotion />
       </AboutPage>
+      <SectionQuickLinks current='/introductions' />
       <LayoutFooter />
     </>
   )

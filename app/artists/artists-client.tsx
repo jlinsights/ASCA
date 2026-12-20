@@ -4,6 +4,7 @@ import { useEffect, useState, lazy, Suspense } from 'react'
 import { User } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { LayoutFooter } from '@/components/layout/layout-footer'
+import { SectionQuickLinks } from '@/components/layout/section-quick-links'
 import { PageHero, HeroScrolls, type PageHeroStat } from '@/components/layout/page-hero'
 import { PAGE_HERO_MARKS } from '@/components/layout/page-hero-marks'
 import type { PublicArtist as Artist } from '@/lib/api/artist-mapper'
@@ -313,6 +314,8 @@ export function ArtistsPage({ initialFilters = {}, rails = [] }: ArtistsPageProp
           />
         </Suspense>
       )}
+
+      <SectionQuickLinks current='/artists' />
 
       <LayoutFooter />
     </div>
