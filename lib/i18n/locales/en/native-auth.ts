@@ -91,6 +91,7 @@ const nativeAuth: Record<string, string> = {
   authAcArtistTitle: 'My artist profile',
   authAcSecurityTitle: 'Account',
   authAcChangePassword: 'Change password',
+  authAcAdminLink: 'Admin dashboard',
 }
 
 export default nativeAuth

@@ -1,1 +1,1 @@
-🎨 Contests fees: KRW pay card with button, overseas card styles on /contests, fee tables side by side
+🏷️ Account page: label the admin entry button "관리자 화면" instead of "2단계 확인"

@@ -92,6 +92,7 @@ const nativeAuth: Record<string, string> = {
   authAcArtistTitle: '내 작가 정보',
   authAcSecurityTitle: '계정 관리',
   authAcChangePassword: '비밀번호 바꾸기',
+  authAcAdminLink: '관리자 화면',
 }
 
 export default nativeAuth

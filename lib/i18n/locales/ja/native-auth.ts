@@ -87,6 +87,7 @@ const nativeAuth: Record<string, string> = {
   authAcArtistTitle: '作家情報',
   authAcSecurityTitle: 'アカウント管理',
   authAcChangePassword: 'パスワードを変更',
+  authAcAdminLink: '管理画面',
 }
 
 export default nativeAuth
