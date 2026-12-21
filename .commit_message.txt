@@ -1,1 +1,1 @@
-🧓 Auth: show plain guidance at the moments members get stuck in password recovery (Korean/Caps Lock typing, same-device mail, auto-open mail help, failed-link reasons)
+📄 Contest 23: update EN/JA/ZH guide and entry-form PDFs (and KO form pledge) to match Dec decisions

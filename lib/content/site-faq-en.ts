@@ -66,7 +66,7 @@ export const SITE_FAQ_EN: FaqTranslations = {
   },
   'contest-overseas': {
     q: 'Can I enter the contest if I live outside Korea?',
-    a: 'Yes. From the 23rd Korea Oriental Calligraphy Exhibition, entry is open regardless of nationality or country of residence. For other editions, check that edition’s guidelines.\n\nIf you are entering from abroad, please contact the office first about how to pay the entry fee and how your work will be shipped and returned. Entry fees are set in Korean won.',
+    a: 'Yes. From the 23rd Korea Oriental Calligraphy Exhibition, entry is open regardless of nationality or country of residence. For other editions, check that edition’s guidelines.\n\nIf you are entering from abroad, the original work must arrive by 31 January. Pay the entry fee by PayPal in US dollars. If you cannot collect your work on site on the last day of the exhibition, it is returned at your expense (return cost paid separately by PayPal). You may be excused from the second handwriting judging. See Entering from abroad in the contest guide.',
     sources: ['Contest guide', 'Contact the office'],
   },
   'entry-fees': {
