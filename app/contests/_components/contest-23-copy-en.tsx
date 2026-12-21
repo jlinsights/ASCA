@@ -89,7 +89,7 @@ export function enGuidelines(): GuidelineCopy {
         },
         {
           title: 'Ineligible works',
-          body: 'Works already selected or awarded in another competition, previously published works, works made by someone else, and copies of classics (imseo) presented as original work.',
+          body: 'Works entered in, or selected or awarded at, another organization’s official exhibition or competition, works made by someone else, and copies of classics (imseo) presented as original work. Your own copies or original works may be entered whatever year they were made, including works shown in university member exhibitions.',
         },
       ],
       divisions: foreignDivisions('en'),
@@ -110,7 +110,7 @@ export function enGuidelines(): GuidelineCopy {
         {
           label: 'Mounting',
           value:
-            'Submit backed (baejeop, 褙接) but unframed · Mountings finished by the artist (frames, hanging scrolls, folding screens) and works under glass are not accepted for the contest',
+            'Submit backed (baejeop, 褙接) but unframed as a rule; unbacked works may be sent folded, and the Society mounts them · Mountings finished by the artist (frames, hanging scrolls, folding screens) and works under glass are not accepted for the contest',
         },
         {
           label: 'Seal & signature',
@@ -158,7 +158,7 @@ export function enGuidelines(): GuidelineCopy {
         { title: 'Where to send', body: <MailTo /> },
         {
           title: 'Shipping',
-          body: 'Shipping costs and risks are borne by the entrant; submitted works and documents are not returned.',
+          body: 'Shipping costs and risks are borne by the entrant; submitted documents are not returned. Works are collected on site on the last day of the exhibition, or returned to entrants outside Korea as described under Entering from abroad.',
         },
         {
           title: 'Entering from outside Korea',
@@ -200,11 +200,11 @@ export function enGuidelines(): GuidelineCopy {
       eyebrow: 'Notes',
       title: 'Please check before entering',
       items: [
-        `Works are collected on site during take-down on the last day of the exhibition (${d(CONTEST_23.exhibitionEnd)}); the association is not responsible for works left uncollected.`,
+        `Works are collected on site during take-down on the last day of the exhibition (${d(CONTEST_23.exhibitionEnd)}); the association is not responsible for works left uncollected. Entrants outside Korea may choose return at their expense.`,
         'The association may include entries in its catalogue, promotional materials and online archive; copyright stays with the artist.',
         'If a rule violation is confirmed, selections and awards may be cancelled and the result made public.',
         'Artists who wish to sell may do so under the association’s consignment contract (70% to the artist).',
-        'Judging criteria (technique, composition, creativity, completeness) follow the association’s judging regulations, and objections to results are not accepted. Grades and numbers are adjusted if entries fall short of the standard.',
+        'Judging criteria (technique, composition, creativity, completeness) follow the association’s judging regulations, and objections to results are accepted in writing within 7 days of the announcement under the Regulations on the Handling of Objections. Grades and numbers are adjusted if entries fall short of the standard.',
         'The association mounts works by hand-backing, not machine backing, as a rule. A mounting fee is charged for works selected or higher: Society members pay the member rate, and everyone else, including entrants outside Korea, pays the standard rate. Prize money is paid after tax.',
         'Works the artist has mounted themselves cannot be entered in the contest. Self-mounted works are accepted only for the Seokyeong (書境) Recommended and Invited Artists Exhibition.',
         'Artists participating in the exhibition receive one joint exhibition catalogue free.',
