@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { useLanguage } from '@/contexts/language-context'
 import { createAuthBrowserClient } from '@/lib/auth/supabase/browser'
 import { Button } from '@/components/ui/button'
-import { isRecoverySession } from '@/lib/auth/recovery-session'
+import { isRecoverySession, tokenIssuedAt } from '@/lib/auth/recovery-session'
 
 /**
  * 새 비밀번호 화면의 상태.
@@ -36,7 +36,11 @@ export async function checkRecoverySession(): Promise<RecoveryState> {
     const { data: level, error: levelError } = await auth.mfa.getAuthenticatorAssuranceLevel()
     if (levelError || !level) return { status: 'error' }
     const email = data.user.email ?? ''
-    return isRecoverySession(level.currentAuthenticationMethods)
+    const { data: current } = await auth.getSession()
+    return isRecoverySession(
+      level.currentAuthenticationMethods,
+      tokenIssuedAt(current?.session?.access_token)
+    )
       ? { status: 'ready', email }
       : { status: 'signed-in', email }
   } catch {

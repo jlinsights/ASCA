@@ -177,6 +177,7 @@ describe('새 비밀번호 화면 — 메일 확인 세션만 받는다', () => 
           data: { user: { id: 'member', email: 'member@example.test' } },
           error: null,
         }),
+        getSession: async () => ({ data: { session: null }, error: null }),
         mfa: {
           getAuthenticatorAssuranceLevel: async () => ({
             data: {
@@ -252,6 +253,7 @@ describe('새 비밀번호 화면 — 메일 확인 세션만 받는다', () => 
           data: { user: { id: 'member', email: 'member@example.test' } },
           error: null,
         }),
+        getSession: async () => ({ data: { session: null }, error: null }),
         mfa: {
           getAuthenticatorAssuranceLevel: async () => ({
             data: {

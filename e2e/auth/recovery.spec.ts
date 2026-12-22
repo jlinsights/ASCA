@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test'
 import { createClient } from '@supabase/supabase-js'
-import { randomUUID } from 'node:crypto'
+import { createHmac, randomUUID } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { RECOVERY_EMAIL_SUBJECT } from '../../lib/auth/recovery-email'
 
@@ -50,6 +50,23 @@ async function recoveryMail(email: string) {
     await new Promise(resolve => setTimeout(resolve, 250))
   }
   throw Error('Local recovery mail did not arrive')
+}
+/** RFC 6238 TOTP (SHA-1, 30초, 6자리) — 가상 관리자 계정의 보안 앱 대신 쓴다 */
+function totp(secret: string, offsetWindows = 0) {
+  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'
+  let bits = ''
+  for (const c of secret.replace(/=+$/, '').toUpperCase())
+    bits += alphabet.indexOf(c).toString(2).padStart(5, '0')
+  const key = Buffer.from(
+    Array.from({ length: Math.floor(bits.length / 8) }, (_, i) =>
+      parseInt(bits.slice(i * 8, i * 8 + 8), 2)
+    )
+  )
+  const counter = Buffer.alloc(8)
+  counter.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30000) + offsetWindows))
+  const hash = createHmac('sha1', key).update(counter).digest()
+  const offset = hash[hash.length - 1]! & 15
+  return String((hash.readUInt32BE(offset) & 0x7fffffff) % 1_000_000).padStart(6, '0')
 }
 async function tabTo(page: Page, locator: ReturnType<Page['getByRole']>) {
   for (let i = 0; i < 50; i++) {
@@ -168,6 +185,66 @@ test('다른 기기에서 메일을 보는 회원: 6자리 인증번호로 새 �
       password: nextPassword,
     })
     expect(signInError).toBeNull()
+  } finally {
+    await client.auth.admin.deleteUser(data.user!.id)
+  }
+})
+
+test('2단계 확인(TOTP)을 쓰는 관리자: 복구 뒤 저장은 2단계 확인을 마쳐야 된다', async ({
+  page,
+}) => {
+  const email = `admin-mfa-${randomUUID()}@example.test`
+  const password = `Admin-${randomUUID()}!`
+  const client = admin()
+  const { data, error } = await client.auth.admin.createUser({
+    email,
+    password,
+    email_confirm: true,
+  })
+  expect(error).toBeNull()
+  try {
+    // 가상 관리자에게 보안 앱(TOTP)을 연결해 둔다
+    const member = createClient(
+      localUrl(process.env.AUTH_E2E_API_URL).toString(),
+      process.env.AUTH_E2E_ANON_KEY!,
+      { auth: { persistSession: false } }
+    )
+    await member.auth.signInWithPassword({ email, password })
+    const { data: factor, error: enrollError } = await member.auth.mfa.enroll({
+      factorType: 'totp',
+    })
+    expect(enrollError).toBeNull()
+    const secret = factor!.totp.secret
+    const { error: verifyError } = await member.auth.mfa.challengeAndVerify({
+      factorId: factor!.id,
+      code: totp(secret),
+    })
+    expect(verifyError).toBeNull()
+
+    await page.goto('/forgot-password')
+    await page.getByLabel('이메일', { exact: true }).fill(email)
+    await page.getByRole('button', { name: '비밀번호 재설정 메일 보내기', exact: true }).click()
+    await expect(page.getByRole('heading', { name: '안내 메일을 확인해 주세요' })).toBeFocused()
+    await page.goto(await recoveryLink(email))
+    await expect(page).toHaveURL(/\/reset-password$/)
+    const nextPassword = `Admin-new-${randomUUID()}!`
+    const fill = async () => {
+      await page.getByLabel('새 비밀번호', { exact: true }).fill(nextPassword)
+      await page.getByLabel('새 비밀번호 다시 입력', { exact: true }).fill(nextPassword)
+      await page.getByRole('button', { name: '새 비밀번호 저장', exact: true }).click()
+    }
+    await fill()
+    await expect(page.locator('.asca-auth [role="alert"]')).toContainText('아직 바뀌지 않았습니다')
+    await page.getByRole('link', { name: /먼저 2단계 확인/ }).click()
+    await expect(page).toHaveURL(/\/auth\/mfa\?next=/)
+    // 등록에 쓴 번호와 겹치지 않게 다음 30초 구간의 번호를 쓴다
+    await page.waitForTimeout(31_000)
+    await page.getByLabel('보안 앱의 6자리 숫자', { exact: true }).fill(totp(secret))
+    await page.getByRole('button', { name: '6자리 숫자 확인', exact: true }).click()
+    await expect(page).toHaveURL(/\/reset-password$/)
+    await expect(page.getByText(email, { exact: true })).toBeVisible()
+    await fill()
+    await expect(page.getByRole('heading', { name: '새 비밀번호가 저장되었습니다.' })).toBeFocused()
   } finally {
     await client.auth.admin.deleteUser(data.user!.id)
   }

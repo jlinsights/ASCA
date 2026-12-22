@@ -15,19 +15,33 @@ export interface AuthMethodEntry {
   timestamp: number
 }
 
-/** 최근(메일 링크 유효 시간 안에) 메일 확인으로 들어온 세션인가 */
+/**
+ * 최근(메일 링크 유효 시간 안에) 메일 확인으로 들어온 세션인가.
+ * referenceSeconds 는 서버 시각이어야 한다(세션 토큰의 발급 시각 iat) — 회원 PC 시계가 틀려도
+ * 판단이 어긋나지 않게 기기 시계(Date.now)는 토큰을 읽지 못할 때만 쓴다.
+ * 화면 단계의 안내용 확인이다. 실제 저장 허용 여부(2단계 확인 포함)는 Supabase Auth 서버가 정한다.
+ */
 export function isRecoverySession(
   methods: readonly AuthMethodEntry[] | null | undefined,
-  now: number = Date.now()
+  referenceSeconds: number = Date.now() / 1000
 ): boolean {
-  const nowSeconds = now / 1000
   const window = RECOVERY_LINK_HOURS * 3600
   return (methods ?? []).some(
     entry =>
       RECOVERY_METHODS.has(entry.method) &&
       typeof entry.timestamp === 'number' &&
-      nowSeconds - entry.timestamp <= window &&
-      // 시계가 약간 어긋나도 받아들이되, 먼 미래 시각은 믿지 않는다
-      entry.timestamp - nowSeconds <= 300
+      referenceSeconds - entry.timestamp <= window
   )
+}
+
+/** 세션 토큰(JWT)의 발급 시각(초, 서버 시계). 읽지 못하면 undefined */
+export function tokenIssuedAt(accessToken: string | null | undefined): number | undefined {
+  try {
+    const payload = accessToken?.split('.')[1]
+    if (!payload) return undefined
+    const json = JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/')))
+    return typeof json.iat === 'number' ? json.iat : undefined
+  } catch {
+    return undefined
+  }
 }

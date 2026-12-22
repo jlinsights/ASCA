@@ -1,1 +1,1 @@
-🧭 Sign-in puts fields and button first; plain same-browser wording in 4 languages
+🕰️ Judge the recovery window by server token time and cover admin TOTP after recovery end to end

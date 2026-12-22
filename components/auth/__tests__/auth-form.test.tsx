@@ -102,6 +102,7 @@ it('requires registered MFA before changing a recovered account password', async
         data: { user: { id: 'recovered-user', email: 'recovered@example.test' } },
         error: null,
       }),
+      getSession: async () => ({ data: { session: null }, error: null }),
       mfa: {
         getAuthenticatorAssuranceLevel: async () => ({
           data: {
@@ -137,6 +138,7 @@ it('guides the new password entry and confirms the save on the same screen', asy
         data: { user: { id: 'recovered-user', email: 'recovered@example.test' } },
         error: null,
       }),
+      getSession: async () => ({ data: { session: null }, error: null }),
       mfa: {
         getAuthenticatorAssuranceLevel: async () => ({
           data: {
@@ -176,6 +178,7 @@ it('accepts an 8-character new password and rejects a 7-character one', async ()
         data: { user: { id: 'recovered-user', email: 'recovered@example.test' } },
         error: null,
       }),
+      getSession: async () => ({ data: { session: null }, error: null }),
       mfa: {
         getAuthenticatorAssuranceLevel: async () => ({
           data: {
