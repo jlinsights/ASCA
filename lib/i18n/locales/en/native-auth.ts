@@ -136,6 +136,16 @@ const nativeAuth: Record<string, string> = {
   authNativeResetBackToAccount: 'Back to my artist space',
   authNativeResetCheckFailed:
     'We could not check your email confirmation because of a connection problem. Your password has not changed.',
+  authNativeCodeTitle: 'Reading the email on another device?',
+  authNativeCodeBody:
+    'For security, the button in the email opens only in the browser that shows this page now. If you are reading the email on another device, such as a phone, or in a different internet app, do not press the button. Enter the 6-digit code from the email below instead.',
+  authNativeCodeLabel: '6-digit code from the email',
+  authNativeCodeSubmit: 'Confirm code',
+  authNativeCodeFormat: 'Enter the 6 digits shown in the email.',
+  authNativeCodeInvalid:
+    'The code does not match, is more than 1 hour old, or has already been used. If you received several emails, enter the code from the latest one. If it still fails, request the email again.',
+  authNativeCodeTooMany:
+    'Too many attempts. Try again in a few minutes or request the email again.',
 }
 
 export default nativeAuth

@@ -133,6 +133,16 @@ const nativeAuth: Record<string, string> = {
   authNativeResetBackToAccount: '作家スペースに戻る',
   authNativeResetCheckFailed:
     '接続の問題でメールの確認状態を調べられませんでした。パスワードは変更されていません。',
+  authNativeCodeTitle: '別の端末でメールをご覧ですか？',
+  authNativeCodeBody:
+    'セキュリティのため、メールのボタンはいまこの画面を開いているブラウザでのみ開きます。スマートフォンなど別の端末や別のインターネットアプリでメールをご覧の場合は、ボタンを押さずに、メールに記載された6桁の認証番号を下に入力してください。',
+  authNativeCodeLabel: 'メールの6桁の認証番号',
+  authNativeCodeSubmit: '認証番号を確認',
+  authNativeCodeFormat: 'メールに記載された6桁の数字を入力してください。',
+  authNativeCodeInvalid:
+    '認証番号が一致しないか、1時間を過ぎたか、すでに使用された番号です。メールを複数受け取った場合は最後に届いたメールの番号を入力し、それでも使えない場合は案内メールを再度受け取ってください。',
+  authNativeCodeTooMany:
+    '入力回数が多すぎます。数分後に再度入力するか、案内メールを再度受け取ってください。',
 }
 
 export default nativeAuth

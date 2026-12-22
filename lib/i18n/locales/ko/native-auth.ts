@@ -137,6 +137,16 @@ const nativeAuth: Record<string, string> = {
   authNativeResetBackToAccount: '내 작가 공간으로 돌아가기',
   authNativeResetCheckFailed:
     '연결 문제로 메일 확인 상태를 살피지 못했습니다. 비밀번호는 바뀌지 않았습니다.',
+  authNativeCodeTitle: '다른 기기에서 메일을 보시나요?',
+  authNativeCodeBody:
+    '메일 속 버튼은 보안을 위해 지금 이 화면을 연 브라우저에서만 열립니다. 휴대전화 등 다른 기기나 다른 인터넷 앱에서 메일을 보고 계시면 버튼을 누르지 말고, 메일에 적힌 6자리 인증번호를 아래에 입력해 주세요.',
+  authNativeCodeLabel: '메일의 6자리 인증번호',
+  authNativeCodeSubmit: '인증번호 확인',
+  authNativeCodeFormat: '메일에 적힌 숫자 6자리를 입력해 주세요.',
+  authNativeCodeInvalid:
+    '인증번호가 맞지 않거나, 1시간이 지났거나, 이미 사용한 번호입니다. 메일을 다시 받으셨다면 가장 나중에 온 메일의 번호를 입력하고, 그래도 안 되면 안내 메일을 다시 받아 주세요.',
+  authNativeCodeTooMany:
+    '입력이 너무 많았습니다. 몇 분 뒤 다시 입력하거나 안내 메일을 다시 받아 주세요.',
 }
 
 export default nativeAuth

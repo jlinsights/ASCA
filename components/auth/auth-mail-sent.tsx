@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useLanguage } from '@/contexts/language-context'
 import { RECOVERY_EMAIL_SUBJECT } from '@/lib/auth/recovery-email'
 import { Button } from '@/components/ui/button'
+import { RecoveryCodeEntry, recoveryCodeEnabled } from './recovery-code'
 
 // 메일은 보통 1분 안에 온다. 이만큼 기다려도 화면에 머물러 있으면 '메일이 안 오나요?'를 스스로 펼쳐 보인다
 // (접힌 도움말을 찾지 못하는 분이 많다).
@@ -77,6 +78,7 @@ export function AuthMailSent({
               <strong>{t('authNativeLatestMail')}</strong>
             </p>
           )}
+          {recoveryCodeEnabled() && <RecoveryCodeEntry email={email} />}
         </>
       ) : (
         <>

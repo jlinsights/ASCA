@@ -22,6 +22,15 @@ function admin() {
   )
 }
 async function recoveryLink(email: string) {
+  return (await recoveryMail(email)).link
+}
+/** 메일 속 6자리 인증번호. 화면·기록에 남기지 않고 입력에만 쓴다. */
+async function recoveryCode(email: string) {
+  const code = (await recoveryMail(email)).html.match(/letter-spacing:6px">(\d{6})</)?.[1]
+  if (!code) throw Error('Local recovery code missing')
+  return code
+}
+async function recoveryMail(email: string) {
   const mailbox = localUrl(process.env.AUTH_E2E_MAIL_URL)
   for (let i = 0; i < 60; i++) {
     const response = await fetch(new URL('/api/v1/messages', mailbox))
@@ -36,7 +45,7 @@ async function recoveryLink(email: string) {
       const link = html.match(/https?:\/\/[^\s"<>]+\/auth\/v1\/verify\?[^\s"<>]+/)?.[0]
       if (!link) throw Error('Local recovery link missing')
       localUrl(link)
-      return link as string
+      return { link: link as string, html: html as string }
     }
     await new Promise(resolve => setTimeout(resolve, 250))
   }
@@ -110,6 +119,50 @@ test('기존 회원: 로그인 실패 → 메일 → 새 비밀번호 → 로그
     const session = await page.request.get('/api/auth/session')
     expect(session.ok()).toBeTruthy()
     expect((await session.json()).account.id).toBe(data.user!.id)
+  } finally {
+    await client.auth.admin.deleteUser(data.user!.id)
+  }
+})
+
+test('다른 기기에서 메일을 보는 회원: 6자리 인증번호로 새 비밀번호 저장', async ({ page }) => {
+  const email = `code-${randomUUID()}@example.test`
+  const client = admin()
+  const { data, error } = await client.auth.admin.createUser({
+    email,
+    password: `Old-${randomUUID()}!`,
+    email_confirm: true,
+  })
+  expect(error).toBeNull()
+  try {
+    await page.goto('/forgot-password')
+    await page.getByLabel('이메일', { exact: true }).fill(email)
+    await page.getByRole('button', { name: '비밀번호 재설정 메일 보내기', exact: true }).click()
+    await expect(page.getByRole('heading', { name: '안내 메일을 확인해 주세요' })).toBeFocused()
+    const codeField = page.getByLabel('메일의 6자리 인증번호', { exact: true })
+    // 틀린 번호는 거절하고, 계정이 있는지는 드러내지 않는다
+    await codeField.fill('000000')
+    await page.getByRole('button', { name: '인증번호 확인', exact: true }).click()
+    await expect(page.locator('.asca-auth [role="alert"]')).toContainText('가장 나중에 온 메일')
+    await codeField.fill(await recoveryCode(email))
+    await page.getByRole('button', { name: '인증번호 확인', exact: true }).click()
+    await expect(page).toHaveURL(/\/reset-password$/)
+    await expect(page.getByText(email, { exact: true })).toBeVisible()
+    const nextPassword = `Code-password-${randomUUID()}!`
+    await page.getByLabel('새 비밀번호', { exact: true }).fill(nextPassword)
+    await page.getByLabel('새 비밀번호 다시 입력', { exact: true }).fill(nextPassword)
+    await page.getByRole('button', { name: '새 비밀번호 저장', exact: true }).click()
+    await expect(page.getByRole('heading', { name: '새 비밀번호가 저장되었습니다.' })).toBeFocused()
+    // 새 비밀번호로 다른 브라우저에서 로그인된다
+    const fresh = createClient(
+      localUrl(process.env.AUTH_E2E_API_URL).toString(),
+      process.env.AUTH_E2E_ANON_KEY!,
+      { auth: { persistSession: false } }
+    )
+    const { error: signInError } = await fresh.auth.signInWithPassword({
+      email,
+      password: nextPassword,
+    })
+    expect(signInError).toBeNull()
   } finally {
     await client.auth.admin.deleteUser(data.user!.id)
   }

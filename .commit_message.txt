@@ -1,1 +1,1 @@
-🔐 Reset password page shows only one state at a time and accepts only an email-confirmed session
+🔢 Optional 6-digit recovery code (Supabase verifyOtp) for members reading the email on another device, behind a flag

@@ -117,6 +117,15 @@ const nativeAuth: Record<string, string> = {
     '為避免變更到其他帳號的密碼，必須先透過電子郵件確認本人後才能儲存新密碼。如需變更密碼，請在下方取得說明郵件。',
   authNativeResetBackToAccount: '返回我的藝術家空間',
   authNativeResetCheckFailed: '因連線問題無法確認郵件驗證狀態。您的密碼尚未變更。',
+  authNativeCodeTitle: '在其他裝置上查看郵件嗎？',
+  authNativeCodeBody:
+    '基於安全考量，郵件中的按鈕只能在目前開啟此畫面的瀏覽器中開啟。如果您在手機等其他裝置或其他網路應用程式中查看郵件，請不要按按鈕，改在下方輸入郵件中的6位數驗證碼。',
+  authNativeCodeLabel: '郵件中的6位數驗證碼',
+  authNativeCodeSubmit: '確認驗證碼',
+  authNativeCodeFormat: '請輸入郵件中的6位數字。',
+  authNativeCodeInvalid:
+    '驗證碼不符、已超過1小時，或已經使用過。若收到多封郵件，請輸入最後一封郵件中的驗證碼；如仍無法使用，請重新取得說明郵件。',
+  authNativeCodeTooMany: '輸入次數過多。請數分鐘後再試，或重新取得說明郵件。',
 }
 
 export default nativeAuth
