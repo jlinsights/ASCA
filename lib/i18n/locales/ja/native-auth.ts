@@ -3,7 +3,7 @@ const nativeAuth: Record<string, string> = {
   authNativeReturningTitle: '旧ホームページのパスワードは引き継がれていません。',
   authNativeReturningSignup: '旧ホームページの会員でしたか？',
   authNativeReturningBody:
-    '新しいホームページを初めて利用する方は、先にアカウントを作成してください。すでに登録済みの方は、パスワードを再設定できます。',
+    '新しいホームページを初めてお使いの方は「アカウント作成」、すでに新しいアカウントを作成済みの方は「パスワードを新しく作る」を押してください。',
   authNativeNewPassword: 'パスワードを新しく作る',
   authNativeExisting:
     'すでにアカウントがあるメールの場合は、再登録せずパスワードを新しく作ってください。',
@@ -14,7 +14,7 @@ const nativeAuth: Record<string, string> = {
   authNativeMailSubject: '次の件名のメールを探してください：',
   authNativeMailOpen: 'メール内の「新しいパスワードを作る」ボタンを押してください。',
   authNativeMailExpiry:
-    'リンクは1時間以内に1回だけ使えます。いまこの画面を開いている端末でメールを開いてください。',
+    'リンクは1時間のあいだ一度だけ使えます。いまこの画面を開いている端末と同じインターネットアプリ（ブラウザ）でメールのボタンを押してください。',
   authNativeSignupMail:
     'メール内の登録確認ボタンから作家スペースに入れます。メールを申請したブラウザで開いてください。',
   authNativeMailMissing: 'メールが届きませんか？',
@@ -107,7 +107,7 @@ const nativeAuth: Record<string, string> = {
   authNativeBeforeStep2: '届いたメールの「新しいパスワードを作成」ボタンを押します。',
   authNativeBeforeStep3: '開いた画面で新しいパスワードを2回入力して保存します。',
   authNativeSameDevice:
-    'メールのボタンは、いまこの画面を開いている端末で押してください。パソコンで申請した場合はパソコンで、スマートフォンで申請した場合はそのスマートフォンで開いてください。',
+    'メールのボタンは、いまこの画面を開いている端末の同じインターネットアプリ（ブラウザ）で押してください。セキュリティのため、メールを申請したブラウザだけがこのボタンを開けます。例：パソコンのChromeで申請した場合はそのパソコンのChromeで、スマートフォンのSamsung Internetで申請した場合はそのスマートフォンのSamsung Internetで開いてください。',
   authNativeMailStillWaiting: 'まだメールが届いていない場合は、下を順に確認してください。',
   authNativeLatestMail:
     'メールを再送した場合は、最後に届いたメールのボタンを押してください。先に届いたメールのボタンは使えません。',
@@ -117,7 +117,7 @@ const nativeAuth: Record<string, string> = {
   authNativeLinkFailedBody:
     'ご心配はいりません。下で新しいリンクを受け取れば続けられます。リンクが開かない主な理由は次のとおりです。',
   authNativeLinkCauseDevice:
-    '申請した端末と別の端末、またはスマートフォンのメールアプリでボタンを押した場合',
+    '申請したところとは別の端末や別のインターネットアプリ（例：スマートフォンのメールアプリ内の画面）でボタンを押した場合',
   authNativeLinkCauseTime: 'メールが届いてから1時間が過ぎた場合',
   authNativeLinkCauseUsed: 'すでに一度押したリンクの場合',
   authNativeLinkCauseOld: 'メールを何度か受け取り、先に届いたメールのボタンを押した場合',

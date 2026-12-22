@@ -348,3 +348,20 @@ describe('돌아올 주소(next) — 작가 페이지에서 온 방문자', () =
     )
   })
 })
+
+it('puts the sign-in fields and button before the returning-member notice', () => {
+  show('sign-in')
+  const email = screen.getByLabelText('이메일')
+  const button = screen.getByRole('button', { name: '로그인' })
+  const notice = screen.getByText('예전 홈페이지에서 쓰시던 비밀번호는 옮겨지지 않았습니다.')
+  const follows = (a: Node, b: Node) =>
+    Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)
+  expect(follows(email, button)).toBe(true)
+  expect(follows(button, notice)).toBe(true)
+  // 계정 만들기와 비밀번호 새로 만들기는 따로 고를 수 있다
+  expect(screen.getByRole('link', { name: '계정 만들기 →' })).toHaveAttribute('href', '/sign-up')
+  expect(screen.getByRole('link', { name: '비밀번호 새로 만들기 →' })).toHaveAttribute(
+    'href',
+    '/forgot-password'
+  )
+})

@@ -65,7 +65,9 @@ describe('비밀번호 찾기 — 메일 보내기 전과 후', () => {
   it('보내기 전에 차례와 "같은 기기에서 여세요"를 먼저 보여 준다', () => {
     show('forgot')
     expect(screen.getByRole('heading', { name: '이렇게 진행됩니다' })).toBeInTheDocument()
-    expect(screen.getByText(/지금 이 화면을 연 기기에서 눌러 주세요/)).toBeInTheDocument()
+    // 같은 기기뿐 아니라 같은 브라우저여야 하는 이유까지 쉬운 말로 알린다
+    const sameBrowser = screen.getByText(/같은 인터넷 앱\(브라우저\)에서 눌러 주세요/)
+    expect(sameBrowser).toHaveTextContent('메일을 요청한 브라우저만')
   })
 
   it('3분이 지나도 화면에 있으면 "메일이 안 오나요?"를 스스로 펼친다', async () => {

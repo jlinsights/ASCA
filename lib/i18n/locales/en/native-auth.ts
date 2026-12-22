@@ -3,7 +3,7 @@ const nativeAuth: Record<string, string> = {
   authNativeReturningTitle: 'Passwords from our previous website have not been transferred.',
   authNativeReturningSignup: 'Were you a member of our previous website?',
   authNativeReturningBody:
-    'If this is your first visit to the new website, create an account first. If you already registered here, you can create a new password.',
+    'New to this website? Choose “Create account”. Already made a new account? Choose “Create a new password”.',
   authNativeNewPassword: 'Create a new password',
   authNativeExisting:
     'If this email already has an account, create a new password instead of signing up again.',
@@ -14,7 +14,7 @@ const nativeAuth: Record<string, string> = {
   authNativeMailSubject: 'Look for an email with this subject:',
   authNativeMailOpen: 'Select the “Create a new password” button in the email.',
   authNativeMailExpiry:
-    'The link works once within one hour. Open the email on the device you are using now.',
+    'The link works once, for 1 hour. Press the button in the email on this device, in the same internet app (browser) that shows this page.',
   authNativeSignupMail:
     'Use the confirmation button in the email to enter your artist space. Open it in the browser where you requested the email.',
   authNativeMailMissing: 'Has the email not arrived?',
@@ -110,7 +110,7 @@ const nativeAuth: Record<string, string> = {
   authNativeBeforeStep2: 'In the email you receive, press the ‘Create a new password’ button.',
   authNativeBeforeStep3: 'On the page that opens, enter your new password twice and save it.',
   authNativeSameDevice:
-    'Press the button in the email on the device that shows this page now. If you asked on a computer, open it on that computer; if you asked on a phone, open it on that phone.',
+    'Press the button in the email on this device, in the same internet app (browser) that shows this page now. For security, only the browser that asked for the email can open the button. For example, if you asked in Chrome on a computer, open it in Chrome on that computer; if you asked in Samsung Internet on a phone, open it in Samsung Internet on that phone.',
   authNativeMailStillWaiting:
     'If the email has not arrived yet, please check the steps below in order.',
   authNativeLatestMail:
@@ -121,7 +121,7 @@ const nativeAuth: Record<string, string> = {
   authNativeLinkFailedBody:
     'There is no need to worry. Get a new link below and you can continue. These are the usual reasons a link does not open:',
   authNativeLinkCauseDevice:
-    'The button was pressed on a different device, or in a phone’s mail app',
+    'The button was pressed on a different device or in a different internet app from where you asked (for example, inside a phone mail app)',
   authNativeLinkCauseTime: 'More than one hour has passed since the email arrived',
   authNativeLinkCauseUsed: 'The link was already used once',
   authNativeLinkCauseOld: 'You asked for several emails and pressed the button in an earlier one',

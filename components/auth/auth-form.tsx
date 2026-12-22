@@ -331,19 +331,12 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
 
   return (
     <form onSubmit={submit} noValidate className='space-y-5' aria-busy={busy}>
-      {(mode === 'sign-in' || signup) && (
-        <div
-          className={`asca-auth__returning ${failures >= 5 ? 'asca-auth__returning--emphasis' : ''}`}
-        >
+      {signup && (
+        <div className='asca-auth__returning'>
           <p>
-            <strong>{t(signup ? 'authNativeReturningSignup' : 'authNativeReturningTitle')}</strong>
+            <strong>{t('authNativeReturningSignup')}</strong>
           </p>
           <p>{t('authNativeReturningBody')}</p>
-          {!signup && (
-            <Link href={keepNext('/sign-up')} onClick={keepEmail} className='asca-auth__link block'>
-              {t('authNativeSignUp')} →
-            </Link>
-          )}
           <Link {...toRecovery} className='asca-auth__link'>
             {t('authNativeNewPassword')} →
           </Link>
@@ -506,6 +499,24 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
       <Button type='submit' disabled={busy} className='w-full'>
         {t(busy ? 'authNativeBusy' : SUBMIT_LABEL_KEY[mode])}
       </Button>
+      {mode === 'sign-in' && (
+        // 입력란과 로그인 버튼을 먼저 보이고, 예전 홈페이지 회원 안내는 짧게 아래에 둔다.
+        // 로그인에 여러 번 실패하면 이 안내를 강조한다.
+        <div
+          className={`asca-auth__returning ${failures >= 5 ? 'asca-auth__returning--emphasis' : ''}`}
+        >
+          <p>
+            <strong>{t('authNativeReturningTitle')}</strong>
+          </p>
+          <p>{t('authNativeReturningBody')}</p>
+          <Link href={keepNext('/sign-up')} onClick={keepEmail} className='asca-auth__link block'>
+            {t('authNativeSignUp')} →
+          </Link>
+          <Link {...toRecovery} className='asca-auth__link block'>
+            {t('authNativeNewPassword')} →
+          </Link>
+        </div>
+      )}
       {(mode === 'forgot' || mode === 'reset') && (
         <Link className='asca-auth__link block' href='/sign-in'>
           {t('authNativeBack')}

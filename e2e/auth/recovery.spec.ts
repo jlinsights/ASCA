@@ -124,7 +124,9 @@ test('기존 회원: 로그인 실패 → 메일 → 새 비밀번호 → 로그
   }
 })
 
-test('다른 기기에서 메일을 보는 회원: 6자리 인증번호로 새 비밀번호 저장', async ({ page }) => {
+test('다른 기기에서 메일을 보는 회원: 6자리 인증번호로 새 비밀번호 저장', async ({
+  page,
+}, testInfo) => {
   const email = `code-${randomUUID()}@example.test`
   const client = admin()
   const { data, error } = await client.auth.admin.createUser({
@@ -139,6 +141,8 @@ test('다른 기기에서 메일을 보는 회원: 6자리 인증번호로 새 �
     await page.getByRole('button', { name: '비밀번호 재설정 메일 보내기', exact: true }).click()
     await expect(page.getByRole('heading', { name: '안내 메일을 확인해 주세요' })).toBeFocused()
     const codeField = page.getByLabel('메일의 6자리 인증번호', { exact: true })
+    // 가상 계정·토큰 없는 주소에서만 화면을 남긴다
+    await page.screenshot({ path: testInfo.outputPath('mail-sent-code.png'), fullPage: true })
     // 틀린 번호는 거절하고, 계정이 있는지는 드러내지 않는다
     await codeField.fill('000000')
     await page.getByRole('button', { name: '인증번호 확인', exact: true }).click()
@@ -147,6 +151,7 @@ test('다른 기기에서 메일을 보는 회원: 6자리 인증번호로 새 �
     await page.getByRole('button', { name: '인증번호 확인', exact: true }).click()
     await expect(page).toHaveURL(/\/reset-password$/)
     await expect(page.getByText(email, { exact: true })).toBeVisible()
+    await page.screenshot({ path: testInfo.outputPath('reset-ready.png'), fullPage: true })
     const nextPassword = `Code-password-${randomUUID()}!`
     await page.getByLabel('새 비밀번호', { exact: true }).fill(nextPassword)
     await page.getByLabel('새 비밀번호 다시 입력', { exact: true }).fill(nextPassword)

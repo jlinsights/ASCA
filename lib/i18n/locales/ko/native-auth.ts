@@ -3,7 +3,7 @@ const nativeAuth: Record<string, string> = {
   authNativeReturningTitle: '예전 홈페이지에서 쓰시던 비밀번호는 옮겨지지 않았습니다.',
   authNativeReturningSignup: '예전 홈페이지 회원이셨나요?',
   authNativeReturningBody:
-    '새 홈페이지를 처음 이용하시면 계정 만들기를 먼저 진행해 주세요. 이미 새 계정을 만드셨다면 비밀번호 새로 만들기를 이용할 수 있습니다.',
+    '새 홈페이지를 처음 쓰시면 ‘계정 만들기’, 이미 새 계정을 만드셨다면 ‘비밀번호 새로 만들기’를 누르세요.',
   authNativeNewPassword: '비밀번호 새로 만들기',
   authNativeExisting:
     '이미 계정이 있는 이메일이라면 새로 가입하지 말고 비밀번호 새로 만들기를 이용해 주세요.',
@@ -15,7 +15,7 @@ const nativeAuth: Record<string, string> = {
   authNativeMailSubject: '다음 제목의 메일을 찾으세요:',
   authNativeMailOpen: '메일 안의 ‘새 비밀번호 만들기’ 버튼을 누르세요.',
   authNativeMailExpiry:
-    '링크는 1시간 동안 한 번만 쓸 수 있습니다. 지금 이 화면을 연 기기에서 메일을 열어 주세요.',
+    '링크는 1시간 동안 한 번만 쓸 수 있습니다. 지금 이 화면을 연 기기와 같은 인터넷 앱(브라우저)에서 메일의 버튼을 눌러 주세요.',
   authNativeSignupMail:
     '가입 확인 메일의 버튼을 누르면 내 작가 공간으로 들어갑니다. 메일을 요청한 브라우저에서 열어 주세요.',
   authNativeMailMissing: '메일이 안 오나요?',
@@ -112,7 +112,7 @@ const nativeAuth: Record<string, string> = {
   authNativeBeforeStep2: '받은 메일의 ‘새 비밀번호 만들기’ 버튼을 누릅니다.',
   authNativeBeforeStep3: '열린 화면에서 새 비밀번호를 두 번 입력하고 저장합니다.',
   authNativeSameDevice:
-    '메일 속 버튼은 지금 이 화면을 연 기기에서 눌러 주세요. 컴퓨터에서 요청했다면 컴퓨터에서, 휴대전화에서 요청했다면 그 휴대전화에서 여세요.',
+    '메일 속 버튼은 지금 이 화면을 연 기기의 같은 인터넷 앱(브라우저)에서 눌러 주세요. 보안을 위해, 메일을 요청한 브라우저만 이 버튼을 열 수 있습니다. 예: 컴퓨터의 크롬에서 요청했다면 그 컴퓨터의 크롬에서, 휴대전화의 삼성 인터넷에서 요청했다면 그 휴대전화의 삼성 인터넷에서 여세요.',
   authNativeMailStillWaiting: '아직 메일이 오지 않았다면 아래를 차례로 확인해 주세요.',
   authNativeLatestMail:
     '메일을 다시 받으셨다면 가장 나중에 온 메일의 버튼을 눌러 주세요. 먼저 온 메일의 버튼은 더 이상 열리지 않습니다.',
@@ -122,7 +122,7 @@ const nativeAuth: Record<string, string> = {
   authNativeLinkFailedBody:
     '걱정하지 않으셔도 됩니다. 아래에서 새 링크를 받으면 다시 진행할 수 있습니다. 링크가 열리지 않는 흔한 경우는 다음과 같습니다.',
   authNativeLinkCauseDevice:
-    '메일을 요청한 기기와 다른 기기, 또는 휴대전화 메일 앱에서 버튼을 누른 경우',
+    '메일을 요청한 곳과 다른 기기나 다른 인터넷 앱(예: 휴대전화 메일 앱 안의 화면)에서 버튼을 누른 경우',
   authNativeLinkCauseTime: '메일을 받은 지 1시간이 지난 경우',
   authNativeLinkCauseUsed: '이미 한 번 누른 링크인 경우',
   authNativeLinkCauseOld: '메일을 여러 번 받고 먼저 온 메일의 버튼을 누른 경우',
