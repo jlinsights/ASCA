@@ -53,7 +53,7 @@ const nativeAuth: Record<string, string> = {
   authNativeRecover: '再設定メールを送信',
   authNativeReset: '新しいパスワードを保存',
   authNativeResetTitle: 'パスワード再設定',
-  authNativeResetLede: 'メールのリンク確認が完了しました。下に新しいパスワードを入力してください。',
+  authNativeResetLede: 'メールで本人確認をしてから、新しいパスワードを作成します。',
   authNativeForgotTitle: 'アカウントの復旧',
   authNativeForgotLede:
     '新しいホームページに登録したメールアドレスを入力してください。未登録の場合は、先にアカウントを作成してください。',
@@ -122,6 +122,17 @@ const nativeAuth: Record<string, string> = {
   authNativeLinkCauseUsed: 'すでに一度押したリンクの場合',
   authNativeLinkCauseOld: 'メールを何度か受け取り、先に届いたメールのボタンを押した場合',
   authNativeLinkFailedAction: '新しいリンクを受け取る',
+  authNativeResetChecking: 'メールの確認状態を調べています。少々お待ちください。',
+  authNativeResetReady:
+    'メールの確認が完了しました。下のアカウントの新しいパスワードを入力してください。',
+  authNativeResetAccount: 'パスワードを変更するアカウント：',
+  authNativeResetNotFromMailTitle: 'この画面はパスワード再設定メールからのみ開けます',
+  authNativeResetSignedInAs: '現在ログイン中のアカウント：',
+  authNativeResetNotFromMailBody:
+    '別のアカウントのパスワードが変わらないよう、メールで本人確認をした後にのみ新しいパスワードを保存します。パスワードを変更するには、下から案内メールを受け取ってください。',
+  authNativeResetBackToAccount: '作家スペースに戻る',
+  authNativeResetCheckFailed:
+    '接続の問題でメールの確認状態を調べられませんでした。パスワードは変更されていません。',
 }
 
 export default nativeAuth

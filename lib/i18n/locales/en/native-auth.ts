@@ -55,7 +55,7 @@ const nativeAuth: Record<string, string> = {
   authNativeRecover: 'Send password reset email',
   authNativeReset: 'Save new password',
   authNativeResetTitle: 'Reset your password',
-  authNativeResetLede: 'Your email link is confirmed. Enter your new password below.',
+  authNativeResetLede: 'Confirm it is you by email, then create a new password.',
   authNativeForgotTitle: 'Recover your account',
   authNativeForgotLede:
     'Enter the email used for your new website account. If you have not created an account here yet, sign up first.',
@@ -126,6 +126,16 @@ const nativeAuth: Record<string, string> = {
   authNativeLinkCauseUsed: 'The link was already used once',
   authNativeLinkCauseOld: 'You asked for several emails and pressed the button in an earlier one',
   authNativeLinkFailedAction: 'Get a new link',
+  authNativeResetChecking: 'Checking your email confirmation. Please wait a moment.',
+  authNativeResetReady: 'Your email is confirmed. Enter a new password for the account below.',
+  authNativeResetAccount: 'Account to update:',
+  authNativeResetNotFromMailTitle: 'This page opens only from a password recovery email',
+  authNativeResetSignedInAs: 'Currently signed in as:',
+  authNativeResetNotFromMailBody:
+    'To keep another account’s password from being changed, a new password is saved only after you confirm by email. To change your password, request a recovery email below.',
+  authNativeResetBackToAccount: 'Back to my artist space',
+  authNativeResetCheckFailed:
+    'We could not check your email confirmation because of a connection problem. Your password has not changed.',
 }
 
 export default nativeAuth

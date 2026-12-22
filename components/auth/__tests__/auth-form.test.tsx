@@ -29,6 +29,9 @@ function show(mode: 'sign-in' | 'sign-up' | 'forgot' | 'reset', language = 'ko')
     </LanguageProvider>
   )
 }
+function recoveredNow() {
+  return [{ method: 'recovery', timestamp: Math.floor(Date.now() / 1000) }]
+}
 function type(label: string, value: string) {
   fireEvent.change(screen.getByLabelText(label), { target: { value } })
 }
@@ -95,10 +98,17 @@ it('requires registered MFA before changing a recovered account password', async
   const updateUser = jest.fn()
   jest.mocked(createAuthBrowserClient).mockReturnValue({
     auth: {
-      getUser: async () => ({ data: { user: { id: 'recovered-user' } }, error: null }),
+      getUser: async () => ({
+        data: { user: { id: 'recovered-user', email: 'recovered@example.test' } },
+        error: null,
+      }),
       mfa: {
         getAuthenticatorAssuranceLevel: async () => ({
-          data: { currentLevel: 'aal1', nextLevel: 'aal2' },
+          data: {
+            currentLevel: 'aal1',
+            nextLevel: 'aal2',
+            currentAuthenticationMethods: recoveredNow(),
+          },
           error: null,
         }),
       },
@@ -106,6 +116,7 @@ it('requires registered MFA before changing a recovered account password', async
     },
   } as any)
   const { container } = show('reset')
+  await screen.findByLabelText('새 비밀번호', { exact: true })
   type('새 비밀번호', 'a-secure-passphrase')
   type('새 비밀번호 다시 입력', 'a-secure-passphrase')
   fireEvent.submit(container.querySelector('form')!)
@@ -122,10 +133,17 @@ it('guides the new password entry and confirms the save on the same screen', asy
   const updateUser = jest.fn().mockResolvedValue({ error: null })
   jest.mocked(createAuthBrowserClient).mockReturnValue({
     auth: {
-      getUser: async () => ({ data: { user: { id: 'recovered-user' } }, error: null }),
+      getUser: async () => ({
+        data: { user: { id: 'recovered-user', email: 'recovered@example.test' } },
+        error: null,
+      }),
       mfa: {
         getAuthenticatorAssuranceLevel: async () => ({
-          data: { currentLevel: 'aal1', nextLevel: 'aal1' },
+          data: {
+            currentLevel: 'aal1',
+            nextLevel: 'aal1',
+            currentAuthenticationMethods: recoveredNow(),
+          },
           error: null,
         }),
       },
@@ -133,6 +151,7 @@ it('guides the new password entry and confirms the save on the same screen', asy
     },
   } as any)
   const { container } = show('reset')
+  await screen.findByLabelText('새 비밀번호', { exact: true })
   expect(screen.getByText('새 비밀번호를 8자 이상으로 입력하세요.')).toBeInTheDocument()
   expect(screen.getByText('‘새 비밀번호 저장’ 버튼을 누르세요.')).toBeInTheDocument()
   type('새 비밀번호', 'a-secure-passphrase')
@@ -153,10 +172,17 @@ it('accepts an 8-character new password and rejects a 7-character one', async ()
   const updateUser = jest.fn().mockResolvedValue({ error: null })
   jest.mocked(createAuthBrowserClient).mockReturnValue({
     auth: {
-      getUser: async () => ({ data: { user: { id: 'recovered-user' } }, error: null }),
+      getUser: async () => ({
+        data: { user: { id: 'recovered-user', email: 'recovered@example.test' } },
+        error: null,
+      }),
       mfa: {
         getAuthenticatorAssuranceLevel: async () => ({
-          data: { currentLevel: 'aal1', nextLevel: 'aal1' },
+          data: {
+            currentLevel: 'aal1',
+            nextLevel: 'aal1',
+            currentAuthenticationMethods: recoveredNow(),
+          },
           error: null,
         }),
       },
@@ -164,6 +190,7 @@ it('accepts an 8-character new password and rejects a 7-character one', async ()
     },
   } as any)
   const { container } = show('reset')
+  await screen.findByLabelText('새 비밀번호', { exact: true })
   type('새 비밀번호', 'brush07')
   type('새 비밀번호 다시 입력', 'brush07')
   fireEvent.submit(container.querySelector('form')!)

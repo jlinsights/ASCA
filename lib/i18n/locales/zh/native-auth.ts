@@ -46,7 +46,7 @@ const nativeAuth: Record<string, string> = {
   authNativeRecover: '寄送密碼重設郵件',
   authNativeReset: '儲存新密碼',
   authNativeResetTitle: '重設密碼',
-  authNativeResetLede: '郵件連結已確認。請在下方輸入新密碼。',
+  authNativeResetLede: '先透過電子郵件確認本人，再建立新密碼。',
   authNativeForgotTitle: '帳號復原',
   authNativeForgotLede: '請輸入新網站帳號的註冊電子郵件。若尚未建立帳號，請先註冊。',
   authNativePasswordHint: '新密碼請使用至少8個字元。',
@@ -108,6 +108,15 @@ const nativeAuth: Record<string, string> = {
   authNativeLinkCauseUsed: '連結已使用過一次',
   authNativeLinkCauseOld: '收到多封郵件，卻按了較早那封郵件的按鈕',
   authNativeLinkFailedAction: '取得新連結',
+  authNativeResetChecking: '正在確認郵件驗證狀態，請稍候。',
+  authNativeResetReady: '郵件確認已完成。請為下方帳號輸入新密碼。',
+  authNativeResetAccount: '要變更密碼的帳號：',
+  authNativeResetNotFromMailTitle: '此畫面只能從密碼重設郵件開啟',
+  authNativeResetSignedInAs: '目前登入的帳號：',
+  authNativeResetNotFromMailBody:
+    '為避免變更到其他帳號的密碼，必須先透過電子郵件確認本人後才能儲存新密碼。如需變更密碼，請在下方取得說明郵件。',
+  authNativeResetBackToAccount: '返回我的藝術家空間',
+  authNativeResetCheckFailed: '因連線問題無法確認郵件驗證狀態。您的密碼尚未變更。',
 }
 
 export default nativeAuth

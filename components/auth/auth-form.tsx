@@ -15,10 +15,13 @@ import { AuthMailSent } from './auth-mail-sent'
 import { AuthPasswordSaved } from './auth-password-saved'
 import { PasswordField } from './password-field'
 import {
+  checkRecoverySession,
   RecoveryBeforeSend,
+  RecoveryCheckFailed,
   RecoveryLinkFailed,
+  RecoveryNotFromMail,
   ResetSteps,
-  useRecoverySessionMissing,
+  useRecoveryState,
 } from './recovery-guides'
 import { TypingHint } from './typing-hints'
 import { handOffEmail, savedRecoveryEmail, takeHandedOffEmail } from './email-handoff'
@@ -78,7 +81,8 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
     if (initial) setEmail(initial)
   }, [mode])
 
-  const sessionMissing = useRecoverySessionMissing(mode === 'reset')
+  // 재설정 화면: 메일 확인 세션이 확인되기 전에는 양식도 성공 안내도 보이지 않는다
+  const recovery = useRecoveryState(mode === 'reset')
 
   useEffect(() => {
     if (sent) confirmationTitle.current?.focus()
@@ -198,9 +202,10 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
         }
         showSent('signup')
       } else if (mode === 'reset') {
-        const { data, error: sessionError } = await client.auth.getUser()
-        if (sessionError || !data.user) {
-          setLinkFailed(true)
+        // 저장 직전에 다시 확인한다 — 그사이 로그아웃·다른 계정 로그인·시간 초과가 있을 수 있다
+        const current = await checkRecoverySession()
+        if (current.status !== 'ready') {
+          recovery.setState(current)
           return
         }
         const { data: level, error: levelError } =
@@ -302,15 +307,27 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
       />
     )
 
-  if (mode === 'reset' && (linkFailed || sessionMissing))
+  if (mode === 'reset' && recovery.state.status !== 'ready') {
+    const state = recovery.state
+    if (state.status === 'checking') return <p role='status'>{t('authNativeResetChecking')}</p>
     return (
       <div className='space-y-5'>
-        <RecoveryLinkFailed withAction />
-        <Link className='asca-auth__link block' href='/sign-in'>
-          {t('authNativeBack')}
+        {state.status === 'signed-in' ? (
+          <RecoveryNotFromMail email={state.email} />
+        ) : state.status === 'error' ? (
+          <RecoveryCheckFailed onRetry={recovery.retry} />
+        ) : (
+          <RecoveryLinkFailed withAction />
+        )}
+        <Link
+          className='asca-auth__link block'
+          href={state.status === 'signed-in' ? '/profile' : '/sign-in'}
+        >
+          {t(state.status === 'signed-in' ? 'authNativeResetBackToAccount' : 'authNativeBack')}
         </Link>
       </div>
     )
+  }
 
   return (
     <form onSubmit={submit} noValidate className='space-y-5' aria-busy={busy}>
@@ -333,7 +350,9 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
         </div>
       )}
       {mode === 'forgot' && (linkFailed ? <RecoveryLinkFailed /> : <RecoveryBeforeSend />)}
-      {mode === 'reset' && <ResetSteps />}
+      {mode === 'reset' && recovery.state.status === 'ready' && (
+        <ResetSteps email={recovery.state.email} />
+      )}
       {mfaRequired && (
         <div role='alert' className='space-y-2 text-destructive'>
           <p>{t('authNativeResetNotSaved')}</p>

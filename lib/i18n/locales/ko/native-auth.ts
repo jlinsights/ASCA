@@ -55,7 +55,7 @@ const nativeAuth: Record<string, string> = {
   authNativeRecover: '비밀번호 재설정 메일 보내기',
   authNativeReset: '새 비밀번호 저장',
   authNativeResetTitle: '비밀번호 재설정',
-  authNativeResetLede: '메일 링크 확인이 끝났습니다. 아래에 새 비밀번호를 입력해 주세요.',
+  authNativeResetLede: '메일로 본인 확인을 마친 뒤 새 비밀번호를 만듭니다.',
   authNativeForgotTitle: '비밀번호 새로 만들기',
   authNativeForgotLede:
     '새 홈페이지 계정을 만들 때 사용한 이메일을 입력해 주세요. 아직 계정을 만들지 않으셨다면 회원가입을 먼저 진행해 주세요.',
@@ -127,6 +127,16 @@ const nativeAuth: Record<string, string> = {
   authNativeLinkCauseUsed: '이미 한 번 누른 링크인 경우',
   authNativeLinkCauseOld: '메일을 여러 번 받고 먼저 온 메일의 버튼을 누른 경우',
   authNativeLinkFailedAction: '새 링크 받기',
+  authNativeResetChecking: '메일 확인 상태를 살피고 있습니다. 잠시만 기다려 주세요.',
+  authNativeResetReady: '메일 확인이 끝났습니다. 아래 계정의 새 비밀번호를 입력해 주세요.',
+  authNativeResetAccount: '비밀번호를 바꿀 계정:',
+  authNativeResetNotFromMailTitle: '이 화면은 비밀번호 찾기 메일로만 열 수 있습니다',
+  authNativeResetSignedInAs: '지금 로그인된 계정:',
+  authNativeResetNotFromMailBody:
+    '다른 계정의 비밀번호가 바뀌지 않도록, 메일로 본인 확인을 한 뒤에만 새 비밀번호를 저장합니다. 비밀번호를 바꾸려면 아래에서 안내 메일을 받아 주세요.',
+  authNativeResetBackToAccount: '내 작가 공간으로 돌아가기',
+  authNativeResetCheckFailed:
+    '연결 문제로 메일 확인 상태를 살피지 못했습니다. 비밀번호는 바뀌지 않았습니다.',
 }
 
 export default nativeAuth

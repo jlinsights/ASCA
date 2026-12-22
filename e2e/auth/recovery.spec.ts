@@ -91,6 +91,8 @@ test('기존 회원: 로그인 실패 → 메일 → 새 비밀번호 → 로그
     // The user's mailbox is outside the app. Follow the real local mail in the same browser for PKCE.
     await page.goto(link)
     await expect(page).toHaveURL(/\/reset-password$/)
+    // 어느 계정의 비밀번호를 바꾸는지 보여 준다
+    await expect(page.getByText(email, { exact: true })).toBeVisible()
     const nextPassword = `New-password-${randomUUID()}!`
     await tabTo(page, page.getByLabel('새 비밀번호', { exact: true }))
     await page.keyboard.type(nextPassword)
@@ -116,11 +118,41 @@ test('기존 회원: 로그인 실패 → 메일 → 새 비밀번호 → 로그
 test('링크 없이 연 새 비밀번호 화면은 입력 전에 새 링크로 이끈다', async ({ page }) => {
   await page.goto('/reset-password')
   await expect(page.locator('.asca-auth [role="alert"]')).toContainText('휴대전화 메일 앱')
+  // 성공 문구와 실패 문구가 함께 보이지 않는다
+  await expect(page.locator('.asca-auth')).not.toContainText('확인이 끝났습니다')
   await expect(page.getByLabel('새 비밀번호', { exact: true })).toHaveCount(0)
   await expect(page.getByRole('link', { name: '새 링크 받기', exact: true })).toHaveAttribute(
     'href',
     '/forgot-password'
   )
+})
+
+test('일반 로그인 상태로 연 새 비밀번호 화면은 저장 양식 대신 메일 확인으로 이끈다', async ({
+  page,
+}) => {
+  const email = `signed-in-${randomUUID()}@example.test`
+  const password = `Signed-in-${randomUUID()}!`
+  const client = admin()
+  const { data, error } = await client.auth.admin.createUser({
+    email,
+    password,
+    email_confirm: true,
+  })
+  expect(error).toBeNull()
+  try {
+    await page.goto('/sign-in')
+    await page.getByLabel('이메일', { exact: true }).fill(email)
+    await page.getByLabel('비밀번호', { exact: true }).fill(password)
+    await page.getByRole('button', { name: '로그인', exact: true }).click()
+    await expect(page).not.toHaveURL(/\/sign-in/)
+    await page.goto('/reset-password')
+    const alert = page.locator('.asca-auth [role="alert"]')
+    await expect(alert).toContainText('비밀번호 찾기 메일로만 열 수 있습니다')
+    await expect(alert).toContainText(email)
+    await expect(page.getByLabel('새 비밀번호', { exact: true })).toHaveCount(0)
+  } finally {
+    await client.auth.admin.deleteUser(data.user!.id)
+  }
 })
 
 test('만료된 재설정 링크는 새 링크 요청과 사무국 도움말로 안내', async ({ page }) => {

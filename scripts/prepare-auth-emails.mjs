@@ -17,7 +17,7 @@ if (!config.includes('[auth.email.template.recovery]'))
 if (!config.includes('additional_redirect_urls'))
   config = config.replace(
     /^(site_url\s*=.*)$/m,
-    '$1\nadditional_redirect_urls = ["http://127.0.0.1:3105/auth/callback**", "http://localhost:3105/auth/callback**"]\nminimum_password_length = 12'
+    '$1\nadditional_redirect_urls = ["http://127.0.0.1:3105/auth/callback**", "http://localhost:3105/auth/callback**"]\nminimum_password_length = 8'
   )
 await writeFile(configPath, config)
 console.log('Local recovery template prepared: Korean subject, one-hour link, office contact.')

@@ -5,32 +5,93 @@ import Link from 'next/link'
 import { useLanguage } from '@/contexts/language-context'
 import { createAuthBrowserClient } from '@/lib/auth/supabase/browser'
 import { Button } from '@/components/ui/button'
+import { isRecoverySession } from '@/lib/auth/recovery-session'
 
 /**
- * 새 비밀번호 화면은 메일 링크로만 열린다. 링크가 통하지 않았으면(로그인 세션 없음) 비밀번호를 입력하기 전에
- * 바로 알린다. 연결 오류처럼 세션 유무를 알 수 없으면 양식을 그대로 두고, 저장할 때 다시 확인한다.
+ * 새 비밀번호 화면의 상태.
+ * - checking: 메일 확인 세션을 확인하는 중 — 입력 양식도, 성공·실패 안내도 아직 보이지 않는다
+ * - ready: 메일 링크·인증번호로 막 확인된 세션 — 이 계정(email)의 새 비밀번호를 받는다
+ * - invalid: 세션이 없다(링크 없이 열었거나, 링크가 만료·사용됨)
+ * - signed-in: 로그인은 되어 있지만 메일 확인으로 들어온 세션이 아니다 — 다른 계정과 헷갈리지 않게 막는다
+ * - error: 연결 문제로 확인하지 못했다 — 다시 확인하게 한다
  */
-export function useRecoverySessionMissing(enabled: boolean): boolean {
-  const [missing, setMissing] = useState(false)
+export type RecoveryState =
+  | { status: 'checking' }
+  | { status: 'ready'; email: string }
+  | { status: 'invalid' }
+  | { status: 'signed-in'; email: string }
+  | { status: 'error' }
+
+/** 메일 확인 세션인지 판단한다. 저장 직전에도 같은 판단을 다시 한다. */
+export async function checkRecoverySession(): Promise<RecoveryState> {
+  try {
+    const auth = createAuthBrowserClient().auth
+    const { data, error } = await auth.getUser()
+    if (!data?.user) {
+      const status = error && 'status' in error ? error.status : undefined
+      const noSession =
+        !error || error.name === 'AuthSessionMissingError' || status === 401 || status === 403
+      return noSession ? { status: 'invalid' } : { status: 'error' }
+    }
+    const { data: level, error: levelError } = await auth.mfa.getAuthenticatorAssuranceLevel()
+    if (levelError || !level) return { status: 'error' }
+    const email = data.user.email ?? ''
+    return isRecoverySession(level.currentAuthenticationMethods)
+      ? { status: 'ready', email }
+      : { status: 'signed-in', email }
+  } catch {
+    return { status: 'error' }
+  }
+}
+
+export function useRecoveryState(enabled: boolean) {
+  const [state, setState] = useState<RecoveryState>({ status: 'checking' })
+  const [attempt, setAttempt] = useState(0)
   useEffect(() => {
     if (!enabled) return
     let active = true
-    void (async () => {
-      try {
-        const { data, error } = await createAuthBrowserClient().auth.getUser()
-        const status = error && 'status' in error ? error.status : undefined
-        const noSession =
-          !error || error.name === 'AuthSessionMissingError' || status === 401 || status === 403
-        if (active && !data?.user && noSession) setMissing(true)
-      } catch {
-        /* 세션 유무를 모른다 — 양식을 그대로 둔다 */
-      }
-    })()
+    setState({ status: 'checking' })
+    void checkRecoverySession().then(result => {
+      if (active) setState(result)
+    })
     return () => {
       active = false
     }
-  }, [enabled])
-  return missing
+  }, [enabled, attempt])
+  return { state, setState, retry: () => setAttempt(value => value + 1) }
+}
+
+/** 로그인은 되어 있지만 메일 확인으로 들어온 화면이 아닐 때 — 지금 계정을 보여 주고 메일 확인으로 이끈다 */
+export function RecoveryNotFromMail({ email }: { email: string }) {
+  const { t } = useLanguage()
+  return (
+    <div role='alert' className='asca-auth__guide asca-auth__guide--alert'>
+      <p className='asca-auth__guide-title'>{t('authNativeResetNotFromMailTitle')}</p>
+      {email && (
+        <p className='break-words'>
+          {t('authNativeResetSignedInAs')} <strong>{email}</strong>
+        </p>
+      )}
+      <p>{t('authNativeResetNotFromMailBody')}</p>
+      <Button asChild className='w-full'>
+        <Link href='/forgot-password'>{t('authNativeLinkFailedAction')}</Link>
+      </Button>
+    </div>
+  )
+}
+
+/** 연결 문제로 확인하지 못했을 때 — 양식을 열지 않고 다시 확인하게 한다 */
+export function RecoveryCheckFailed({ onRetry }: { onRetry: () => void }) {
+  const { t } = useLanguage()
+  return (
+    <div role='alert' className='asca-auth__guide asca-auth__guide--alert'>
+      <p className='asca-auth__guide-title'>{t('authNativeResetCheckFailed')}</p>
+      <p>{t('authNativeHelp')}</p>
+      <Button type='button' variant='outline' className='w-full' onClick={onRetry}>
+        {t('authNativeRetry')}
+      </Button>
+    </div>
+  )
 }
 
 /** 비밀번호 찾기 메일을 보내기 전 — 앞으로 할 일과, 가장 흔히 막히는 '다른 기기에서 열기'를 미리 알린다 */
@@ -53,15 +114,25 @@ export function RecoveryBeforeSend() {
   )
 }
 
-/** 새 비밀번호 화면 — 무엇을 어디에 넣는지 차례로 알린다 */
-export function ResetSteps() {
+/** 새 비밀번호 화면 — 확인된 계정과, 무엇을 어디에 넣는지 차례로 알린다 */
+export function ResetSteps({ email }: { email: string }) {
   const { t } = useLanguage()
   return (
-    <ol className='asca-auth__steps list-decimal space-y-1 pl-6'>
-      <li>{t('authNativeResetStep1')}</li>
-      <li>{t('authNativeResetStep2')}</li>
-      <li>{t('authNativeResetStep3')}</li>
-    </ol>
+    <>
+      <div role='status' className='asca-auth__guide'>
+        <p className='asca-auth__guide-title'>{t('authNativeResetReady')}</p>
+        {email && (
+          <p className='break-words'>
+            {t('authNativeResetAccount')} <strong>{email}</strong>
+          </p>
+        )}
+      </div>
+      <ol className='asca-auth__steps list-decimal space-y-1 pl-6'>
+        <li>{t('authNativeResetStep1')}</li>
+        <li>{t('authNativeResetStep2')}</li>
+        <li>{t('authNativeResetStep3')}</li>
+      </ol>
+    </>
   )
 }
 

@@ -146,19 +146,130 @@ describe('메일 속 링크가 열리지 않았을 때', () => {
     show('reset')
     expect(await screen.findByRole('alert')).toHaveTextContent('메일 속 링크가 열리지 않았습니다')
     expect(screen.queryByLabelText('새 비밀번호', { exact: true })).toBeNull()
+    // 성공 안내와 실패 안내가 함께 보이지 않는다
+    expect(screen.queryByText(/메일 확인이 끝났습니다/)).toBeNull()
     expect(screen.getByRole('link', { name: '새 링크 받기' })).toHaveAttribute(
       'href',
       '/forgot-password'
     )
   })
 
-  it('세션을 확인하지 못한 연결 오류면 입력 양식을 그대로 둔다', async () => {
+  it('세션을 확인하지 못한 연결 오류면 양식을 열지 않고 다시 확인하게 한다', async () => {
     const getUser = jest.fn().mockRejectedValue(new Error('network'))
     jest.mocked(createAuthBrowserClient).mockReturnValue({ auth: { getUser } } as never)
     show('reset')
+    expect(await screen.findByRole('alert')).toHaveTextContent('비밀번호는 바뀌지 않았습니다')
+    expect(screen.queryByLabelText('새 비밀번호', { exact: true })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: '다시 확인' }))
     await act(async () => {})
-    expect(getUser).toHaveBeenCalled()
-    expect(screen.getByLabelText('새 비밀번호', { exact: true })).toBeInTheDocument()
+    expect(getUser).toHaveBeenCalledTimes(2)
+  })
+})
+
+describe('새 비밀번호 화면 — 메일 확인 세션만 받는다', () => {
+  const nowSeconds = () => Math.floor(Date.now() / 1000)
+  function session(methods: { method: string; timestamp: number }[], updateUser = jest.fn()) {
+    jest.mocked(createAuthBrowserClient).mockReturnValue({
+      auth: {
+        getUser: async () => ({
+          data: { user: { id: 'member', email: 'member@example.test' } },
+          error: null,
+        }),
+        mfa: {
+          getAuthenticatorAssuranceLevel: async () => ({
+            data: {
+              currentLevel: 'aal1',
+              nextLevel: 'aal1',
+              currentAuthenticationMethods: methods,
+            },
+            error: null,
+          }),
+        },
+        updateUser,
+      },
+    } as never)
+    return updateUser
+  }
+
+  it('확인하는 동안에는 양식도 성공·실패 안내도 보이지 않는다', () => {
+    jest.mocked(createAuthBrowserClient).mockReturnValue({
+      auth: { getUser: () => new Promise(() => {}) },
+    } as never)
+    show('reset')
+    expect(screen.getByRole('status')).toHaveTextContent('메일 확인 상태를 살피고 있습니다')
+    expect(screen.queryByLabelText('새 비밀번호', { exact: true })).toBeNull()
     expect(screen.queryByRole('alert')).toBeNull()
+    expect(screen.queryByText(/메일 확인이 끝났습니다/)).toBeNull()
+  })
+
+  it('메일 링크로 들어온 세션이면 바꿀 계정을 보여 주고 양식을 연다', async () => {
+    session([{ method: 'recovery', timestamp: nowSeconds() }])
+    show('reset')
+    expect(await screen.findByLabelText('새 비밀번호', { exact: true })).toBeInTheDocument()
+    expect(screen.getByText(/메일 확인이 끝났습니다/)).toBeInTheDocument()
+    expect(screen.getByText('member@example.test')).toBeInTheDocument()
+  })
+
+  it('메일 인증번호로 들어온 세션(otp)도 받는다', async () => {
+    session([{ method: 'otp', timestamp: nowSeconds() }])
+    show('reset')
+    expect(await screen.findByLabelText('새 비밀번호', { exact: true })).toBeInTheDocument()
+  })
+
+  it('일반 로그인 상태로 열면 양식을 열지 않고 지금 계정과 메일 받기를 보여 준다', async () => {
+    const updateUser = session([{ method: 'password', timestamp: nowSeconds() }])
+    show('reset')
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent('비밀번호 찾기 메일로만 열 수 있습니다')
+    expect(alert).toHaveTextContent('member@example.test')
+    expect(screen.queryByLabelText('새 비밀번호', { exact: true })).toBeNull()
+    expect(screen.getByRole('link', { name: '새 링크 받기' })).toHaveAttribute(
+      'href',
+      '/forgot-password'
+    )
+    expect(screen.getByRole('link', { name: '내 작가 공간으로 돌아가기' })).toHaveAttribute(
+      'href',
+      '/profile'
+    )
+    expect(updateUser).not.toHaveBeenCalled()
+  })
+
+  it('메일 확인이 1시간을 넘긴 세션은 받지 않는다', async () => {
+    session([{ method: 'recovery', timestamp: nowSeconds() - 2 * 3600 }])
+    show('reset')
+    expect(await screen.findByRole('alert')).toHaveTextContent('비밀번호 찾기 메일로만')
+    expect(screen.queryByLabelText('새 비밀번호', { exact: true })).toBeNull()
+  })
+
+  it('저장 직전에 다시 확인해 그사이 바뀐 세션이면 저장하지 않는다', async () => {
+    let methods = [{ method: 'recovery', timestamp: nowSeconds() }]
+    const updateUser = jest.fn()
+    jest.mocked(createAuthBrowserClient).mockReturnValue({
+      auth: {
+        getUser: async () => ({
+          data: { user: { id: 'member', email: 'member@example.test' } },
+          error: null,
+        }),
+        mfa: {
+          getAuthenticatorAssuranceLevel: async () => ({
+            data: {
+              currentLevel: 'aal1',
+              nextLevel: 'aal1',
+              currentAuthenticationMethods: methods,
+            },
+            error: null,
+          }),
+        },
+        updateUser,
+      },
+    } as never)
+    show('reset')
+    await screen.findByLabelText('새 비밀번호', { exact: true })
+    type('새 비밀번호', 'brush-and-ink')
+    type('새 비밀번호 다시 입력', 'brush-and-ink')
+    methods = [{ method: 'password', timestamp: nowSeconds() }]
+    fireEvent.click(screen.getByRole('button', { name: '새 비밀번호 저장' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('비밀번호 찾기 메일로만')
+    expect(updateUser).not.toHaveBeenCalled()
   })
 })
