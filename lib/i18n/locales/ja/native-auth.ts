@@ -3,7 +3,7 @@ const nativeAuth: Record<string, string> = {
   authNativeReturningTitle: '旧ホームページのパスワードは引き継がれていません。',
   authNativeReturningSignup: '旧ホームページの会員でしたか？',
   authNativeReturningBody:
-    '新しいホームページを初めて利用する方は、先にアカウントを作成してください。すでに登録済みの方は、パスワードを再設定できます。',
+    '新しいホームページを初めてお使いの方は「アカウント作成」、すでに新しいアカウントを作成済みの方は「パスワードを新しく作る」を押してください。',
   authNativeNewPassword: 'パスワードを新しく作る',
   authNativeExisting:
     'すでにアカウントがあるメールの場合は、再登録せずパスワードを新しく作ってください。',
@@ -14,7 +14,7 @@ const nativeAuth: Record<string, string> = {
   authNativeMailSubject: '次の件名のメールを探してください：',
   authNativeMailOpen: 'メール内の「新しいパスワードを作る」ボタンを押してください。',
   authNativeMailExpiry:
-    'リンクは1時間以内に1回だけ使えます。いまこの画面を開いている端末でメールを開いてください。',
+    'リンクは1時間のあいだ一度だけ使えます。いまこの画面を開いている端末と同じインターネットアプリ（ブラウザ）でメールのボタンを押してください。',
   authNativeSignupMail:
     'メール内の登録確認ボタンから作家スペースに入れます。メールを申請したブラウザで開いてください。',
   authNativeMailMissing: 'メールが届きませんか？',
@@ -53,7 +53,7 @@ const nativeAuth: Record<string, string> = {
   authNativeRecover: '再設定メールを送信',
   authNativeReset: '新しいパスワードを保存',
   authNativeResetTitle: 'パスワード再設定',
-  authNativeResetLede: 'メールのリンク確認が完了しました。下に新しいパスワードを入力してください。',
+  authNativeResetLede: 'メールで本人確認をしてから、新しいパスワードを作成します。',
   authNativeForgotTitle: 'アカウントの復旧',
   authNativeForgotLede:
     '新しいホームページに登録したメールアドレスを入力してください。未登録の場合は、先にアカウントを作成してください。',
@@ -107,7 +107,7 @@ const nativeAuth: Record<string, string> = {
   authNativeBeforeStep2: '届いたメールの「新しいパスワードを作成」ボタンを押します。',
   authNativeBeforeStep3: '開いた画面で新しいパスワードを2回入力して保存します。',
   authNativeSameDevice:
-    'メールのボタンは、いまこの画面を開いている端末で押してください。パソコンで申請した場合はパソコンで、スマートフォンで申請した場合はそのスマートフォンで開いてください。',
+    'メールのボタンは、いまこの画面を開いている端末の同じインターネットアプリ（ブラウザ）で押してください。セキュリティのため、メールを申請したブラウザだけがこのボタンを開けます。例：パソコンのChromeで申請した場合はそのパソコンのChromeで、スマートフォンのSamsung Internetで申請した場合はそのスマートフォンのSamsung Internetで開いてください。',
   authNativeMailStillWaiting: 'まだメールが届いていない場合は、下を順に確認してください。',
   authNativeLatestMail:
     'メールを再送した場合は、最後に届いたメールのボタンを押してください。先に届いたメールのボタンは使えません。',
@@ -117,11 +117,34 @@ const nativeAuth: Record<string, string> = {
   authNativeLinkFailedBody:
     'ご心配はいりません。下で新しいリンクを受け取れば続けられます。リンクが開かない主な理由は次のとおりです。',
   authNativeLinkCauseDevice:
-    '申請した端末と別の端末、またはスマートフォンのメールアプリでボタンを押した場合',
+    '申請したところとは別の端末や別のインターネットアプリ（例：スマートフォンのメールアプリ内の画面）でボタンを押した場合',
   authNativeLinkCauseTime: 'メールが届いてから1時間が過ぎた場合',
   authNativeLinkCauseUsed: 'すでに一度押したリンクの場合',
   authNativeLinkCauseOld: 'メールを何度か受け取り、先に届いたメールのボタンを押した場合',
   authNativeLinkFailedAction: '新しいリンクを受け取る',
+  authNativeResetChecking: 'メールの確認状態を調べています。少々お待ちください。',
+  authNativeResetReady:
+    'メールの確認が完了しました。下のアカウントの新しいパスワードを入力してください。',
+  authNativeResetAccount: 'パスワードを変更するアカウント：',
+  authNativeResetNotFromMailTitle: 'この画面はパスワード再設定メールからのみ開けます',
+  authNativeResetSignedInAs: '現在ログイン中のアカウント：',
+  authNativeResetNotFromMailBody:
+    '別のアカウントのパスワードが変わらないよう、メールで本人確認をした後にのみ新しいパスワードを保存します。パスワードを変更するには、下から案内メールを受け取ってください。',
+  authNativeResetBackToAccount: '作家スペースに戻る',
+  authNativeResetCheckFailed:
+    '接続の問題でメールの確認状態を調べられませんでした。パスワードは変更されていません。',
+  authNativeResetAccountChanged:
+    '別のタブで別のアカウントの本人確認が完了したため、変更するアカウントが変わりました。パスワードは変更されていません。上に表示されたアカウントを確認してから、新しいパスワードをもう一度入力してください。',
+  authNativeCodeTitle: '別の端末でメールをご覧ですか？',
+  authNativeCodeBody:
+    'セキュリティのため、メールのボタンはいまこの画面を開いているブラウザでのみ開きます。スマートフォンなど別の端末や別のインターネットアプリでメールをご覧の場合は、ボタンを押さずに、メールに記載された6桁の認証番号を下に入力してください。',
+  authNativeCodeLabel: 'メールの6桁の認証番号',
+  authNativeCodeSubmit: '認証番号を確認',
+  authNativeCodeFormat: 'メールに記載された6桁の数字を入力してください。',
+  authNativeCodeInvalid:
+    '認証番号が一致しないか、1時間を過ぎたか、すでに使用された番号です。メールを複数受け取った場合は最後に届いたメールの番号を入力し、それでも使えない場合は案内メールを再度受け取ってください。',
+  authNativeCodeTooMany:
+    '入力回数が多すぎます。数分後に再度入力するか、案内メールを再度受け取ってください。',
 }
 
 export default nativeAuth

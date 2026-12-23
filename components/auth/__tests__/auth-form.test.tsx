@@ -6,7 +6,15 @@ import { createAuthBrowserClient } from '@/lib/auth/supabase/browser'
 import { nativeAuthTranslations } from '@/lib/i18n/translations/native-auth'
 import { setTestLanguage } from '@/lib/i18n/testing'
 
-jest.mock('@/lib/auth/supabase/browser', () => ({ createAuthBrowserClient: jest.fn() }))
+jest.mock('@/lib/auth/supabase/browser', () => {
+  const createAuthBrowserClient = jest.fn()
+  // 저장 직전 고정 클라이언트 — 테스트에서는 같은 가짜 Auth 를 돌려준다
+  const pinAuthSession = jest.fn(async () => ({
+    auth: createAuthBrowserClient().auth,
+    error: null,
+  }))
+  return { createAuthBrowserClient, pinAuthSession }
+})
 const signup = jest.fn()
 const reset = jest.fn()
 const signin = jest.fn()
@@ -28,6 +36,9 @@ function show(mode: 'sign-in' | 'sign-up' | 'forgot' | 'reset', language = 'ko')
       <AuthForm mode={mode} />
     </LanguageProvider>
   )
+}
+function recoveredNow() {
+  return [{ method: 'recovery', timestamp: Math.floor(Date.now() / 1000) }]
 }
 function type(label: string, value: string) {
   fireEvent.change(screen.getByLabelText(label), { target: { value } })
@@ -95,10 +106,18 @@ it('requires registered MFA before changing a recovered account password', async
   const updateUser = jest.fn()
   jest.mocked(createAuthBrowserClient).mockReturnValue({
     auth: {
-      getUser: async () => ({ data: { user: { id: 'recovered-user' } }, error: null }),
+      getUser: async () => ({
+        data: { user: { id: 'recovered-user', email: 'recovered@example.test' } },
+        error: null,
+      }),
+      getSession: async () => ({ data: { session: { access_token: 'test-token' } }, error: null }),
       mfa: {
         getAuthenticatorAssuranceLevel: async () => ({
-          data: { currentLevel: 'aal1', nextLevel: 'aal2' },
+          data: {
+            currentLevel: 'aal1',
+            nextLevel: 'aal2',
+            currentAuthenticationMethods: recoveredNow(),
+          },
           error: null,
         }),
       },
@@ -106,6 +125,7 @@ it('requires registered MFA before changing a recovered account password', async
     },
   } as any)
   const { container } = show('reset')
+  await screen.findByLabelText('새 비밀번호', { exact: true })
   type('새 비밀번호', 'a-secure-passphrase')
   type('새 비밀번호 다시 입력', 'a-secure-passphrase')
   fireEvent.submit(container.querySelector('form')!)
@@ -119,13 +139,23 @@ it('requires registered MFA before changing a recovered account password', async
 })
 
 it('guides the new password entry and confirms the save on the same screen', async () => {
-  const updateUser = jest.fn().mockResolvedValue({ error: null })
+  const updateUser = jest
+    .fn()
+    .mockResolvedValue({ data: { user: { id: 'recovered-user' } }, error: null })
   jest.mocked(createAuthBrowserClient).mockReturnValue({
     auth: {
-      getUser: async () => ({ data: { user: { id: 'recovered-user' } }, error: null }),
+      getUser: async () => ({
+        data: { user: { id: 'recovered-user', email: 'recovered@example.test' } },
+        error: null,
+      }),
+      getSession: async () => ({ data: { session: { access_token: 'test-token' } }, error: null }),
       mfa: {
         getAuthenticatorAssuranceLevel: async () => ({
-          data: { currentLevel: 'aal1', nextLevel: 'aal1' },
+          data: {
+            currentLevel: 'aal1',
+            nextLevel: 'aal1',
+            currentAuthenticationMethods: recoveredNow(),
+          },
           error: null,
         }),
       },
@@ -133,6 +163,7 @@ it('guides the new password entry and confirms the save on the same screen', asy
     },
   } as any)
   const { container } = show('reset')
+  await screen.findByLabelText('새 비밀번호', { exact: true })
   expect(screen.getByText('새 비밀번호를 8자 이상으로 입력하세요.')).toBeInTheDocument()
   expect(screen.getByText('‘새 비밀번호 저장’ 버튼을 누르세요.')).toBeInTheDocument()
   type('새 비밀번호', 'a-secure-passphrase')
@@ -150,13 +181,23 @@ it('guides the new password entry and confirms the save on the same screen', asy
 })
 
 it('accepts an 8-character new password and rejects a 7-character one', async () => {
-  const updateUser = jest.fn().mockResolvedValue({ error: null })
+  const updateUser = jest
+    .fn()
+    .mockResolvedValue({ data: { user: { id: 'recovered-user' } }, error: null })
   jest.mocked(createAuthBrowserClient).mockReturnValue({
     auth: {
-      getUser: async () => ({ data: { user: { id: 'recovered-user' } }, error: null }),
+      getUser: async () => ({
+        data: { user: { id: 'recovered-user', email: 'recovered@example.test' } },
+        error: null,
+      }),
+      getSession: async () => ({ data: { session: { access_token: 'test-token' } }, error: null }),
       mfa: {
         getAuthenticatorAssuranceLevel: async () => ({
-          data: { currentLevel: 'aal1', nextLevel: 'aal1' },
+          data: {
+            currentLevel: 'aal1',
+            nextLevel: 'aal1',
+            currentAuthenticationMethods: recoveredNow(),
+          },
           error: null,
         }),
       },
@@ -164,6 +205,7 @@ it('accepts an 8-character new password and rejects a 7-character one', async ()
     },
   } as any)
   const { container } = show('reset')
+  await screen.findByLabelText('새 비밀번호', { exact: true })
   type('새 비밀번호', 'brush07')
   type('새 비밀번호 다시 입력', 'brush07')
   fireEvent.submit(container.querySelector('form')!)
@@ -320,4 +362,21 @@ describe('돌아올 주소(next) — 작가 페이지에서 온 방문자', () =
       '/sign-up?next=%2Fartists%2Fjeongam'
     )
   })
+})
+
+it('puts the sign-in fields and button before the returning-member notice', () => {
+  show('sign-in')
+  const email = screen.getByLabelText('이메일')
+  const button = screen.getByRole('button', { name: '로그인' })
+  const notice = screen.getByText('예전 홈페이지에서 쓰시던 비밀번호는 옮겨지지 않았습니다.')
+  const follows = (a: Node, b: Node) =>
+    Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)
+  expect(follows(email, button)).toBe(true)
+  expect(follows(button, notice)).toBe(true)
+  // 계정 만들기와 비밀번호 새로 만들기는 따로 고를 수 있다
+  expect(screen.getByRole('link', { name: '계정 만들기 →' })).toHaveAttribute('href', '/sign-up')
+  expect(screen.getByRole('link', { name: '비밀번호 새로 만들기 →' })).toHaveAttribute(
+    'href',
+    '/forgot-password'
+  )
 })

@@ -2,7 +2,7 @@
 const nativeAuth: Record<string, string> = {
   authNativeReturningTitle: '舊網站的密碼尚未移轉。',
   authNativeReturningSignup: '您是舊網站的會員嗎？',
-  authNativeReturningBody: '首次使用新網站時，請先建立帳號。若已在新網站註冊，即可重新設定密碼。',
+  authNativeReturningBody: '第一次使用新網站請按「建立帳號」；已經建立新帳號的請按「建立新密碼」。',
   authNativeNewPassword: '建立新密碼',
   authNativeExisting: '若此電子郵件已有帳號，請建立新密碼，不要重複註冊。',
   authNativeArtistLink:
@@ -11,7 +11,8 @@ const nativeAuth: Record<string, string> = {
   authNativeMailAddress: '請檢查此信箱。若地址輸入有誤，可在下方修改。',
   authNativeMailSubject: '請尋找以下主旨的郵件：',
   authNativeMailOpen: '請按郵件中的「建立新密碼」按鈕。',
-  authNativeMailExpiry: '連結在一小時內僅能使用一次。請在現在開啟此畫面的裝置上開啟郵件。',
+  authNativeMailExpiry:
+    '連結在1小時內只能使用一次。請在現在開啟此畫面的裝置、同一個網路應用程式（瀏覽器）中按下郵件裡的按鈕。',
   authNativeSignupMail: '按郵件中的註冊確認按鈕即可進入藝術家空間。請在申請郵件的瀏覽器開啟。',
   authNativeMailMissing: '沒有收到郵件嗎？',
   authNativeSpam: '請同時檢查垃圾郵件和促銷郵件資料夾。',
@@ -46,7 +47,7 @@ const nativeAuth: Record<string, string> = {
   authNativeRecover: '寄送密碼重設郵件',
   authNativeReset: '儲存新密碼',
   authNativeResetTitle: '重設密碼',
-  authNativeResetLede: '郵件連結已確認。請在下方輸入新密碼。',
+  authNativeResetLede: '先透過電子郵件確認本人，再建立新密碼。',
   authNativeForgotTitle: '帳號復原',
   authNativeForgotLede: '請輸入新網站帳號的註冊電子郵件。若尚未建立帳號，請先註冊。',
   authNativePasswordHint: '新密碼請使用至少8個字元。',
@@ -95,7 +96,7 @@ const nativeAuth: Record<string, string> = {
   authNativeBeforeStep2: '在收到的郵件中按下「建立新密碼」按鈕。',
   authNativeBeforeStep3: '在開啟的畫面輸入兩次新密碼並儲存。',
   authNativeSameDevice:
-    '請在現在開啟此畫面的裝置上按下郵件中的按鈕。在電腦上申請就用電腦開啟，在手機上申請就用那支手機開啟。',
+    '請在現在開啟此畫面的裝置上、用同一個網路應用程式（瀏覽器）按下郵件中的按鈕。基於安全考量，只有申請郵件的瀏覽器才能開啟此按鈕。例如：在電腦的 Chrome 申請，就用那台電腦的 Chrome 開啟；在手機的 Samsung Internet 申請，就用那支手機的 Samsung Internet 開啟。',
   authNativeMailStillWaiting: '如果還沒收到郵件，請依序確認以下事項。',
   authNativeLatestMail:
     '若重新寄送過郵件，請按最後收到的那封郵件中的按鈕。先前郵件的按鈕已無法使用。',
@@ -103,11 +104,32 @@ const nativeAuth: Record<string, string> = {
     '若在手機郵件應用程式中無法開啟按鈕，請長按郵件下方的網址複製，再貼到開啟此畫面的瀏覽器（Chrome、Samsung Internet、Safari 等）網址列。',
   authNativeLinkFailedTitle: '郵件中的連結無法開啟',
   authNativeLinkFailedBody: '請不用擔心。在下方取得新連結即可繼續。連結無法開啟的常見情況如下：',
-  authNativeLinkCauseDevice: '在與申請時不同的裝置，或在手機郵件應用程式中按下按鈕',
+  authNativeLinkCauseDevice:
+    '在與申請時不同的裝置或不同的網路應用程式（例如手機郵件應用程式內的畫面）按下按鈕',
   authNativeLinkCauseTime: '收到郵件後已超過一小時',
   authNativeLinkCauseUsed: '連結已使用過一次',
   authNativeLinkCauseOld: '收到多封郵件，卻按了較早那封郵件的按鈕',
   authNativeLinkFailedAction: '取得新連結',
+  authNativeResetChecking: '正在確認郵件驗證狀態，請稍候。',
+  authNativeResetReady: '郵件確認已完成。請為下方帳號輸入新密碼。',
+  authNativeResetAccount: '要變更密碼的帳號：',
+  authNativeResetNotFromMailTitle: '此畫面只能從密碼重設郵件開啟',
+  authNativeResetSignedInAs: '目前登入的帳號：',
+  authNativeResetNotFromMailBody:
+    '為避免變更到其他帳號的密碼，必須先透過電子郵件確認本人後才能儲存新密碼。如需變更密碼，請在下方取得說明郵件。',
+  authNativeResetBackToAccount: '返回我的藝術家空間',
+  authNativeResetCheckFailed: '因連線問題無法確認郵件驗證狀態。您的密碼尚未變更。',
+  authNativeResetAccountChanged:
+    '另一個分頁已完成其他帳號的身分確認，要變更的帳號已改變。密碼尚未變更。請確認上方顯示的帳號後，再次輸入新密碼。',
+  authNativeCodeTitle: '在其他裝置上查看郵件嗎？',
+  authNativeCodeBody:
+    '基於安全考量，郵件中的按鈕只能在目前開啟此畫面的瀏覽器中開啟。如果您在手機等其他裝置或其他網路應用程式中查看郵件，請不要按按鈕，改在下方輸入郵件中的6位數驗證碼。',
+  authNativeCodeLabel: '郵件中的6位數驗證碼',
+  authNativeCodeSubmit: '確認驗證碼',
+  authNativeCodeFormat: '請輸入郵件中的6位數字。',
+  authNativeCodeInvalid:
+    '驗證碼不符、已超過1小時，或已經使用過。若收到多封郵件，請輸入最後一封郵件中的驗證碼；如仍無法使用，請重新取得說明郵件。',
+  authNativeCodeTooMany: '輸入次數過多。請數分鐘後再試，或重新取得說明郵件。',
 }
 
 export default nativeAuth

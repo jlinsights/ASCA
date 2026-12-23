@@ -50,6 +50,8 @@ export default defineConfig({
       DATABASE_URL: local.DB_URL,
       NEXT_PUBLIC_APP_URL: 'http://localhost:3105',
       CSRF_ALLOWED_ORIGINS: 'http://localhost:3105',
+      // 로컬 메일 템플릿에는 인증번호가 들어 있다 — 운영은 템플릿 승인 뒤에 켠다
+      NEXT_PUBLIC_AUTH_RECOVERY_CODE: 'on',
     },
   },
 })

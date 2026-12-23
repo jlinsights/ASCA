@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test'
 import { createClient } from '@supabase/supabase-js'
-import { randomUUID } from 'node:crypto'
+import { createHmac, randomUUID } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { RECOVERY_EMAIL_SUBJECT } from '../../lib/auth/recovery-email'
 
@@ -22,6 +22,15 @@ function admin() {
   )
 }
 async function recoveryLink(email: string) {
+  return (await recoveryMail(email)).link
+}
+/** 메일 속 6자리 인증번호. 화면·기록에 남기지 않고 입력에만 쓴다. */
+async function recoveryCode(email: string) {
+  const code = (await recoveryMail(email)).html.match(/letter-spacing:6px">(\d{6})</)?.[1]
+  if (!code) throw Error('Local recovery code missing')
+  return code
+}
+async function recoveryMail(email: string) {
   const mailbox = localUrl(process.env.AUTH_E2E_MAIL_URL)
   for (let i = 0; i < 60; i++) {
     const response = await fetch(new URL('/api/v1/messages', mailbox))
@@ -36,11 +45,28 @@ async function recoveryLink(email: string) {
       const link = html.match(/https?:\/\/[^\s"<>]+\/auth\/v1\/verify\?[^\s"<>]+/)?.[0]
       if (!link) throw Error('Local recovery link missing')
       localUrl(link)
-      return link as string
+      return { link: link as string, html: html as string }
     }
     await new Promise(resolve => setTimeout(resolve, 250))
   }
   throw Error('Local recovery mail did not arrive')
+}
+/** RFC 6238 TOTP (SHA-1, 30초, 6자리) — 가상 관리자 계정의 보안 앱 대신 쓴다 */
+function totp(secret: string, offsetWindows = 0) {
+  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'
+  let bits = ''
+  for (const c of secret.replace(/=+$/, '').toUpperCase())
+    bits += alphabet.indexOf(c).toString(2).padStart(5, '0')
+  const key = Buffer.from(
+    Array.from({ length: Math.floor(bits.length / 8) }, (_, i) =>
+      parseInt(bits.slice(i * 8, i * 8 + 8), 2)
+    )
+  )
+  const counter = Buffer.alloc(8)
+  counter.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30000) + offsetWindows))
+  const hash = createHmac('sha1', key).update(counter).digest()
+  const offset = hash[hash.length - 1]! & 15
+  return String((hash.readUInt32BE(offset) & 0x7fffffff) % 1_000_000).padStart(6, '0')
 }
 async function tabTo(page: Page, locator: ReturnType<Page['getByRole']>) {
   for (let i = 0; i < 50; i++) {
@@ -91,6 +117,8 @@ test('기존 회원: 로그인 실패 → 메일 → 새 비밀번호 → 로그
     // The user's mailbox is outside the app. Follow the real local mail in the same browser for PKCE.
     await page.goto(link)
     await expect(page).toHaveURL(/\/reset-password$/)
+    // 어느 계정의 비밀번호를 바꾸는지 보여 준다
+    await expect(page.getByText(email, { exact: true })).toBeVisible()
     const nextPassword = `New-password-${randomUUID()}!`
     await tabTo(page, page.getByLabel('새 비밀번호', { exact: true }))
     await page.keyboard.type(nextPassword)
@@ -113,14 +141,212 @@ test('기존 회원: 로그인 실패 → 메일 → 새 비밀번호 → 로그
   }
 })
 
+test('다른 기기에서 메일을 보는 회원: 6자리 인증번호로 새 비밀번호 저장', async ({
+  page,
+}, testInfo) => {
+  const email = `code-${randomUUID()}@example.test`
+  const client = admin()
+  const { data, error } = await client.auth.admin.createUser({
+    email,
+    password: `Old-${randomUUID()}!`,
+    email_confirm: true,
+  })
+  expect(error).toBeNull()
+  try {
+    await page.goto('/forgot-password')
+    await page.getByLabel('이메일', { exact: true }).fill(email)
+    await page.getByRole('button', { name: '비밀번호 재설정 메일 보내기', exact: true }).click()
+    await expect(page.getByRole('heading', { name: '안내 메일을 확인해 주세요' })).toBeFocused()
+    const codeField = page.getByLabel('메일의 6자리 인증번호', { exact: true })
+    // 가상 계정·토큰 없는 주소에서만 화면을 남긴다
+    await page.screenshot({ path: testInfo.outputPath('mail-sent-code.png'), fullPage: true })
+    // 틀린 번호는 거절하고, 계정이 있는지는 드러내지 않는다
+    await codeField.fill('000000')
+    await page.getByRole('button', { name: '인증번호 확인', exact: true }).click()
+    await expect(page.locator('.asca-auth [role="alert"]')).toContainText('가장 나중에 온 메일')
+    await codeField.fill(await recoveryCode(email))
+    await page.getByRole('button', { name: '인증번호 확인', exact: true }).click()
+    await expect(page).toHaveURL(/\/reset-password$/)
+    await expect(page.getByText(email, { exact: true })).toBeVisible()
+    await page.screenshot({ path: testInfo.outputPath('reset-ready.png'), fullPage: true })
+    const nextPassword = `Code-password-${randomUUID()}!`
+    await page.getByLabel('새 비밀번호', { exact: true }).fill(nextPassword)
+    await page.getByLabel('새 비밀번호 다시 입력', { exact: true }).fill(nextPassword)
+    await page.getByRole('button', { name: '새 비밀번호 저장', exact: true }).click()
+    await expect(page.getByRole('heading', { name: '새 비밀번호가 저장되었습니다.' })).toBeFocused()
+    // 새 비밀번호로 다른 브라우저에서 로그인된다
+    const fresh = createClient(
+      localUrl(process.env.AUTH_E2E_API_URL).toString(),
+      process.env.AUTH_E2E_ANON_KEY!,
+      { auth: { persistSession: false } }
+    )
+    const { error: signInError } = await fresh.auth.signInWithPassword({
+      email,
+      password: nextPassword,
+    })
+    expect(signInError).toBeNull()
+  } finally {
+    await client.auth.admin.deleteUser(data.user!.id)
+  }
+})
+
+test('2단계 확인(TOTP)을 쓰는 관리자: 복구 뒤 저장은 2단계 확인을 마쳐야 된다', async ({
+  page,
+}) => {
+  const email = `admin-mfa-${randomUUID()}@example.test`
+  const password = `Admin-${randomUUID()}!`
+  const client = admin()
+  const { data, error } = await client.auth.admin.createUser({
+    email,
+    password,
+    email_confirm: true,
+  })
+  expect(error).toBeNull()
+  try {
+    // 가상 관리자에게 보안 앱(TOTP)을 연결해 둔다
+    const member = createClient(
+      localUrl(process.env.AUTH_E2E_API_URL).toString(),
+      process.env.AUTH_E2E_ANON_KEY!,
+      { auth: { persistSession: false } }
+    )
+    await member.auth.signInWithPassword({ email, password })
+    const { data: factor, error: enrollError } = await member.auth.mfa.enroll({
+      factorType: 'totp',
+    })
+    expect(enrollError).toBeNull()
+    const secret = factor!.totp.secret
+    const { error: verifyError } = await member.auth.mfa.challengeAndVerify({
+      factorId: factor!.id,
+      code: totp(secret),
+    })
+    expect(verifyError).toBeNull()
+
+    await page.goto('/forgot-password')
+    await page.getByLabel('이메일', { exact: true }).fill(email)
+    await page.getByRole('button', { name: '비밀번호 재설정 메일 보내기', exact: true }).click()
+    await expect(page.getByRole('heading', { name: '안내 메일을 확인해 주세요' })).toBeFocused()
+    await page.goto(await recoveryLink(email))
+    await expect(page).toHaveURL(/\/reset-password$/)
+    const nextPassword = `Admin-new-${randomUUID()}!`
+    const fill = async () => {
+      await page.getByLabel('새 비밀번호', { exact: true }).fill(nextPassword)
+      await page.getByLabel('새 비밀번호 다시 입력', { exact: true }).fill(nextPassword)
+      await page.getByRole('button', { name: '새 비밀번호 저장', exact: true }).click()
+    }
+    await fill()
+    await expect(page.locator('.asca-auth [role="alert"]')).toContainText('아직 바뀌지 않았습니다')
+    await page.getByRole('link', { name: /먼저 2단계 확인/ }).click()
+    await expect(page).toHaveURL(/\/auth\/mfa\?next=/)
+    // 등록에 쓴 번호와 겹치지 않게 다음 30초 구간의 번호를 쓴다
+    await page.waitForTimeout(31_000)
+    await page.getByLabel('보안 앱의 6자리 숫자', { exact: true }).fill(totp(secret))
+    await page.getByRole('button', { name: '6자리 숫자 확인', exact: true }).click()
+    await expect(page).toHaveURL(/\/reset-password$/)
+    await expect(page.getByText(email, { exact: true })).toBeVisible()
+    await fill()
+    await expect(page.getByRole('heading', { name: '새 비밀번호가 저장되었습니다.' })).toBeFocused()
+  } finally {
+    await client.auth.admin.deleteUser(data.user!.id)
+  }
+})
+
+test('같은 브라우저의 두 탭: 다른 탭에서 다른 계정을 복구하면 어느 비밀번호도 바뀌지 않는다', async ({
+  page,
+  context,
+}) => {
+  const client = admin()
+  const make = async (tag: string) => {
+    const email = `two-tab-${tag}-${randomUUID()}@example.test`
+    const password = `Old-${randomUUID()}!`
+    const { data, error } = await client.auth.admin.createUser({
+      email,
+      password,
+      email_confirm: true,
+    })
+    expect(error).toBeNull()
+    return { email, password, id: data.user!.id }
+  }
+  const a = await make('a')
+  const b = await make('b')
+  const recoverIn = async (tab: Page, email: string) => {
+    await tab.goto('/forgot-password')
+    await tab.getByLabel('이메일', { exact: true }).fill(email)
+    await tab.getByRole('button', { name: '비밀번호 재설정 메일 보내기', exact: true }).click()
+    await expect(tab.getByRole('heading', { name: '안내 메일을 확인해 주세요' })).toBeFocused()
+    await tab.goto(await recoveryLink(email))
+    await expect(tab).toHaveURL(/\/reset-password$/)
+    await expect(tab.getByText(email, { exact: true })).toBeVisible()
+  }
+  try {
+    await recoverIn(page, a.email)
+    const other = await context.newPage()
+    await recoverIn(other, b.email)
+    const nextPassword = `Two-tab-${randomUUID()}!`
+    await page.getByLabel('새 비밀번호', { exact: true }).fill(nextPassword)
+    await page.getByLabel('새 비밀번호 다시 입력', { exact: true }).fill(nextPassword)
+    await page.getByRole('button', { name: '새 비밀번호 저장', exact: true }).click()
+    await expect(page.locator('.asca-auth [role="alert"]')).toContainText(
+      '저장할 계정이 바뀌었습니다'
+    )
+    await expect(page.getByText(b.email, { exact: true })).toBeVisible()
+    await expect(page.getByLabel('새 비밀번호', { exact: true })).toHaveValue('')
+    // 두 계정 모두 예전 비밀번호 그대로다
+    for (const account of [a, b]) {
+      const anon = createClient(
+        localUrl(process.env.AUTH_E2E_API_URL).toString(),
+        process.env.AUTH_E2E_ANON_KEY!,
+        { auth: { persistSession: false, autoRefreshToken: false } }
+      )
+      const { error } = await anon.auth.signInWithPassword({
+        email: account.email,
+        password: account.password,
+      })
+      expect(error).toBeNull()
+    }
+  } finally {
+    await client.auth.admin.deleteUser(a.id)
+    await client.auth.admin.deleteUser(b.id)
+  }
+})
+
 test('링크 없이 연 새 비밀번호 화면은 입력 전에 새 링크로 이끈다', async ({ page }) => {
   await page.goto('/reset-password')
   await expect(page.locator('.asca-auth [role="alert"]')).toContainText('휴대전화 메일 앱')
+  // 성공 문구와 실패 문구가 함께 보이지 않는다
+  await expect(page.locator('.asca-auth')).not.toContainText('확인이 끝났습니다')
   await expect(page.getByLabel('새 비밀번호', { exact: true })).toHaveCount(0)
   await expect(page.getByRole('link', { name: '새 링크 받기', exact: true })).toHaveAttribute(
     'href',
     '/forgot-password'
   )
+})
+
+test('일반 로그인 상태로 연 새 비밀번호 화면은 저장 양식 대신 메일 확인으로 이끈다', async ({
+  page,
+}) => {
+  const email = `signed-in-${randomUUID()}@example.test`
+  const password = `Signed-in-${randomUUID()}!`
+  const client = admin()
+  const { data, error } = await client.auth.admin.createUser({
+    email,
+    password,
+    email_confirm: true,
+  })
+  expect(error).toBeNull()
+  try {
+    await page.goto('/sign-in')
+    await page.getByLabel('이메일', { exact: true }).fill(email)
+    await page.getByLabel('비밀번호', { exact: true }).fill(password)
+    await page.getByRole('button', { name: '로그인', exact: true }).click()
+    await expect(page).not.toHaveURL(/\/sign-in/)
+    await page.goto('/reset-password')
+    const alert = page.locator('.asca-auth [role="alert"]')
+    await expect(alert).toContainText('비밀번호 찾기 메일로만 열 수 있습니다')
+    await expect(alert).toContainText(email)
+    await expect(page.getByLabel('새 비밀번호', { exact: true })).toHaveCount(0)
+  } finally {
+    await client.auth.admin.deleteUser(data.user!.id)
+  }
 })
 
 test('만료된 재설정 링크는 새 링크 요청과 사무국 도움말로 안내', async ({ page }) => {

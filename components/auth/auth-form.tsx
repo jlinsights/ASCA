@@ -15,10 +15,13 @@ import { AuthMailSent } from './auth-mail-sent'
 import { AuthPasswordSaved } from './auth-password-saved'
 import { PasswordField } from './password-field'
 import {
+  checkPinnedRecovery,
   RecoveryBeforeSend,
   RecoveryLinkFailed,
+  RecoveryNotReady,
   ResetSteps,
-  useRecoverySessionMissing,
+  accountChanged,
+  useRecoveryState,
 } from './recovery-guides'
 import { TypingHint } from './typing-hints'
 import { handOffEmail, savedRecoveryEmail, takeHandedOffEmail } from './email-handoff'
@@ -78,7 +81,14 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
     if (initial) setEmail(initial)
   }, [mode])
 
-  const sessionMissing = useRecoverySessionMissing(mode === 'reset')
+  // 재설정 화면: 메일 확인 세션이 확인되기 전에는 양식도 성공 안내도 보이지 않는다
+  const recovery = useRecoveryState(mode === 'reset')
+  const readyAccount = recovery.state.status === 'ready' ? recovery.state.userId : null
+  // 양식이 닫히거나 다른 계정으로 바뀌면 입력한 비밀번호를 지운다 — 다른 계정에 그대로 저장되지 않게
+  useEffect(() => {
+    setPassword('')
+    setConfirm('')
+  }, [readyAccount])
 
   useEffect(() => {
     if (sent) confirmationTitle.current?.focus()
@@ -198,20 +208,26 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
         }
         showSent('signup')
       } else if (mode === 'reset') {
-        const { data, error: sessionError } = await client.auth.getUser()
-        if (sessionError || !data.user) {
-          setLinkFailed(true)
-          return
+        // 저장 직전에 토큰 하나를 고정해 다시 확인하고, 그 토큰으로 저장한다 — 다른 탭이 세션을 바꿔도 대상이 바뀌지 않는다
+        const shown = recovery.state
+        const { state: current, auth } = await checkPinnedRecovery()
+        const changed = accountChanged(shown, current)
+        if (!auth || current.status !== 'ready' || changed) {
+          if (changed) {
+            setFailed(true)
+            setMessage('authNativeResetAccountChanged')
+          }
+          return recovery.setState(current)
         }
-        const { data: level, error: levelError } =
-          await client.auth.mfa.getAuthenticatorAssuranceLevel()
+        const { data: level, error: levelError } = await auth.mfa.getAuthenticatorAssuranceLevel()
         if (levelError) throw levelError
         if (level.nextLevel === 'aal2' && level.currentLevel !== 'aal2') {
           setMfaRequired(true)
           return
         }
-        const { error } = await client.auth.updateUser({ password })
+        const { data: updated, error } = await auth.updateUser({ password })
         if (error) throw error
+        if (updated.user?.id !== current.userId) throw new Error('recovery account mismatch')
         try {
           sessionStorage.removeItem('asca-recovery-email')
         } catch {
@@ -302,38 +318,27 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
       />
     )
 
-  if (mode === 'reset' && (linkFailed || sessionMissing))
-    return (
-      <div className='space-y-5'>
-        <RecoveryLinkFailed withAction />
-        <Link className='asca-auth__link block' href='/sign-in'>
-          {t('authNativeBack')}
-        </Link>
-      </div>
-    )
+  if (mode === 'reset' && recovery.state.status !== 'ready') {
+    return <RecoveryNotReady state={recovery.state} onRetry={recovery.retry} />
+  }
 
   return (
     <form onSubmit={submit} noValidate className='space-y-5' aria-busy={busy}>
-      {(mode === 'sign-in' || signup) && (
-        <div
-          className={`asca-auth__returning ${failures >= 5 ? 'asca-auth__returning--emphasis' : ''}`}
-        >
+      {signup && (
+        <div className='asca-auth__returning'>
           <p>
-            <strong>{t(signup ? 'authNativeReturningSignup' : 'authNativeReturningTitle')}</strong>
+            <strong>{t('authNativeReturningSignup')}</strong>
           </p>
           <p>{t('authNativeReturningBody')}</p>
-          {!signup && (
-            <Link href={keepNext('/sign-up')} onClick={keepEmail} className='asca-auth__link block'>
-              {t('authNativeSignUp')} →
-            </Link>
-          )}
           <Link {...toRecovery} className='asca-auth__link'>
             {t('authNativeNewPassword')} →
           </Link>
         </div>
       )}
       {mode === 'forgot' && (linkFailed ? <RecoveryLinkFailed /> : <RecoveryBeforeSend />)}
-      {mode === 'reset' && <ResetSteps />}
+      {mode === 'reset' && recovery.state.status === 'ready' && (
+        <ResetSteps email={recovery.state.email} />
+      )}
       {mfaRequired && (
         <div role='alert' className='space-y-2 text-destructive'>
           <p>{t('authNativeResetNotSaved')}</p>
@@ -487,6 +492,24 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
       <Button type='submit' disabled={busy} className='w-full'>
         {t(busy ? 'authNativeBusy' : SUBMIT_LABEL_KEY[mode])}
       </Button>
+      {mode === 'sign-in' && (
+        // 입력란과 로그인 버튼을 먼저 보이고, 예전 홈페이지 회원 안내는 짧게 아래에 둔다.
+        // 로그인에 여러 번 실패하면 이 안내를 강조한다.
+        <div
+          className={`asca-auth__returning ${failures >= 5 ? 'asca-auth__returning--emphasis' : ''}`}
+        >
+          <p>
+            <strong>{t('authNativeReturningTitle')}</strong>
+          </p>
+          <p>{t('authNativeReturningBody')}</p>
+          <Link href={keepNext('/sign-up')} onClick={keepEmail} className='asca-auth__link block'>
+            {t('authNativeSignUp')} →
+          </Link>
+          <Link {...toRecovery} className='asca-auth__link block'>
+            {t('authNativeNewPassword')} →
+          </Link>
+        </div>
+      )}
       {(mode === 'forgot' || mode === 'reset') && (
         <Link className='asca-auth__link block' href='/sign-in'>
           {t('authNativeBack')}
