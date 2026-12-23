@@ -3,11 +3,19 @@ import { AuthForm } from '../auth-form'
 import { MAIL_HELP_OPEN_AFTER_MS } from '../auth-mail-sent'
 import { hasHangul } from '../typing-hints'
 import { LanguageProvider } from '@/contexts/language-context'
-import { createAuthBrowserClient } from '@/lib/auth/supabase/browser'
+import { createAuthBrowserClient, pinAuthSession } from '@/lib/auth/supabase/browser'
 import { setTestLanguage } from '@/lib/i18n/testing'
 
 // 가입자 대부분이 연세가 많은 분들이다 — 막히기 쉬운 순간에 맞춰 쉬운 안내가 그 자리에 보여야 한다.
-jest.mock('@/lib/auth/supabase/browser', () => ({ createAuthBrowserClient: jest.fn() }))
+jest.mock('@/lib/auth/supabase/browser', () => {
+  const createAuthBrowserClient = jest.fn()
+  // 저장 직전 고정 클라이언트 — 테스트에서는 같은 가짜 Auth 를 돌려준다
+  const pinAuthSession = jest.fn(async () => ({
+    auth: createAuthBrowserClient().auth,
+    error: null,
+  }))
+  return { createAuthBrowserClient, pinAuthSession }
+})
 const reset = jest.fn()
 beforeEach(() => {
   window.sessionStorage.clear()
@@ -177,7 +185,10 @@ describe('새 비밀번호 화면 — 메일 확인 세션만 받는다', () => 
           data: { user: { id: 'member', email: 'member@example.test' } },
           error: null,
         }),
-        getSession: async () => ({ data: { session: null }, error: null }),
+        getSession: async () => ({
+          data: { session: { access_token: 'test-token' } },
+          error: null,
+        }),
         mfa: {
           getAuthenticatorAssuranceLevel: async () => ({
             data: {
@@ -253,7 +264,10 @@ describe('새 비밀번호 화면 — 메일 확인 세션만 받는다', () => 
           data: { user: { id: 'member', email: 'member@example.test' } },
           error: null,
         }),
-        getSession: async () => ({ data: { session: null }, error: null }),
+        getSession: async () => ({
+          data: { session: { access_token: 'test-token' } },
+          error: null,
+        }),
         mfa: {
           getAuthenticatorAssuranceLevel: async () => ({
             data: {
@@ -283,7 +297,10 @@ describe('새 비밀번호 화면 — 메일 확인 세션만 받는다', () => 
     jest.mocked(createAuthBrowserClient).mockReturnValue({
       auth: {
         getUser: async () => ({ data: { user }, error: null }),
-        getSession: async () => ({ data: { session: null }, error: null }),
+        getSession: async () => ({
+          data: { session: { access_token: 'test-token' } },
+          error: null,
+        }),
         mfa: {
           getAuthenticatorAssuranceLevel: async () => ({
             data: {
@@ -308,5 +325,86 @@ describe('새 비밀번호 화면 — 메일 확인 세션만 받는다', () => 
     expect(screen.getByText('b@example.test')).toBeInTheDocument()
     expect(screen.queryByText('a@example.test')).toBeNull()
     expect(screen.getByLabelText('새 비밀번호', { exact: true })).toHaveValue('')
+  })
+})
+
+describe('새 비밀번호 저장 — 확인한 토큰 하나로만 저장한다', () => {
+  const nowSeconds = () => Math.floor(Date.now() / 1000)
+  function fakeAuth(user: { id: string; email: string }, updateUser = jest.fn()) {
+    return {
+      getUser: async () => ({ data: { user }, error: null }),
+      getSession: async () => ({
+        data: { session: { access_token: `token-${user.id}` } },
+        error: null,
+      }),
+      mfa: {
+        getAuthenticatorAssuranceLevel: async () => ({
+          data: {
+            currentLevel: 'aal1',
+            nextLevel: 'aal1',
+            currentAuthenticationMethods: [{ method: 'recovery', timestamp: nowSeconds() }],
+          },
+          error: null,
+        }),
+      },
+      updateUser,
+    }
+  }
+  const a = { id: 'member-a', email: 'a@example.test' }
+
+  it('저장은 공용 세션이 아니라 고정한 토큰의 클라이언트로 보낸다', async () => {
+    const shared = fakeAuth(a)
+    const pinnedUpdate = jest.fn().mockResolvedValue({ data: { user: a }, error: null })
+    const pinned = fakeAuth(a, pinnedUpdate)
+    jest.mocked(createAuthBrowserClient).mockReturnValue({ auth: shared } as never)
+    jest.mocked(pinAuthSession).mockResolvedValueOnce({ auth: pinned, error: null } as never)
+    show('reset')
+    await screen.findByText('a@example.test')
+    type('새 비밀번호', 'brush-and-ink')
+    type('새 비밀번호 다시 입력', 'brush-and-ink')
+    fireEvent.click(screen.getByRole('button', { name: '새 비밀번호 저장' }))
+    expect(
+      await screen.findByRole('heading', { name: '새 비밀번호가 저장되었습니다.' })
+    ).toBeInTheDocument()
+    expect(pinAuthSession).toHaveBeenCalledWith('token-member-a')
+    expect(pinnedUpdate).toHaveBeenCalledWith({ password: 'brush-and-ink' })
+    expect(shared.updateUser).not.toHaveBeenCalled()
+  })
+
+  it('저장 응답의 계정이 보인 계정과 다르면 저장 완료로 보이지 않는다', async () => {
+    const pinnedUpdate = jest
+      .fn()
+      .mockResolvedValue({ data: { user: { id: 'member-b' } }, error: null })
+    jest.mocked(createAuthBrowserClient).mockReturnValue({ auth: fakeAuth(a) } as never)
+    jest.mocked(pinAuthSession).mockResolvedValueOnce({
+      auth: fakeAuth(a, pinnedUpdate),
+      error: null,
+    } as never)
+    show('reset')
+    await screen.findByText('a@example.test')
+    type('새 비밀번호', 'brush-and-ink')
+    type('새 비밀번호 다시 입력', 'brush-and-ink')
+    fireEvent.click(screen.getByRole('button', { name: '새 비밀번호 저장' }))
+    expect(await screen.findByRole('alert')).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: '새 비밀번호가 저장되었습니다.' })).toBeNull()
+  })
+
+  it('저장 직전 확인이 연결 오류로 실패한 뒤 다른 계정으로 바뀌어 다시 확인하면 입력이 비어 있다', async () => {
+    let user = a
+    const auth = fakeAuth(a)
+    auth.getUser = async () => ({ data: { user }, error: null })
+    jest.mocked(createAuthBrowserClient).mockReturnValue({ auth } as never)
+    jest.mocked(pinAuthSession).mockRejectedValueOnce(new Error('network'))
+    show('reset')
+    await screen.findByText('a@example.test')
+    type('새 비밀번호', 'brush-and-ink')
+    type('새 비밀번호 다시 입력', 'brush-and-ink')
+    fireEvent.click(screen.getByRole('button', { name: '새 비밀번호 저장' }))
+    const retry = await screen.findByRole('button', { name: '다시 확인' })
+    user = { id: 'member-b', email: 'b@example.test' }
+    fireEvent.click(retry)
+    expect(await screen.findByText('b@example.test')).toBeInTheDocument()
+    expect(screen.getByLabelText('새 비밀번호', { exact: true })).toHaveValue('')
+    expect(screen.getByLabelText('새 비밀번호 다시 입력', { exact: true })).toHaveValue('')
   })
 })

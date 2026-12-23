@@ -6,7 +6,15 @@ import { createAuthBrowserClient } from '@/lib/auth/supabase/browser'
 import { nativeAuthTranslations } from '@/lib/i18n/translations/native-auth'
 import { setTestLanguage } from '@/lib/i18n/testing'
 
-jest.mock('@/lib/auth/supabase/browser', () => ({ createAuthBrowserClient: jest.fn() }))
+jest.mock('@/lib/auth/supabase/browser', () => {
+  const createAuthBrowserClient = jest.fn()
+  // 저장 직전 고정 클라이언트 — 테스트에서는 같은 가짜 Auth 를 돌려준다
+  const pinAuthSession = jest.fn(async () => ({
+    auth: createAuthBrowserClient().auth,
+    error: null,
+  }))
+  return { createAuthBrowserClient, pinAuthSession }
+})
 const signup = jest.fn()
 const reset = jest.fn()
 const signin = jest.fn()
@@ -102,7 +110,7 @@ it('requires registered MFA before changing a recovered account password', async
         data: { user: { id: 'recovered-user', email: 'recovered@example.test' } },
         error: null,
       }),
-      getSession: async () => ({ data: { session: null }, error: null }),
+      getSession: async () => ({ data: { session: { access_token: 'test-token' } }, error: null }),
       mfa: {
         getAuthenticatorAssuranceLevel: async () => ({
           data: {
@@ -131,14 +139,16 @@ it('requires registered MFA before changing a recovered account password', async
 })
 
 it('guides the new password entry and confirms the save on the same screen', async () => {
-  const updateUser = jest.fn().mockResolvedValue({ error: null })
+  const updateUser = jest
+    .fn()
+    .mockResolvedValue({ data: { user: { id: 'recovered-user' } }, error: null })
   jest.mocked(createAuthBrowserClient).mockReturnValue({
     auth: {
       getUser: async () => ({
         data: { user: { id: 'recovered-user', email: 'recovered@example.test' } },
         error: null,
       }),
-      getSession: async () => ({ data: { session: null }, error: null }),
+      getSession: async () => ({ data: { session: { access_token: 'test-token' } }, error: null }),
       mfa: {
         getAuthenticatorAssuranceLevel: async () => ({
           data: {
@@ -171,14 +181,16 @@ it('guides the new password entry and confirms the save on the same screen', asy
 })
 
 it('accepts an 8-character new password and rejects a 7-character one', async () => {
-  const updateUser = jest.fn().mockResolvedValue({ error: null })
+  const updateUser = jest
+    .fn()
+    .mockResolvedValue({ data: { user: { id: 'recovered-user' } }, error: null })
   jest.mocked(createAuthBrowserClient).mockReturnValue({
     auth: {
       getUser: async () => ({
         data: { user: { id: 'recovered-user', email: 'recovered@example.test' } },
         error: null,
       }),
-      getSession: async () => ({ data: { session: null }, error: null }),
+      getSession: async () => ({ data: { session: { access_token: 'test-token' } }, error: null }),
       mfa: {
         getAuthenticatorAssuranceLevel: async () => ({
           data: {

@@ -250,6 +250,65 @@ test('2단계 확인(TOTP)을 쓰는 관리자: 복구 뒤 저장은 2단계 확
   }
 })
 
+test('같은 브라우저의 두 탭: 다른 탭에서 다른 계정을 복구하면 어느 비밀번호도 바뀌지 않는다', async ({
+  page,
+  context,
+}) => {
+  const client = admin()
+  const make = async (tag: string) => {
+    const email = `two-tab-${tag}-${randomUUID()}@example.test`
+    const password = `Old-${randomUUID()}!`
+    const { data, error } = await client.auth.admin.createUser({
+      email,
+      password,
+      email_confirm: true,
+    })
+    expect(error).toBeNull()
+    return { email, password, id: data.user!.id }
+  }
+  const a = await make('a')
+  const b = await make('b')
+  const recoverIn = async (tab: Page, email: string) => {
+    await tab.goto('/forgot-password')
+    await tab.getByLabel('이메일', { exact: true }).fill(email)
+    await tab.getByRole('button', { name: '비밀번호 재설정 메일 보내기', exact: true }).click()
+    await expect(tab.getByRole('heading', { name: '안내 메일을 확인해 주세요' })).toBeFocused()
+    await tab.goto(await recoveryLink(email))
+    await expect(tab).toHaveURL(/\/reset-password$/)
+    await expect(tab.getByText(email, { exact: true })).toBeVisible()
+  }
+  try {
+    await recoverIn(page, a.email)
+    const other = await context.newPage()
+    await recoverIn(other, b.email)
+    const nextPassword = `Two-tab-${randomUUID()}!`
+    await page.getByLabel('새 비밀번호', { exact: true }).fill(nextPassword)
+    await page.getByLabel('새 비밀번호 다시 입력', { exact: true }).fill(nextPassword)
+    await page.getByRole('button', { name: '새 비밀번호 저장', exact: true }).click()
+    await expect(page.locator('.asca-auth [role="alert"]')).toContainText(
+      '저장할 계정이 바뀌었습니다'
+    )
+    await expect(page.getByText(b.email, { exact: true })).toBeVisible()
+    await expect(page.getByLabel('새 비밀번호', { exact: true })).toHaveValue('')
+    // 두 계정 모두 예전 비밀번호 그대로다
+    for (const account of [a, b]) {
+      const anon = createClient(
+        localUrl(process.env.AUTH_E2E_API_URL).toString(),
+        process.env.AUTH_E2E_ANON_KEY!,
+        { auth: { persistSession: false, autoRefreshToken: false } }
+      )
+      const { error } = await anon.auth.signInWithPassword({
+        email: account.email,
+        password: account.password,
+      })
+      expect(error).toBeNull()
+    }
+  } finally {
+    await client.auth.admin.deleteUser(a.id)
+    await client.auth.admin.deleteUser(b.id)
+  }
+})
+
 test('링크 없이 연 새 비밀번호 화면은 입력 전에 새 링크로 이끈다', async ({ page }) => {
   await page.goto('/reset-password')
   await expect(page.locator('.asca-auth [role="alert"]')).toContainText('휴대전화 메일 앱')

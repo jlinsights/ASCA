@@ -3,9 +3,9 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useLanguage } from '@/contexts/language-context'
-import { createAuthBrowserClient } from '@/lib/auth/supabase/browser'
+import { createAuthBrowserClient, pinAuthSession } from '@/lib/auth/supabase/browser'
 import { Button } from '@/components/ui/button'
-import { isRecoverySession, serverNowSeconds, tokenIssuedAt } from '@/lib/auth/recovery-session'
+import { isRecoverySession, tokenIssuedAt } from '@/lib/auth/recovery-session'
 
 /**
  * 새 비밀번호 화면의 상태.
@@ -22,10 +22,13 @@ export type RecoveryState =
   | { status: 'signed-in'; email: string; userId: string }
   | { status: 'error' }
 
-/** 메일 확인 세션인지 판단한다. 저장 직전에도 같은 판단을 다시 한다. */
-export async function checkRecoverySession(): Promise<RecoveryState> {
+type Auth = ReturnType<typeof createAuthBrowserClient>['auth']
+
+/** 메일 확인 세션인지 판단한다. auth 를 주면 그 클라이언트의 세션(토큰 하나)으로만 판단한다. */
+export async function checkRecoverySession(
+  auth: Auth = createAuthBrowserClient().auth
+): Promise<RecoveryState> {
   try {
-    const auth = createAuthBrowserClient().auth
     const { data, error } = await auth.getUser()
     if (!data?.user) {
       const status = error && 'status' in error ? error.status : undefined
@@ -40,12 +43,30 @@ export async function checkRecoverySession(): Promise<RecoveryState> {
     const { data: current } = await auth.getSession()
     return isRecoverySession(
       level.currentAuthenticationMethods,
-      serverNowSeconds(tokenIssuedAt(current?.session?.access_token))
+      tokenIssuedAt(current?.session?.access_token)
     )
       ? { status: 'ready', email, userId }
       : { status: 'signed-in', email, userId }
   } catch {
     return { status: 'error' }
+  }
+}
+
+/**
+ * 저장 직전 확인 — 지금 브라우저 세션의 토큰 하나를 고정해, 계정·메일 확인·2단계 확인 판단과 저장을 모두 그 토큰으로 한다.
+ * 확인과 저장 사이에 다른 탭이 세션을 바꿔도 저장 대상이 바뀌지 않는다. auth 가 없으면 저장하지 않는다.
+ */
+export async function checkPinnedRecovery(): Promise<{ state: RecoveryState; auth?: Auth }> {
+  try {
+    const { data } = await createAuthBrowserClient().auth.getSession()
+    const token = data?.session?.access_token
+    if (!token) return { state: await checkRecoverySession() }
+    const pinned = await pinAuthSession(token)
+    if (pinned.error) return { state: await checkRecoverySession() }
+    const auth = pinned.auth as unknown as Auth
+    return { state: await checkRecoverySession(auth), auth }
+  } catch {
+    return { state: { status: 'error' } }
   }
 }
 

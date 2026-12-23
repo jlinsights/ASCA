@@ -15,7 +15,7 @@ import { AuthMailSent } from './auth-mail-sent'
 import { AuthPasswordSaved } from './auth-password-saved'
 import { PasswordField } from './password-field'
 import {
-  checkRecoverySession,
+  checkPinnedRecovery,
   RecoveryBeforeSend,
   RecoveryLinkFailed,
   RecoveryNotReady,
@@ -83,6 +83,12 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
 
   // 재설정 화면: 메일 확인 세션이 확인되기 전에는 양식도 성공 안내도 보이지 않는다
   const recovery = useRecoveryState(mode === 'reset')
+  const readyAccount = recovery.state.status === 'ready' ? recovery.state.userId : null
+  // 양식이 닫히거나 다른 계정으로 바뀌면 입력한 비밀번호를 지운다 — 다른 계정에 그대로 저장되지 않게
+  useEffect(() => {
+    setPassword('')
+    setConfirm('')
+  }, [readyAccount])
 
   useEffect(() => {
     if (sent) confirmationTitle.current?.focus()
@@ -202,27 +208,26 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
         }
         showSent('signup')
       } else if (mode === 'reset') {
-        // 저장 직전에 다시 확인한다 — 그사이 로그아웃·다른 계정 로그인·시간 초과가 있을 수 있다
+        // 저장 직전에 토큰 하나를 고정해 다시 확인하고, 그 토큰으로 저장한다 — 다른 탭이 세션을 바꿔도 대상이 바뀌지 않는다
         const shown = recovery.state
-        const current = await checkRecoverySession()
+        const { state: current, auth } = await checkPinnedRecovery()
         const changed = accountChanged(shown, current)
-        if (current.status !== 'ready' || changed) {
+        if (!auth || current.status !== 'ready' || changed) {
           if (changed) {
-            ;[setPassword, setConfirm, setMessage].forEach(set => set(''))
             setFailed(true)
             setMessage('authNativeResetAccountChanged')
           }
           return recovery.setState(current)
         }
-        const { data: level, error: levelError } =
-          await client.auth.mfa.getAuthenticatorAssuranceLevel()
+        const { data: level, error: levelError } = await auth.mfa.getAuthenticatorAssuranceLevel()
         if (levelError) throw levelError
         if (level.nextLevel === 'aal2' && level.currentLevel !== 'aal2') {
           setMfaRequired(true)
           return
         }
-        const { error } = await client.auth.updateUser({ password })
+        const { data: updated, error } = await auth.updateUser({ password })
         if (error) throw error
+        if (updated.user?.id !== current.userId) throw new Error('recovery account mismatch')
         try {
           sessionStorage.removeItem('asca-recovery-email')
         } catch {

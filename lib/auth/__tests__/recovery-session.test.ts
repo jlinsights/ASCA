@@ -1,4 +1,4 @@
-import { isRecoverySession, serverNowSeconds, tokenIssuedAt } from '../recovery-session'
+import { isRecoverySession, tokenIssuedAt } from '../recovery-session'
 
 const now = Date.UTC(2026, 11, 22, 12, 0, 0) / 1000
 const at = (secondsAgo: number) => now - secondsAgo
@@ -46,49 +46,5 @@ describe('tokenIssuedAt', () => {
     expect(tokenIssuedAt(undefined)).toBeUndefined()
     expect(tokenIssuedAt('not-a-jwt')).toBeUndefined()
     expect(tokenIssuedAt('h.%%%.s')).toBeUndefined()
-  })
-})
-
-describe('serverNowSeconds', () => {
-  const memory = () => {
-    const data = new Map<string, string>()
-    return {
-      getItem: (k: string) => data.get(k) ?? null,
-      setItem: (k: string, v: string) => void data.set(k, v),
-    }
-  }
-
-  it('starts at the token issue time and advances with time spent on the same token', () => {
-    const storage = memory()
-    const iat = now - 1800 // TOTP done 30 minutes after the email check
-    const device = now + 7200 // device clock 2 hours fast: only elapsed time is used
-    expect(serverNowSeconds(iat, device, storage)).toBe(iat)
-    // 40 minutes later, still the same token
-    expect(serverNowSeconds(iat, device + 2400, storage)).toBe(iat + 2400)
-    const verifiedAt = iat - 1800 // email check: 70 minutes before the second call
-    expect(
-      isRecoverySession(
-        [{ method: 'recovery', timestamp: verifiedAt }],
-        serverNowSeconds(iat, device + 2400, storage)
-      )
-    ).toBe(false)
-  })
-
-  it('restarts the count for a new token and never runs backwards', () => {
-    const storage = memory()
-    serverNowSeconds(now, now, storage)
-    expect(serverNowSeconds(now + 100, now + 50, storage)).toBe(now + 100)
-    expect(serverNowSeconds(now + 100, now, storage)).toBe(now + 100)
-  })
-
-  it('falls back to the device clock without a token, and counts from now without storage', () => {
-    expect(serverNowSeconds(undefined, now)).toBe(now)
-    const broken = {
-      getItem: () => {
-        throw new Error('denied')
-      },
-      setItem: () => {},
-    }
-    expect(serverNowSeconds(now - 10, now, broken)).toBe(now - 10)
   })
 })
