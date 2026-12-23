@@ -111,3 +111,15 @@ it('tells the member to slow down when the service rate-limits attempts', async 
   enter('111111')
   expect(await screen.findByRole('alert')).toHaveTextContent('몇 분 뒤')
 })
+
+it('locks change-email and resend while a code is being checked', async () => {
+  process.env.NEXT_PUBLIC_AUTH_RECOVERY_CODE = 'on'
+  let finish: (value: unknown) => void = () => {}
+  verifyOtp.mockReturnValue(new Promise(resolve => (finish = resolve)))
+  await reachMailSent()
+  enter('123456')
+  expect(await screen.findByRole('button', { name: '이메일 주소 바꾸기' })).toBeDisabled()
+  expect(screen.getByRole('button', { name: /다시 보내기/ })).toBeDisabled()
+  finish({ data: {}, error: { code: 'otp_expired' } })
+  await waitFor(() => expect(screen.getByRole('button', { name: '이메일 주소 바꾸기' })).toBeEnabled())
+})

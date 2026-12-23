@@ -20,6 +20,13 @@ const reset = jest.fn()
 beforeEach(() => {
   window.sessionStorage.clear()
   reset.mockReset().mockResolvedValue({ error: null })
+  // 고정 클라이언트는 기본으로 공용 가짜 Auth 를 그대로 돌려준다(테스트마다 되돌린다)
+  jest
+    .mocked(pinAuthSession)
+    .mockReset()
+    .mockImplementation(
+      async () => ({ auth: createAuthBrowserClient().auth, error: null }) as never
+    )
   jest.mocked(createAuthBrowserClient).mockReturnValue({
     auth: { resetPasswordForEmail: reset },
   } as never)
@@ -147,6 +154,7 @@ describe('메일 속 링크가 열리지 않았을 때', () => {
   it('새 비밀번호 화면이 링크 없이 열리면 입력하기 전에 새 링크로 이끈다', async () => {
     jest.mocked(createAuthBrowserClient).mockReturnValue({
       auth: {
+        getSession: async () => ({ data: { session: null }, error: null }),
         getUser: async () => ({
           data: { user: null },
           error: { name: 'AuthSessionMissingError', message: 'Auth session missing!' },
@@ -166,7 +174,9 @@ describe('메일 속 링크가 열리지 않았을 때', () => {
 
   it('세션을 확인하지 못한 연결 오류면 양식을 열지 않고 다시 확인하게 한다', async () => {
     const getUser = jest.fn().mockRejectedValue(new Error('network'))
-    jest.mocked(createAuthBrowserClient).mockReturnValue({ auth: { getUser } } as never)
+    jest.mocked(createAuthBrowserClient).mockReturnValue({
+      auth: { getUser, getSession: async () => ({ data: { session: null }, error: null }) },
+    } as never)
     show('reset')
     expect(await screen.findByRole('alert')).toHaveTextContent('비밀번호는 바뀌지 않았습니다')
     expect(screen.queryByLabelText('새 비밀번호', { exact: true })).toBeNull()
@@ -357,7 +367,7 @@ describe('새 비밀번호 저장 — 확인한 토큰 하나로만 저장한다
     const pinnedUpdate = jest.fn().mockResolvedValue({ data: { user: a }, error: null })
     const pinned = fakeAuth(a, pinnedUpdate)
     jest.mocked(createAuthBrowserClient).mockReturnValue({ auth: shared } as never)
-    jest.mocked(pinAuthSession).mockResolvedValueOnce({ auth: pinned, error: null } as never)
+    jest.mocked(pinAuthSession).mockResolvedValue({ auth: pinned, error: null } as never)
     show('reset')
     await screen.findByText('a@example.test')
     type('새 비밀번호', 'brush-and-ink')
@@ -376,7 +386,7 @@ describe('새 비밀번호 저장 — 확인한 토큰 하나로만 저장한다
       .fn()
       .mockResolvedValue({ data: { user: { id: 'member-b' } }, error: null })
     jest.mocked(createAuthBrowserClient).mockReturnValue({ auth: fakeAuth(a) } as never)
-    jest.mocked(pinAuthSession).mockResolvedValueOnce({
+    jest.mocked(pinAuthSession).mockResolvedValue({
       auth: fakeAuth(a, pinnedUpdate),
       error: null,
     } as never)
@@ -394,7 +404,11 @@ describe('새 비밀번호 저장 — 확인한 토큰 하나로만 저장한다
     const auth = fakeAuth(a)
     auth.getUser = async () => ({ data: { user }, error: null })
     jest.mocked(createAuthBrowserClient).mockReturnValue({ auth } as never)
-    jest.mocked(pinAuthSession).mockRejectedValueOnce(new Error('network'))
+    // 화면을 열 때는 고정되고, 저장 직전 고정은 연결 오류로 실패한다
+    jest
+      .mocked(pinAuthSession)
+      .mockResolvedValueOnce({ auth, error: null } as never)
+      .mockRejectedValueOnce(new Error('network'))
     show('reset')
     await screen.findByText('a@example.test')
     type('새 비밀번호', 'brush-and-ink')
@@ -406,5 +420,22 @@ describe('새 비밀번호 저장 — 확인한 토큰 하나로만 저장한다
     expect(await screen.findByText('b@example.test')).toBeInTheDocument()
     expect(screen.getByLabelText('새 비밀번호', { exact: true })).toHaveValue('')
     expect(screen.getByLabelText('새 비밀번호 다시 입력', { exact: true })).toHaveValue('')
+  })
+
+  it('저장 직전 토큰을 고정하지 못하면 조용히 끝내지 않고 연결 오류로 다시 확인하게 한다', async () => {
+    const shared = fakeAuth(a)
+    jest.mocked(createAuthBrowserClient).mockReturnValue({ auth: shared } as never)
+    jest
+      .mocked(pinAuthSession)
+      .mockResolvedValueOnce({ auth: shared, error: null } as never)
+      .mockResolvedValueOnce({ auth: shared, error: { message: 'network' } } as never)
+    show('reset')
+    await screen.findByText('a@example.test')
+    type('새 비밀번호', 'brush-and-ink')
+    type('새 비밀번호 다시 입력', 'brush-and-ink')
+    fireEvent.click(screen.getByRole('button', { name: '새 비밀번호 저장' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('비밀번호는 바뀌지 않았습니다')
+    expect(screen.getByRole('button', { name: '다시 확인' })).toBeInTheDocument()
+    expect(shared.updateUser).not.toHaveBeenCalled()
   })
 })

@@ -44,6 +44,9 @@ export function AuthMailSent({
   const { t } = useLanguage()
   const [helpOpen, setHelpOpen] = useState(false)
   const [stillWaiting, setStillWaiting] = useState(false)
+  // 인증번호를 확인하는 동안에는 이메일 변경·다시 보내기를 막는다 — 두 단계가 겹치지 않게
+  const [codeBusy, setCodeBusy] = useState(false)
+  const locked = busy || codeBusy
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -78,7 +81,7 @@ export function AuthMailSent({
               <strong>{t('authNativeLatestMail')}</strong>
             </p>
           )}
-          {recoveryCodeEnabled() && <RecoveryCodeEntry email={email} />}
+          {recoveryCodeEnabled() && <RecoveryCodeEntry email={email} onBusyChange={setCodeBusy} />}
         </>
       ) : (
         <>
@@ -102,7 +105,7 @@ export function AuthMailSent({
         <Button
           type='button'
           variant='outline'
-          disabled={busy || waitSeconds > 0}
+          disabled={locked || waitSeconds > 0}
           onClick={onResend}
         >
           {t('authNativeSendAgain')}
@@ -111,7 +114,7 @@ export function AuthMailSent({
         <p>{t('authNativeMailOffice')}</p>
       </details>
       {message && <p role={failed ? 'alert' : 'status'}>{t(message)}</p>}
-      <Button type='button' variant='outline' disabled={busy} onClick={onChangeEmail}>
+      <Button type='button' variant='outline' disabled={locked} onClick={onChangeEmail}>
         {t('authNativeChangeEmail')}
       </Button>
       <Link className='asca-auth__link block' href={backHref}>

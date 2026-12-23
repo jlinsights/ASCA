@@ -62,7 +62,8 @@ export async function checkPinnedRecovery(): Promise<{ state: RecoveryState; aut
     const token = data?.session?.access_token
     if (!token) return { state: await checkRecoverySession() }
     const pinned = await pinAuthSession(token)
-    if (pinned.error) return { state: await checkRecoverySession() }
+    // 고정하지 못하면 저장할 수 없다 — 조용히 끝내지 않고 다시 확인할 수 있는 오류로 보인다
+    if (pinned.error) return { state: { status: 'error' } }
     const auth = pinned.auth as unknown as Auth
     return { state: await checkRecoverySession(auth), auth }
   } catch {
@@ -82,8 +83,9 @@ export function useRecoveryState(enabled: boolean) {
     if (!enabled) return
     let active = true
     setState({ status: 'checking' })
-    void checkRecoverySession().then(result => {
-      if (active) setState(result)
+    // 화면을 열 때도 토큰 하나로 계정과 메일 확인을 함께 읽는다 — 다른 탭이 바꿔도 섞이지 않게
+    void checkPinnedRecovery().then(result => {
+      if (active) setState(result.state)
     })
     return () => {
       active = false

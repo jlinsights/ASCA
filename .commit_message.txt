@@ -1,1 +1,1 @@
-📌 Pin the reset save to one checked access token and clear password inputs whenever the shown account changes
+🧷 Pin the recovery check on load, surface pin failures, lock mail actions during code check, release the pinned client listener

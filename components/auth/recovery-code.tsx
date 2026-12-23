@@ -26,7 +26,14 @@ function codeErrorKey(code: string): string {
   return 'authNativeUnavailable'
 }
 
-export function RecoveryCodeEntry({ email }: { email: string }) {
+export function RecoveryCodeEntry({
+  email,
+  onBusyChange,
+}: {
+  email: string
+  /** 확인하는 동안 메일 화면의 '이메일 변경'·'다시 보내기'를 막는다 */
+  onBusyChange?: (busy: boolean) => void
+}) {
   const { t } = useLanguage()
   const id = useId()
   const [code, setCode] = useState('')
@@ -43,6 +50,7 @@ export function RecoveryCodeEntry({ email }: { email: string }) {
       return
     }
     setBusy(true)
+    onBusyChange?.(true)
     setError('')
     try {
       const { error: verifyError } = await createAuthBrowserClient().auth.verifyOtp({
@@ -59,6 +67,7 @@ export function RecoveryCodeEntry({ email }: { email: string }) {
       setError(codeErrorKey(errorCode))
       setCode('')
       setBusy(false)
+      onBusyChange?.(false)
     }
   }
 

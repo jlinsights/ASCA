@@ -29,7 +29,8 @@ export async function pinAuthSession(accessToken: string) {
         persistSession: false,
         autoRefreshToken: false,
         detectSessionInUrl: false,
-        // 공용 세션과 저장소 키를 나누지 않으면 Supabase 가 '같은 키의 클라이언트 여러 개' 경고를 낸다
+        // 공용 세션과 저장소 키를 나눠 서로 덮어쓰지 않게 한다. auth-js 는 두 번째 클라이언트부터 키와 상관없이
+        // 'Multiple GoTrueClient' 경고를 콘솔에 남기지만, 이 클라이언트는 아무것도 저장하지 않아 충돌하지 않는다
         storageKey: 'asca-pinned-recovery',
       },
     }
@@ -38,5 +39,7 @@ export async function pinAuthSession(accessToken: string) {
     access_token: accessToken,
     refresh_token: NO_REFRESH,
   })
+  // autoRefreshToken 이 꺼져 있어도 auth-js 는 visibilitychange 리스너를 단다 — 저장 시도마다 쌓이지 않게 바로 뗀다
+  await client.auth.stopAutoRefresh()
   return { auth: client.auth, error }
 }
