@@ -137,6 +137,8 @@ const nativeAuth: Record<string, string> = {
   authNativeResetBackToAccount: '내 작가 공간으로 돌아가기',
   authNativeResetCheckFailed:
     '연결 문제로 메일 확인 상태를 살피지 못했습니다. 비밀번호는 바뀌지 않았습니다.',
+  authNativeResetAccountChanged:
+    '다른 탭에서 다른 계정의 본인 확인을 마쳐, 저장할 계정이 바뀌었습니다. 비밀번호는 바뀌지 않았습니다. 위에 보이는 계정이 맞는지 확인한 뒤 새 비밀번호를 다시 입력해 주세요.',
   authNativeCodeTitle: '다른 기기에서 메일을 보시나요?',
   authNativeCodeBody:
     '메일 속 버튼은 보안을 위해 지금 이 화면을 연 브라우저에서만 열립니다. 휴대전화 등 다른 기기나 다른 인터넷 앱에서 메일을 보고 계시면 버튼을 누르지 말고, 메일에 적힌 6자리 인증번호를 아래에 입력해 주세요.',

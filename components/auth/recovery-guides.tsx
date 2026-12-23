@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { useLanguage } from '@/contexts/language-context'
 import { createAuthBrowserClient } from '@/lib/auth/supabase/browser'
 import { Button } from '@/components/ui/button'
-import { isRecoverySession, tokenIssuedAt } from '@/lib/auth/recovery-session'
+import { isRecoverySession, serverNowSeconds, tokenIssuedAt } from '@/lib/auth/recovery-session'
 
 /**
  * 새 비밀번호 화면의 상태.
@@ -17,9 +17,9 @@ import { isRecoverySession, tokenIssuedAt } from '@/lib/auth/recovery-session'
  */
 export type RecoveryState =
   | { status: 'checking' }
-  | { status: 'ready'; email: string }
+  | { status: 'ready'; email: string; userId: string }
   | { status: 'invalid' }
-  | { status: 'signed-in'; email: string }
+  | { status: 'signed-in'; email: string; userId: string }
   | { status: 'error' }
 
 /** 메일 확인 세션인지 판단한다. 저장 직전에도 같은 판단을 다시 한다. */
@@ -36,16 +36,22 @@ export async function checkRecoverySession(): Promise<RecoveryState> {
     const { data: level, error: levelError } = await auth.mfa.getAuthenticatorAssuranceLevel()
     if (levelError || !level) return { status: 'error' }
     const email = data.user.email ?? ''
+    const userId = data.user.id
     const { data: current } = await auth.getSession()
     return isRecoverySession(
       level.currentAuthenticationMethods,
-      tokenIssuedAt(current?.session?.access_token)
+      serverNowSeconds(tokenIssuedAt(current?.session?.access_token))
     )
-      ? { status: 'ready', email }
-      : { status: 'signed-in', email }
+      ? { status: 'ready', email, userId }
+      : { status: 'signed-in', email, userId }
   } catch {
     return { status: 'error' }
   }
+}
+
+/** 화면에 보인 계정과 지금 세션의 계정이 다른가 — 다른 탭에서 다른 계정의 복구를 마친 경우. 그러면 저장하지 않는다 */
+export function accountChanged(shown: RecoveryState, current: RecoveryState): boolean {
+  return current.status === 'ready' && (shown.status !== 'ready' || shown.userId !== current.userId)
 }
 
 export function useRecoveryState(enabled: boolean) {
@@ -80,6 +86,33 @@ export function RecoveryNotFromMail({ email }: { email: string }) {
       <Button asChild className='w-full'>
         <Link href='/forgot-password'>{t('authNativeLinkFailedAction')}</Link>
       </Button>
+    </div>
+  )
+}
+
+/** 새 비밀번호 화면에서 아직 양식을 열 수 없을 때 — 확인 중·일반 로그인·연결 오류·링크 무효 */
+export function RecoveryNotReady({
+  state,
+  onRetry,
+}: {
+  state: Exclude<RecoveryState, { status: 'ready' }>
+  onRetry: () => void
+}) {
+  const { t } = useLanguage()
+  if (state.status === 'checking') return <p role='status'>{t('authNativeResetChecking')}</p>
+  const signedIn = state.status === 'signed-in'
+  return (
+    <div className='space-y-5'>
+      {signedIn ? (
+        <RecoveryNotFromMail email={state.email} />
+      ) : state.status === 'error' ? (
+        <RecoveryCheckFailed onRetry={onRetry} />
+      ) : (
+        <RecoveryLinkFailed withAction />
+      )}
+      <Link className='asca-auth__link block' href={signedIn ? '/profile' : '/sign-in'}>
+        {t(signedIn ? 'authNativeResetBackToAccount' : 'authNativeBack')}
+      </Link>
     </div>
   )
 }

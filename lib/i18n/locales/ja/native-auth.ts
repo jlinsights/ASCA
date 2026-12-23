@@ -133,6 +133,8 @@ const nativeAuth: Record<string, string> = {
   authNativeResetBackToAccount: '作家スペースに戻る',
   authNativeResetCheckFailed:
     '接続の問題でメールの確認状態を調べられませんでした。パスワードは変更されていません。',
+  authNativeResetAccountChanged:
+    '別のタブで別のアカウントの本人確認が完了したため、変更するアカウントが変わりました。パスワードは変更されていません。上に表示されたアカウントを確認してから、新しいパスワードをもう一度入力してください。',
   authNativeCodeTitle: '別の端末でメールをご覧ですか？',
   authNativeCodeBody:
     'セキュリティのため、メールのボタンはいまこの画面を開いているブラウザでのみ開きます。スマートフォンなど別の端末や別のインターネットアプリでメールをご覧の場合は、ボタンを押さずに、メールに記載された6桁の認証番号を下に入力してください。',

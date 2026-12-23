@@ -17,10 +17,10 @@ import { PasswordField } from './password-field'
 import {
   checkRecoverySession,
   RecoveryBeforeSend,
-  RecoveryCheckFailed,
   RecoveryLinkFailed,
-  RecoveryNotFromMail,
+  RecoveryNotReady,
   ResetSteps,
+  accountChanged,
   useRecoveryState,
 } from './recovery-guides'
 import { TypingHint } from './typing-hints'
@@ -203,10 +203,16 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
         showSent('signup')
       } else if (mode === 'reset') {
         // 저장 직전에 다시 확인한다 — 그사이 로그아웃·다른 계정 로그인·시간 초과가 있을 수 있다
+        const shown = recovery.state
         const current = await checkRecoverySession()
-        if (current.status !== 'ready') {
-          recovery.setState(current)
-          return
+        const changed = accountChanged(shown, current)
+        if (current.status !== 'ready' || changed) {
+          if (changed) {
+            ;[setPassword, setConfirm, setMessage].forEach(set => set(''))
+            setFailed(true)
+            setMessage('authNativeResetAccountChanged')
+          }
+          return recovery.setState(current)
         }
         const { data: level, error: levelError } =
           await client.auth.mfa.getAuthenticatorAssuranceLevel()
@@ -308,25 +314,7 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
     )
 
   if (mode === 'reset' && recovery.state.status !== 'ready') {
-    const state = recovery.state
-    if (state.status === 'checking') return <p role='status'>{t('authNativeResetChecking')}</p>
-    return (
-      <div className='space-y-5'>
-        {state.status === 'signed-in' ? (
-          <RecoveryNotFromMail email={state.email} />
-        ) : state.status === 'error' ? (
-          <RecoveryCheckFailed onRetry={recovery.retry} />
-        ) : (
-          <RecoveryLinkFailed withAction />
-        )}
-        <Link
-          className='asca-auth__link block'
-          href={state.status === 'signed-in' ? '/profile' : '/sign-in'}
-        >
-          {t(state.status === 'signed-in' ? 'authNativeResetBackToAccount' : 'authNativeBack')}
-        </Link>
-      </div>
-    )
+    return <RecoveryNotReady state={recovery.state} onRetry={recovery.retry} />
   }
 
   return (

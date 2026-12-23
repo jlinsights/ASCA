@@ -276,4 +276,37 @@ describe('새 비밀번호 화면 — 메일 확인 세션만 받는다', () => 
     expect(await screen.findByRole('alert')).toHaveTextContent('비밀번호 찾기 메일로만')
     expect(updateUser).not.toHaveBeenCalled()
   })
+
+  it('다른 탭에서 다른 계정의 복구를 마쳤으면 보인 계정과 달라 저장하지 않고 입력을 비운다', async () => {
+    let user = { id: 'member-a', email: 'a@example.test' }
+    const updateUser = jest.fn()
+    jest.mocked(createAuthBrowserClient).mockReturnValue({
+      auth: {
+        getUser: async () => ({ data: { user }, error: null }),
+        getSession: async () => ({ data: { session: null }, error: null }),
+        mfa: {
+          getAuthenticatorAssuranceLevel: async () => ({
+            data: {
+              currentLevel: 'aal1',
+              nextLevel: 'aal1',
+              currentAuthenticationMethods: [{ method: 'recovery', timestamp: nowSeconds() }],
+            },
+            error: null,
+          }),
+        },
+        updateUser,
+      },
+    } as never)
+    show('reset')
+    await screen.findByText('a@example.test')
+    type('새 비밀번호', 'brush-and-ink')
+    type('새 비밀번호 다시 입력', 'brush-and-ink')
+    user = { id: 'member-b', email: 'b@example.test' }
+    fireEvent.click(screen.getByRole('button', { name: '새 비밀번호 저장' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('저장할 계정이 바뀌었습니다')
+    expect(updateUser).not.toHaveBeenCalled()
+    expect(screen.getByText('b@example.test')).toBeInTheDocument()
+    expect(screen.queryByText('a@example.test')).toBeNull()
+    expect(screen.getByLabelText('새 비밀번호', { exact: true })).toHaveValue('')
+  })
 })

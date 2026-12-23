@@ -136,6 +136,8 @@ const nativeAuth: Record<string, string> = {
   authNativeResetBackToAccount: 'Back to my artist space',
   authNativeResetCheckFailed:
     'We could not check your email confirmation because of a connection problem. Your password has not changed.',
+  authNativeResetAccountChanged:
+    'Another tab confirmed a different account, so the account to update has changed. No password was changed. Check the account shown above, then enter the new password again.',
   authNativeCodeTitle: 'Reading the email on another device?',
   authNativeCodeBody:
     'For security, the button in the email opens only in the browser that shows this page now. If you are reading the email on another device, such as a phone, or in a different internet app, do not press the button. Enter the 6-digit code from the email below instead.',

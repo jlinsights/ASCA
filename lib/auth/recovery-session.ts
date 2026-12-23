@@ -45,3 +45,42 @@ export function tokenIssuedAt(accessToken: string | null | undefined): number | 
     return undefined
   }
 }
+
+const SEEN_KEY = 'asca-recovery-token-seen'
+
+/**
+ * 지금의 서버 시각 추정(초). 토큰 발급 시각(iat)에, 이 탭이 그 토큰을 처음 본 뒤 흐른 시간을 더한다.
+ * 같은 토큰을 오래 들고 있어도 1시간 제한이 흐르게 하고(iat 만 쓰면 토큰 수명 동안 시간이 멈춘다),
+ * 기기 시계가 몇 시간 틀려도 '흐른 시간'만 쓰므로 판단이 어긋나지 않는다.
+ * iat 를 읽지 못하면 기기 시계를 쓴다.
+ */
+export function serverNowSeconds(
+  issuedAt: number | undefined,
+  deviceNow: number = Date.now() / 1000,
+  storage: Pick<Storage, 'getItem' | 'setItem'> | undefined = safeSessionStorage()
+): number {
+  if (issuedAt === undefined) return deviceNow
+  let seenAt = deviceNow
+  try {
+    const saved = JSON.parse(storage?.getItem(SEEN_KEY) ?? 'null') as {
+      iat?: unknown
+      seenAt?: unknown
+    } | null
+    if (saved && saved.iat === issuedAt && typeof saved.seenAt === 'number') {
+      seenAt = saved.seenAt
+    } else {
+      storage?.setItem(SEEN_KEY, JSON.stringify({ iat: issuedAt, seenAt: deviceNow }))
+    }
+  } catch {
+    /* Storage may be unavailable: count from now. */
+  }
+  return issuedAt + Math.max(0, deviceNow - seenAt)
+}
+
+function safeSessionStorage(): Storage | undefined {
+  try {
+    return typeof sessionStorage === 'undefined' ? undefined : sessionStorage
+  } catch {
+    return undefined
+  }
+}
