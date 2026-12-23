@@ -121,5 +121,7 @@ it('locks change-email and resend while a code is being checked', async () => {
   expect(await screen.findByRole('button', { name: '이메일 주소 바꾸기' })).toBeDisabled()
   expect(screen.getByRole('button', { name: /다시 보내기/ })).toBeDisabled()
   finish({ data: {}, error: { code: 'otp_expired' } })
-  await waitFor(() => expect(screen.getByRole('button', { name: '이메일 주소 바꾸기' })).toBeEnabled())
+  await waitFor(() =>
+    expect(screen.getByRole('button', { name: '이메일 주소 바꾸기' })).toBeEnabled()
+  )
 })
