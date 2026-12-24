@@ -173,18 +173,37 @@ describe('공모요강 ‘해외 출품’ 조건은 한 줄씩 읽힌다', () =
 // 2026-12 이사회 확정: 이의신청은 결과 공지 후 7일 이내 서면, 심사 절차상의 오류에 한함
 describe('유의사항 5번 — 이의신청 범위', () => {
   it.each([
-    ['ko', '심사 절차상의 오류에 한합니다', '예술적 판단 자체는 이의신청 대상이 아닙니다'],
+    [
+      'ko',
+      '결과 공지일부터 7일 이내에 서면으로 접수',
+      '심사 절차상의 오류에 한합니다',
+      '예술적 판단 자체는 이의신청 대상이 아닙니다',
+    ],
     [
       'en',
+      'accepted in writing within 7 days of the announcement',
       'limited to procedural errors in the judging',
       'artistic judgment itself is not subject to objection',
     ],
-    ['ja', '審査手続き上の誤りに限ります', '芸術的判断そのものは異議申立ての対象となりません'],
-    ['zh', '僅限於審查程序上的錯誤', '藝術判斷本身不在異議申請範圍內'],
-  ] as const)('%s: 7일 서면 접수와 절차 오류 한정이 함께 적혀 있다', (lang, scope, artistic) => {
-    const fifth = GUIDELINE_COPY[lang].notice.items[4]
-    expect(fifth).toMatch(/7/)
-    expect(fifth).toContain(scope)
-    expect(fifth).toContain(artistic)
-  })
+    [
+      'ja',
+      '結果発表日から7日以内に書面で受け付け',
+      '審査手続き上の誤りに限ります',
+      '芸術的判断そのものは異議申立ての対象となりません',
+    ],
+    [
+      'zh',
+      '於結果公告日起7日內以書面受理',
+      '僅限於審查程序上的錯誤',
+      '藝術判斷本身不在異議申請範圍內',
+    ],
+  ] as const)(
+    '%s: 7일 서면 접수와 절차 오류 한정이 함께 적혀 있다',
+    (lang, deadline, scope, artistic) => {
+      const fifth = GUIDELINE_COPY[lang].notice.items[4]
+      expect(fifth).toContain(deadline)
+      expect(fifth).toContain(scope)
+      expect(fifth).toContain(artistic)
+    }
+  )
 })
