@@ -1,1 +1,1 @@
-📚 Add per-edition exhibition record pages and catalogue guide
+🐛 Read every page of edition works instead of stopping at 500
