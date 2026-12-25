@@ -6,6 +6,9 @@ import { SIMPLIFIED_ONLY_CHARS } from '@/lib/i18n/simplified-only'
 import { REGULATIONS, regulationHref } from '@/lib/regulations/catalog'
 import { languageAlternates, localizeMetadata } from '../localized-metadata'
 import { LOCALIZED_PAGE_COPY } from '../localized-page-copy'
+import enExhibitions from '@/lib/i18n/locales/en/exhibitions'
+import jaExhibitions from '@/lib/i18n/locales/ja/exhibitions'
+import zhExhibitions from '@/lib/i18n/locales/zh/exhibitions'
 import { regulationPageCopy } from '../regulation-page-copy'
 import { exhibitionRecordPaths } from '@/lib/exhibitions/record-ids'
 
@@ -147,6 +150,8 @@ describe('localizeMetadata', () => {
   })
 })
 
+const EXHIBITION_DICTS = { en: enExhibitions, ja: jaExhibitions, zh: zhExhibitions }
+
 describe('전시 탭 제목 — 브라우저 탭 제목과 화면 제목이 같다', () => {
   // 회귀: ja /exhibitions/past 탭은 '過去の展示', 화면 제목은 '過去の展覧会'였다
   const KEYS: Record<string, string> = {
@@ -156,8 +161,7 @@ describe('전시 탭 제목 — 브라우저 탭 제목과 화면 제목이 같�
     '/exhibitions/online': 'exOnlineTitle',
   }
   it.each(['en', 'ja', 'zh'] as const)('%s', lang => {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const dict = require(`@/lib/i18n/locales/${lang}/exhibitions`).default as Record<string, string>
+    const dict = EXHIBITION_DICTS[lang]
     for (const [path, key] of Object.entries(KEYS))
       expect(LOCALIZED_PAGE_COPY[path]![lang].title).toBe(dict[key])
   })
