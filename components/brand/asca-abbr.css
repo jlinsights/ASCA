@@ -66,20 +66,10 @@
   transform: translateX(-50%);
 }
 
-.asca-abbr[data-open='true'] .asca-abbr__tip,
-.asca-abbr__term:focus-visible + .asca-abbr__tip {
+.asca-abbr[data-open='true'] .asca-abbr__tip {
   opacity: 1;
   visibility: visible;
   transform: translate(calc(-50% + var(--asca-shift, 0px)), 0);
-}
-
-/* 마우스가 있는 화면에서만 올리면 뜬다 — 터치 화면의 가짜 hover 로 눌린 채 남지 않게 */
-@media (hover: hover) {
-  .asca-abbr:hover .asca-abbr__tip {
-    opacity: 1;
-    visibility: visible;
-    transform: translate(calc(-50% + var(--asca-shift, 0px)), 0);
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

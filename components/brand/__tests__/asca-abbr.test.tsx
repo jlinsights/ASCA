@@ -2,6 +2,20 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { ASCA_FULL_NAME } from '../asca-abbr'
 import { withAscaAbbr } from '../with-asca-abbr'
 
+// jsdom 에는 PointerEvent 가 없어 pointerType 이 사라진다 — 마우스·손가락을 가르는 시험에 필요한 만큼만 채운다
+beforeAll(() => {
+  if (typeof window.PointerEvent === 'undefined') {
+    class TestPointerEvent extends MouseEvent {
+      pointerType: string
+      constructor(type: string, init: PointerEventInit = {}) {
+        super(type, init)
+        this.pointerType = init.pointerType ?? ''
+      }
+    }
+    Object.defineProperty(window, 'PointerEvent', { configurable: true, value: TestPointerEvent })
+  }
+})
+
 function renderText(text: string) {
   return render(<p data-testid='p'>{withAscaAbbr(text)}</p>)
 }
@@ -82,5 +96,38 @@ describe('AscaAbbr 말풍선', () => {
     fireEvent.click(screen.getByRole('button', { name: 'ASCA' }))
     // 단어 가운데 42px − 말풍선 절반 121.5px = −79.5px → 여백 8px 까지 88px 민다
     expect(root.style.getPropertyValue('--asca-shift')).toBe('88px')
+  })
+
+  it('마우스를 올리면 뜨고 Esc 로 닫히며, 나갔다 다시 올리면 또 뜬다', () => {
+    const { container } = renderText('ASCA website')
+    const root = container.querySelector<HTMLElement>('.asca-abbr')!
+    const button = screen.getByRole('button', { name: 'ASCA' })
+    fireEvent.pointerEnter(root, { pointerType: 'mouse' })
+    expect(button).toHaveAttribute('aria-expanded', 'true')
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(button).toHaveAttribute('aria-expanded', 'false')
+    expect(root).not.toHaveAttribute('data-open')
+    fireEvent.pointerLeave(root, { pointerType: 'mouse' })
+    fireEvent.pointerEnter(root, { pointerType: 'mouse' })
+    expect(button).toHaveAttribute('aria-expanded', 'true')
+  })
+
+  it('손가락이 닿는 것(touch)은 hover 로 치지 않는다', () => {
+    const { container } = renderText('ASCA website')
+    fireEvent.pointerEnter(container.querySelector('.asca-abbr')!, { pointerType: 'touch' })
+    expect(screen.getByRole('button', { name: 'ASCA' })).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  it('키보드 포커스로 뜨고 포커스가 남아 있어도 Esc 로 닫힌다', () => {
+    renderText('ASCA website')
+    const button = screen.getByRole('button', { name: 'ASCA' })
+    jest.spyOn(button, 'matches').mockImplementation(selector => selector === ':focus-visible')
+    fireEvent.focus(button)
+    expect(button).toHaveAttribute('aria-expanded', 'true')
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(button).toHaveAttribute('aria-expanded', 'false')
+    fireEvent.blur(button)
+    fireEvent.focus(button)
+    expect(button).toHaveAttribute('aria-expanded', 'true')
   })
 })
