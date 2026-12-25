@@ -130,4 +130,16 @@ describe('AscaAbbr 말풍선', () => {
     fireEvent.focus(button)
     expect(button).toHaveAttribute('aria-expanded', 'true')
   })
+
+  it('키보드 포커스로 열린 말풍선은 같은 단추를 다시 눌러 닫고, 또 누르면 연다', () => {
+    renderText('ASCA website')
+    const button = screen.getByRole('button', { name: 'ASCA' })
+    jest.spyOn(button, 'matches').mockImplementation(selector => selector === ':focus-visible')
+    fireEvent.focus(button)
+    expect(button).toHaveAttribute('aria-expanded', 'true')
+    fireEvent.click(button)
+    expect(button).toHaveAttribute('aria-expanded', 'false')
+    fireEvent.click(button)
+    expect(button).toHaveAttribute('aria-expanded', 'true')
+  })
 })

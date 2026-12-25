@@ -84,8 +84,14 @@ export function AscaAbbr() {
           setDismissed(false)
         }}
         onClick={() => {
-          setDismissed(false)
-          setPinned(value => !value)
+          // 지금 보이는지를 기준으로 뒤집는다 — 포커스·hover 로 열린 말풍선도 같은 단추로 닫힌다
+          if (shown) {
+            setPinned(false)
+            setDismissed(true)
+          } else {
+            setDismissed(false)
+            setPinned(true)
+          }
         }}
       >
         <abbr>ASCA</abbr>
