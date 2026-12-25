@@ -1,1 +1,1 @@
-🐛 Look up edition artists in chunks and check each request
+🌐 Match ja/zh exhibition tab titles to on-page headings

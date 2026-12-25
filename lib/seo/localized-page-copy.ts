@@ -295,12 +295,12 @@ export const LOCALIZED_PAGE_COPY: Readonly<Record<string, LocalizedPageCopy>> = 
         'Exhibitions now on, held by the Asian Society of Calligraphic Arts — dates and venues gathered from the society’s history records.',
     },
     ja: {
-      title: '開催中の展示',
+      title: '開催中の展覧会',
       description:
         '東洋書道協会が主催する、現在開催中の展示をご覧ください。会期と会場を協会の沿革記録からまとめてお見せします。',
     },
     zh: {
-      title: '現正展出',
+      title: '當前展覽',
       description: '東洋書藝協會主辦、現正展出的展覽。展期與場地彙整自協會沿革紀錄。',
     },
   },
@@ -311,12 +311,12 @@ export const LOCALIZED_PAGE_COPY: Readonly<Record<string, LocalizedPageCopy>> = 
         'Upcoming exhibitions of the Asian Society of Calligraphic Arts — dates and venues gathered from the society’s history records.',
     },
     ja: {
-      title: '今後の展示',
+      title: '今後の展覧会',
       description:
         'これから開かれる東洋書道協会の展示をご覧ください。予定されている展示の会期と会場を協会の沿革記録からまとめてご案内します。',
     },
     zh: {
-      title: '即將展出',
+      title: '即將展覽',
       description: '東洋書藝協會即將舉辦的展覽。預定展覽的展期與場地彙整自協會沿革紀錄。',
     },
   },
@@ -327,12 +327,12 @@ export const LOCALIZED_PAGE_COPY: Readonly<Record<string, LocalizedPageCopy>> = 
         'A record of the exhibitions the Asian Society of Calligraphic Arts has held since 1997 — dates and venues of the Korea Oriental Calligraphy Exhibition and other exhibitions, gathered from the society’s history.',
     },
     ja: {
-      title: '過去の展示',
+      title: '過去の展覧会',
       description:
         '1997年から東洋書道協会が開いてきた展示の記録です。大韓民國 東洋書藝大展をはじめとする協会展示の会期と会場を沿革からまとめてお見せします。',
     },
     zh: {
-      title: '過往展覽',
+      title: '往期展覽',
       description:
         '自1997年以來東洋書藝協會所舉辦展覽的紀錄。大韓民國東洋書藝大展等協會展覽的展期與場地彙整自沿革。',
     },
