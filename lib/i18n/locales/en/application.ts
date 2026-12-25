@@ -89,7 +89,7 @@ const application: Record<string, string> = {
   'ap.ui.faqEyebrow': 'FAQ',
   'ap.ui.faqTitle': 'Questions often asked before entering',
   'ap.ui.podcastTitle': 'Listen together — related podcast',
-  'ap.ui.podcastFrameTitle': 'Oriental Calligraphy Association podcast episode',
+  'ap.ui.podcastFrameTitle': 'ASCA podcast episode',
   'ap.ui.contactEyebrow': 'Enquiries',
   'ap.ui.contactTitle': 'Stuck while filling in the form?',
   'ap.ui.contactLede':

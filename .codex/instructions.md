@@ -10,7 +10,7 @@ You are the **fast task executor** in a 3-CLI collaboration:
 
 ## Project Overview
 
-ASCA - Korean Calligraphy Association website
+ASCA - website of The Asian Society of Calligraphic Arts, a calligraphy society based in Korea
 
 - Stack: Next.js 14 App Router, TypeScript, Supabase, Drizzle ORM, Tailwind CSS
 - Multi-language: KO (default), EN, CN, JP

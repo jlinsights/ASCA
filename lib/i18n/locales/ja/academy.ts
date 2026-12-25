@@ -22,7 +22,7 @@ const academy: Record<string, string> = {
   'ac.ui.introTitle': '協会がつなぐ書道教育',
   'ac.ui.introLede':
     '協会の常任理事が公式に承認した教育機関に限り、厳選した書道講座をご紹介します。',
-  'ac.ui.introBody1': '東洋書芸協会は、定款に定める{a}と{b}のため、教育機関と手を携えています。',
+  'ac.ui.introBody1': '東洋書道協会は、定款に定める{a}と{b}のため、教育機関と手を携えています。',
   'ac.ui.introGoalA': '‘韓国的書体の開発及び育成’',
   'ac.ui.introGoalB': '‘芸術教育及び書道精神の涵養’',
   'ac.ui.introBody2':
@@ -70,7 +70,7 @@ const academy: Record<string, string> = {
   'ac.ui.nextTerm': '次期募集のお知らせ',
   'ac.ui.nextTermDetail': '芸術の殿堂アカデミーの募集状況でご確認ください',
   'ac.ui.discountConsult': '出品料割引のご相談',
-  'ac.ui.discountConsultDetail': '東洋書芸協会事務局への相談予約',
+  'ac.ui.discountConsultDetail': '東洋書道協会事務局への相談予約',
   'ac.ui.filterLabel': '分野別に見る',
   'ac.ui.filterAll': 'すべて',
   'ac.ui.filterStatus': '{filter}の講座を{n}件表示しています。',
@@ -196,7 +196,7 @@ const academy: Record<string, string> = {
   'ac.benefit.2.label': '特典',
   'ac.benefit.2.value': '受講料の5%相当の出品料割引。協会正会員はさらに5%追加',
   'ac.benefit.3.label': '申請',
-  'ac.benefit.3.value': '東洋書芸協会事務局に受講証を提示',
+  'ac.benefit.3.value': '東洋書道協会事務局に受講証を提示',
   'ac.slot.1': '午前',
   'ac.slot.2': '午後',
   'ac.day.1': '火曜日',

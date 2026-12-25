@@ -12,7 +12,7 @@ Product Owner, Development Team, Cultural Advisors
 
 ### Decision
 
-ASCA is a comprehensive Korean Calligraphy Association platform focused on
+ASCA is a comprehensive platform for The Asian Society of Calligraphic Arts (a calligraphy society based in Korea) focused on
 preserving and innovating traditional Eastern calligraphy through multi-language
 cultural exchange, professional portfolio management, and streamlined membership
 system. Target market includes calligraphy practitioners at all levels (General,

@@ -1,0 +1,72 @@
+'use client'
+
+import { useCallback, useEffect, useId, useRef, useState } from 'react'
+import './asca-abbr.css'
+
+export const ASCA_FULL_NAME = 'The Asian Society of Calligraphic Arts'
+
+/**
+ * 본문의 약칭 "ASCA" — 정식 명칭을 말풍선으로 보여 준다.
+ * PC 는 마우스를 올리면(CSS :hover), 휴대폰은 누르면(open 상태) 뜬다. 키보드는 포커스로 뜬다.
+ * 브라우저 기본 title 툴팁은 쓰지 않는다 — 말풍선과 겹쳐 두 번 뜬다.
+ */
+export function AscaAbbr() {
+  const [open, setOpen] = useState(false)
+  const tipId = useId()
+  const rootRef = useRef<HTMLSpanElement>(null)
+  const tipRef = useRef<HTMLSpanElement>(null)
+
+  // 말풍선이 화면 가장자리에 잘리지 않게 좌우로 민다 — 휴대폰에서 줄 맨 앞·끝의 ASCA
+  const keepInView = useCallback(() => {
+    const root = rootRef.current
+    const tip = tipRef.current
+    if (!root || !tip) return
+    root.style.setProperty('--asca-shift', '0px')
+    const rect = tip.getBoundingClientRect()
+    const margin = 8
+    const overflowLeft = margin - rect.left
+    const overflowRight = rect.right - (window.innerWidth - margin)
+    const shift = overflowLeft > 0 ? overflowLeft : overflowRight > 0 ? -overflowRight : 0
+    root.style.setProperty('--asca-shift', `${shift}px`)
+  }, [])
+
+  useEffect(() => {
+    if (!open) return
+    keepInView()
+    const closeOutside = (event: Event) => {
+      if (!rootRef.current?.contains(event.target as Node)) setOpen(false)
+    }
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false)
+    }
+    document.addEventListener('pointerdown', closeOutside)
+    document.addEventListener('keydown', closeOnEscape)
+    return () => {
+      document.removeEventListener('pointerdown', closeOutside)
+      document.removeEventListener('keydown', closeOnEscape)
+    }
+  }, [open, keepInView])
+
+  return (
+    <span
+      ref={rootRef}
+      className='asca-abbr'
+      data-open={open ? 'true' : undefined}
+      onPointerEnter={keepInView}
+      onFocus={keepInView}
+    >
+      <button
+        type='button'
+        className='asca-abbr__term'
+        aria-expanded={open}
+        aria-describedby={tipId}
+        onClick={() => setOpen(value => !value)}
+      >
+        <abbr>ASCA</abbr>
+      </button>
+      <span ref={tipRef} id={tipId} role='tooltip' className='asca-abbr__tip' lang='en'>
+        {ASCA_FULL_NAME}
+      </span>
+    </span>
+  )
+}

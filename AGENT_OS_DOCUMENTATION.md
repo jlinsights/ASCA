@@ -1,6 +1,6 @@
 # ASCA Agent OS Documentation
 
-## Korean Calligraphy Association Platform - Advanced AI Integration Specifications
+## ASCA (The Asian Society of Calligraphic Arts) Platform - Advanced AI Integration Specifications
 
 ### Project Overview
 

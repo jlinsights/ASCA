@@ -4,6 +4,7 @@ import * as TabsPrimitive from '@radix-ui/react-tabs'
 import { useEffect, useState } from 'react'
 import { AboutChapter } from '@/components/about/about-layout'
 import { useLanguage } from '@/contexts/language-context'
+import { withAscaAbbr } from '@/components/brand/with-asca-abbr'
 
 const koreanGreeting = `존경하는 사단법인 동양서예협회 회원 여러분, 그리고 묵향을 사랑하시는 모든 작가 여러분,
 
@@ -65,7 +66,7 @@ October 30, 2026
 
 Lim Jae-hong, Chairman of the Asian Society of Calligraphic Arts (ASCA)`
 
-const japaneseGreeting = `敬愛する社団法人東洋書芸協会会員の皆様、そして墨の香りを愛するすべての作家の皆様
+const japaneseGreeting = `敬愛する社団法人東洋書道協会会員の皆様、そして墨の香りを愛するすべての作家の皆様
 
 秋も深まり、一年の実りを収めるこの季節に、当協会が長く準備してまいりました知らせをお届けできることを、心より嬉しく思います。
 
@@ -93,7 +94,7 @@ const japaneseGreeting = `敬愛する社団法人東洋書芸協会会員の皆
 
 2026年10月30日
 
-社団法人東洋書芸協会 理事長 林宰弘`
+社団法人東洋書道協会 理事長 林宰弘`
 
 const chineseGreeting = `敬愛的社團法人東洋書藝協會會員們，以及所有熱愛墨香的書藝家們：
 
@@ -142,7 +143,7 @@ function Letter({ text, lang }: { text: string; lang: GreetingLang }) {
   return (
     <article className='ab-letter' lang={lang}>
       {body.map((paragraph, index) => (
-        <p key={index}>{paragraph}</p>
+        <p key={index}>{withAscaAbbr(paragraph)}</p>
       ))}
       <div className='ab-letter__sign'>
         <p className='ab-letter__note'>{date}</p>

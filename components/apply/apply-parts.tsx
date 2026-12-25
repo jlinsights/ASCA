@@ -197,10 +197,13 @@ interface LedgerTableProps {
   caption: string
   columns: readonly LedgerColumn[]
   rows: readonly LedgerRow[]
+  /** 칸 글을 그리는 방법 — 본문 약칭 말풍선(withAscaAbbr) 등. 생략하면 글 그대로 */
+  formatCell?: (cell: string) => ReactNode
 }
 
 /** 장부 표 — 첫 열은 행 머리(th), 숫자 열은 오른쪽 정렬 */
-export function LedgerTable({ caption, columns, rows }: LedgerTableProps) {
+export function LedgerTable({ caption, columns, rows, formatCell }: LedgerTableProps) {
+  const show = (cell: string): ReactNode => (formatCell ? formatCell(cell) : cell)
   return (
     <div className='asca-apply__table-wrap'>
       <table className='asca-apply__table'>
@@ -220,11 +223,11 @@ export function LedgerTable({ caption, columns, rows }: LedgerTableProps) {
               {row.cells.map((cell, index) =>
                 index === 0 ? (
                   <th key={index} scope='row'>
-                    {cell}
+                    {show(cell)}
                   </th>
                 ) : (
                   <td key={index} className={columns[index]?.numeric ? 'is-num' : 'is-sub'}>
-                    {cell}
+                    {show(cell)}
                   </td>
                 )
               )}

@@ -246,13 +246,13 @@ export async function seedDatabase() {
         id: 'news-001',
         title: '2024년 동양서예협회 정기총회 개최 안내',
         titleKo: '2024년 동양서예협회 정기총회 개최 안내',
-        titleEn: '2024 Oriental Calligraphy Association Annual General Meeting Notice',
+        titleEn: '2024 ASCA Annual General Meeting Notice',
         content:
           '2024년 동양서예협회 정기총회가 3월 20일 오후 2시에 개최됩니다. 모든 회원님들의 참석을 부탁드립니다.',
         contentKo:
           '2024년 동양서예협회 정기총회가 3월 20일 오후 2시에 개최됩니다. 모든 회원님들의 참석을 부탁드립니다.',
         contentEn:
-          'The 2024 Oriental Calligraphy Association Annual General Meeting will be held on March 20th at 2 PM. We request the attendance of all members.',
+          'The 2024 Annual General Meeting of The Asian Society of Calligraphic Arts (ASCA) will be held on March 20th at 2 PM. We request the attendance of all members.',
         excerpt: '2024년 정기총회 개최 안내',
         category: 'announcement' as const,
         status: 'published' as const,
@@ -273,7 +273,7 @@ export async function seedDatabase() {
         contentKo:
           '동양서예협회에서 신진 작가 발굴을 위한 특별 프로그램을 운영합니다. 많은 관심과 참여 부탁드립니다.',
         contentEn:
-          'The Oriental Calligraphy Association is running a special program to discover emerging artists. We ask for your interest and participation.',
+          'The Asian Society of Calligraphic Arts (ASCA) is running a special program to discover emerging artists. We ask for your interest and participation.',
         excerpt: '신진 작가를 위한 특별 프로그램',
         category: 'news' as const,
         status: 'published' as const,
@@ -361,7 +361,7 @@ export async function seedDatabase() {
         description: '동양서예협회의 대표 작품들을 상시 전시하는 공간입니다.',
         descriptionKo: '동양서예협회의 대표 작품들을 상시 전시하는 공간입니다.',
         descriptionEn:
-          'A space for permanent display of representative works of the Oriental Calligraphy Association.',
+          'A space for permanent display of representative works of The Asian Society of Calligraphic Arts (ASCA).',
         type: 'permanent' as const,
         coverImage: '/images/galleries/gallery-001.jpg',
         sortOrder: 1,

@@ -101,7 +101,7 @@ const fundraising: Record<string, string> = {
   'fr.src.accountability.5': '第39条',
   'fr.src.accountability.6': '運営及び審査規程 第9条',
   'fr.bank.name': '新韓銀行',
-  'fr.bank.holder': '社団法人 東洋書芸協会',
+  'fr.bank.holder': '社団法人 東洋書道協会',
   'fr.dues.1.1': '青年作家',
   'fr.dues.1.2': '3万ウォン',
   'fr.dues.1.3': '1万ウォン',

@@ -18,7 +18,8 @@ export type LocalizedPageCopy = Record<PrefixedLanguage, PageCopy>
 export const LOCALIZED_PAGE_COPY: Readonly<Record<string, LocalizedPageCopy>> = {
   '/': {
     en: {
-      title: 'Asian Society of Calligraphic Arts | Korea Oriental Calligraphy Exhibition',
+      title:
+        'The Asian Society of Calligraphic Arts (ASCA) | Korea Oriental Calligraphy Exhibition',
       description:
         'The Asian Society of Calligraphic Arts (ASCA) is an arts organization carrying on the calligraphy tradition that links Korea, China and Japan. Entries and exhibitions of the Korea Oriental Calligraphy Exhibition, recommended and invited artists, and calligraphy courses.',
     },
@@ -190,7 +191,7 @@ export const LOCALIZED_PAGE_COPY: Readonly<Record<string, LocalizedPageCopy>> = 
     en: {
       title: 'The 23rd Korea Oriental Calligraphy Exhibition',
       description:
-        'The 23rd Korea Oriental Calligraphy Exhibition, held by the Asian Society of Calligraphic Arts — the open call, schedule and how to enter.',
+        'The 23rd Korea Oriental Calligraphy Exhibition, hosted by The Asian Society of Calligraphic Arts (ASCA) — the open call, schedule and how to enter.',
     },
     ja: {
       title: '第23回 大韓民國 東洋書藝大展',

@@ -16,6 +16,7 @@ import { ContestGuidelines } from './contest-guidelines'
 import { CONTEST_23 } from './contest-23-data'
 import { CONTACT_LABELS, TOC_LABEL, contestDate, editionLabel } from './contest-i18n'
 import { CONTESTS_PAGE_COPY } from './contests-page-copy'
+import { withAscaAbbr } from '@/components/brand/with-asca-abbr'
 
 /** /contests 본문 — 언어 선택을 따르는 클라이언트 화면. 메타데이터는 page.tsx(서버, 한국어)에 남는다 */
 
@@ -66,7 +67,7 @@ export function ContestsView() {
             id='editions-title'
             eyebrow={copy.editions.eyebrow}
             title={copy.editions.title(latest?.edition ?? 0)}
-            lede={copy.editions.lede}
+            lede={withAscaAbbr(copy.editions.lede)}
           />
           <LedgerTable
             caption={copy.editions.caption}

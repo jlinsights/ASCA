@@ -3,7 +3,7 @@
 const partners: Record<string, string> = {
   partnersTitle: '関係団体',
   partnersLede:
-    '社団法人 東洋書芸協会と直接または間接に関わりがある、あるいはパートナーシップを結んでいる協会・団体をご紹介します。',
+    '社団法人 東洋書道協会と直接または間接に関わりがある、あるいはパートナーシップを結んでいる協会・団体をご紹介します。',
   partnersFactCategories: '分類',
   partnersCategoryCount: '{n}分類',
   partnersFactListed: '掲載機関・団体',

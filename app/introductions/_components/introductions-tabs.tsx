@@ -8,6 +8,7 @@ import { useLanguage } from '@/contexts/language-context'
 import { SUPPORTED_LANGUAGES, isValidLanguage } from '@/lib/i18n'
 import type { Language } from '@/lib/i18n/types'
 import { associationIntros } from './association-intro'
+import { withAscaAbbr } from '@/components/brand/with-asca-abbr'
 
 const BROCHURE_KO =
   'https://pub-918cc20d48bd44a29913d2bf8f72a874.r2.dev/소개자료/동양서예협회%20-%20The%20Asian%20Society%20of%20Calligraphic%20Arts%20(ASCA).pdf'
@@ -20,7 +21,7 @@ function Intro({ lang }: { lang: Language }) {
   return (
     <article className='ab-letter' lang={lang}>
       {intro.body.split('\n\n').map((paragraph, index) => (
-        <p key={index}>{paragraph}</p>
+        <p key={index}>{withAscaAbbr(paragraph)}</p>
       ))}
       {intro.translationNote && <p className='ab-letter__note'>{intro.translationNote}</p>}
     </article>

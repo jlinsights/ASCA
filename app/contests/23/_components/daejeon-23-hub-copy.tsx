@@ -174,7 +174,7 @@ const EN: HubCopy = {
       },
       {
         title: 'Seogyeong (書境) Invited Artists Exhibition',
-        who: 'Invited artists of the association · non-member artists under the special provision',
+        who: 'Invited artists of ASCA · non-member artists under the special provision',
         body: 'Invited artists enter the Invited Artists Exhibition rather than the open-call sections. Under this edition’s special provision, skilled artists who are not full members may also take part.',
         links: ['Entry form', 'Special appointment (Article 11, appointment regulations)'],
       },

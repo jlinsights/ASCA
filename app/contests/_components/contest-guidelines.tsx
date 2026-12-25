@@ -8,6 +8,7 @@ import { OpenEntryNotice } from '@/components/contests/open-entry-notice'
 import { useLanguage } from '@/contexts/language-context'
 import type { Language } from '@/lib/i18n/types'
 import { GUIDELINE_COPY, type CopyRule } from './contest-23-copy'
+import { withAscaAbbr } from '@/components/brand/with-asca-abbr'
 
 /**
  * 제23회 공모요강 요약 — 위 플립북(전문)을 읽지 않아도 출품에 필요한 것을 이 페이지에서 끝낼 수 있게.
@@ -22,11 +23,11 @@ function NumberedRules({ items }: { items: readonly CopyRule[] }) {
         <li key={item.title}>
           <div>
             <strong>{item.title}</strong>
-            <span>{item.body}</span>
+            <span>{withAscaAbbr(item.body)}</span>
             {item.points && (
               <ul className='asca-apply__dash-list asca-apply__rule-points'>
                 {item.points.map((point, index) => (
-                  <li key={index}>{point}</li>
+                  <li key={index}>{withAscaAbbr(point)}</li>
                 ))}
               </ul>
             )}
@@ -51,14 +52,15 @@ export function ContestGuidelines() {
           id='next-title'
           eyebrow={next.eyebrow}
           title={next.title}
-          lede={next.lede}
+          lede={withAscaAbbr(next.lede)}
         />
         <LedgerTable
+          formatCell={withAscaAbbr}
           caption={next.caption}
           columns={next.columns.map(label => ({ label }))}
           rows={next.rows.map(row => ({ cells: [row.label, row.value], lead: row.lead }))}
         />
-        <p className='asca-apply__note'>{copy.nextNote}</p>
+        <p className='asca-apply__note'>{withAscaAbbr(copy.nextNote)}</p>
       </section>
 
       <section id='entry' aria-labelledby='entry-title' className='asca-apply__anchor'>
@@ -66,7 +68,7 @@ export function ContestGuidelines() {
           id='entry-title'
           eyebrow={entry.eyebrow}
           title={entry.title}
-          lede={entry.lede}
+          lede={withAscaAbbr(entry.lede)}
         />
         <NumberedRules items={entry.rules} />
         <ul className='asca-apply__divisions'>
@@ -76,11 +78,11 @@ export function ContestGuidelines() {
                 {division.mark}
               </span>
               <h3 className='asca-apply__division-title'>{division.title}</h3>
-              <p className='asca-apply__division-body'>{division.body}</p>
+              <p className='asca-apply__division-body'>{withAscaAbbr(division.body)}</p>
             </li>
           ))}
         </ul>
-        <p className='asca-apply__note'>{entry.note}</p>
+        <p className='asca-apply__note'>{withAscaAbbr(entry.note)}</p>
       </section>
 
       <section id='specs' aria-labelledby='specs-title' className='asca-apply__anchor'>
@@ -88,7 +90,7 @@ export function ContestGuidelines() {
           id='specs-title'
           eyebrow={specs.eyebrow}
           title={specs.title}
-          lede={specs.lede}
+          lede={withAscaAbbr(specs.lede)}
         />
         <dl className='asca-apply__sizes'>
           {specs.sizes.map(size => (
@@ -99,6 +101,7 @@ export function ContestGuidelines() {
           ))}
         </dl>
         <LedgerTable
+          formatCell={withAscaAbbr}
           caption={specs.caption}
           columns={next.columns.map(label => ({ label }))}
           rows={specs.rows.map(row => ({ cells: [row.label, row.value] }))}
@@ -110,15 +113,21 @@ export function ContestGuidelines() {
           id='fees-title'
           eyebrow={fees.eyebrow}
           title={fees.title}
-          lede={fees.lede}
+          lede={withAscaAbbr(fees.lede)}
         />
         <div className='asca-apply__split'>
           <div>
-            <LedgerTable caption={fees.caption} columns={fees.columns} rows={fees.rows} />
-            <p className='asca-apply__note'>{copy.feesNote}</p>
+            <LedgerTable
+              formatCell={withAscaAbbr}
+              caption={fees.caption}
+              columns={fees.columns}
+              rows={fees.rows}
+            />
+            <p className='asca-apply__note'>{withAscaAbbr(copy.feesNote)}</p>
           </div>
           <div>
             <LedgerTable
+              formatCell={withAscaAbbr}
               caption={ui('framingCaption')}
               columns={[
                 { label: ui('colSize') },
@@ -136,9 +145,14 @@ export function ContestGuidelines() {
       </section>
 
       <section id='how' aria-labelledby='how-title' className='asca-apply__anchor'>
-        <ApplySectionHead id='how-title' eyebrow={how.eyebrow} title={how.title} lede={how.lede} />
+        <ApplySectionHead
+          id='how-title'
+          eyebrow={how.eyebrow}
+          title={how.title}
+          lede={withAscaAbbr(how.lede)}
+        />
         <NumberedRules items={how.rules} />
-        <p className='asca-apply__note'>{copy.howNote}</p>
+        <p className='asca-apply__note'>{withAscaAbbr(copy.howNote)}</p>
       </section>
 
       <section id='prizes' aria-labelledby='prizes-title' className='asca-apply__anchor'>
@@ -146,10 +160,15 @@ export function ContestGuidelines() {
           id='prizes-title'
           eyebrow={prizes.eyebrow}
           title={prizes.title}
-          lede={prizes.lede}
+          lede={withAscaAbbr(prizes.lede)}
         />
-        <LedgerTable caption={prizes.caption} columns={prizes.columns} rows={prizes.rows} />
-        <p className='asca-apply__note'>{copy.prizesNote}</p>
+        <LedgerTable
+          formatCell={withAscaAbbr}
+          caption={prizes.caption}
+          columns={prizes.columns}
+          rows={prizes.rows}
+        />
+        <p className='asca-apply__note'>{withAscaAbbr(copy.prizesNote)}</p>
       </section>
 
       <section id='notice' aria-labelledby='notice-title' className='asca-apply__anchor'>
@@ -158,7 +177,7 @@ export function ContestGuidelines() {
           {notice.items.map(item => (
             <li key={item}>
               <div>
-                <span>{item}</span>
+                <span>{withAscaAbbr(item)}</span>
               </div>
             </li>
           ))}

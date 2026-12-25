@@ -90,13 +90,13 @@ export const contestVenue = (lang: Language): string => localizeHistoryVenue(CON
 /** 요강의 문장형 값(주최·후원·은행) — 후원은 승인 전이라 '(예정)'을 모든 언어에 남긴다 */
 export const CONTEST_FACTS: Record<Foreign, { host: string; sponsors: string; bank: string }> = {
   en: {
-    host: 'The Asian Society of Calligraphic Arts',
+    host: 'The Asian Society of Calligraphic Arts (ASCA)',
     sponsors:
       'Ministry of Culture, Sports and Tourism · Seoul Metropolitan Government · Seoul Arts Center · Daehan Geomjeonghoe (pending approval)',
     bank: 'Shinhan Bank',
   },
   ja: {
-    host: '社団法人 東洋書芸協会',
+    host: '社団法人 東洋書道協会',
     sponsors: '文化体育観光部 · ソウル特別市 · 芸術の殿堂 · 大韓検定会(予定)',
     bank: '新韓銀行',
   },
