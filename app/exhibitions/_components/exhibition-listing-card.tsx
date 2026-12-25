@@ -3,6 +3,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowUpRight, CalendarDays, MapPin } from 'lucide-react'
+import { EnglishTitle } from '@/components/brand/english-title'
 import { useLanguage } from '@/contexts/language-context'
 import { useLocalizedHref } from '@/lib/i18n/use-locale-path'
 import type { ExhibitionListing } from '../_data/exhibition-listings'
@@ -81,6 +82,7 @@ export function ExhibitionListingCard({
           {item.paidPromotion && <span className={styles.paid}>{t('exPaidPromotion')}</span>}
         </div>
         <h3>{item.href ? <Link href={localHref(item.href)}>{title}</Link> : title}</h3>
+        <EnglishTitle text={item.titleEn} />
         {item.subtitle && <p className={styles.subtitle}>{item.subtitle}</p>}
         <dl className={styles.details}>
           <div>

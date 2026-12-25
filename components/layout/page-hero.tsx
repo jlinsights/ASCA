@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
+import { EnglishTitle } from '@/components/brand/english-title'
 import { PageHeroEyebrow, type PageHeroCrumb } from './page-hero-eyebrow'
 import { SectionNav } from './section-nav'
 import '@/components/about/about.css'
@@ -28,6 +29,8 @@ export interface PageHeroStat {
 
 export interface PageHeroProps {
   title: string
+  /** 제목 아래 작은 영문 표기 — 전시·공모 이름처럼 공식 영문명이 있는 페이지만 */
+  titleEn?: string
   /** 페이지의 漢字 이름 — 오른쪽에 크게 선다. 예: 作家 · 作品 · 展覽 */
   tc?: string
   /** 낙관. 생략하면 협회 낙관(ASCA_SEAL) — 제목 글자를 되풀이하지 않는다 */
@@ -56,6 +59,7 @@ export interface PageHeroProps {
  */
 export function PageHero({
   title,
+  titleEn,
   tc,
   seal,
   lede,
@@ -93,6 +97,7 @@ export function PageHero({
             <h1 id={id} className='ab-hero__title'>
               {title}
             </h1>
+            <EnglishTitle text={titleEn} className='ab-hero__title-en' />
             {body && <p className='ab-hero__lede'>{body}</p>}
             {children && <div className='ab-ph__extra'>{children}</div>}
             {shownLedger.length > 0 && (

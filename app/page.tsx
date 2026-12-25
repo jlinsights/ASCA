@@ -8,6 +8,8 @@ import { HomeQuickLinks } from '@/components/home/home-quick-links'
 import { HomeExhibitions } from '@/components/home/home-exhibitions'
 import { HomeJournal } from '@/components/home/home-journal'
 import { HomeJoin } from '@/components/home/home-join'
+import { contestPhase } from '@/app/contests/_components/contest-23-data'
+import { exhibitionToday } from '@/app/exhibitions/_data/exhibition-listings'
 import { localizedPageMetadata } from '@/lib/seo/localized-metadata'
 import { defaultSEO } from '@/lib/seo-constants'
 import '@/components/home/home.css'
@@ -34,6 +36,9 @@ const metadata: Metadata = {
 
 // 홈 콘텐츠는 저장소의 연혁·블로그 기록에서 서버에서 계산해 넘긴다.
 // (Supabase CMS 프로젝트가 복구 불가 상태라 CMS 의존 섹션은 두지 않는다.)
+// '제23회 접수 중·심사 중·전시 중' 줄이 날짜에 따라 바뀌므로 한 시간마다 다시 만든다
+export const revalidate = 3600
+
 const RECENT_EXHIBITIONS = 4
 const LATEST_POSTS = 4
 
@@ -44,7 +49,7 @@ export default function Home() {
 
   return (
     <div className='asca-home min-h-screen'>
-      <HomeHero stats={stats} />
+      <HomeHero stats={stats} contestPhase={contestPhase(exhibitionToday())} />
       <HomeQuickLinks />
       <HomeExhibitions exhibitions={exhibitions} />
       <HomeJournal posts={posts} />

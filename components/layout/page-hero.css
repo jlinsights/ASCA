@@ -203,3 +203,10 @@ a.asca-scrolls__link:hover {
     display: none;
   }
 }
+
+/* 공식 영문명 — 큰 제목 아래에 한 단계 작게 (영어가 한국어 제목을 누르지 않게) */
+.ab-hero__title-en {
+  margin-top: 0.5rem;
+  font-size: 0.9375rem;
+  letter-spacing: 0.03em;
+}

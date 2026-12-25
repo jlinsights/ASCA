@@ -1,1 +1,1 @@
-🏷️ Use the official English name (ASCA) site-wide, unify the Japanese name, and show the full name in a tooltip on body ASCA
+🌐 Add English subtitles under exhibition/contest/artwork titles, show the 23rd edition status on the home page, add overseas inquiry notes, and use 東洋書道 for the Japanese home title

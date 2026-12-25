@@ -126,3 +126,32 @@ describe('외부 전시와 실제 연혁을 구분한 공개 목록', () => {
     expect(items.some(item => /먹의 산책|겹쳐진 시간|획의 풍경/.test(item.title))).toBe(false)
   })
 })
+
+describe('전시 이름 아래 영문 표기(titleEn)', () => {
+  const grand = {
+    id: '2025-6',
+    year: 2025,
+    month: 6,
+    type: 'exhibition' as const,
+    title: '第22回 大韓民國 東洋書藝大展',
+    subtitle: '第22回 韓·中 東洋書藝招待作家展',
+  }
+
+  it('대전은 한국어·영어 화면 모두 공식 영문명을 단다(영어 화면도 제목은 한자 그대로라서)', () => {
+    for (const lang of ['ko', 'en'] as const) {
+      const [item] = getExhibitionListings(lang, '2026-12-25', [grand], [])
+      expect(item?.titleEn).toBe('22nd Korea Oriental Calligraphy Exhibition')
+    }
+  })
+
+  it('외부 전시는 영어 원고의 제목을 쓰고, 영어 화면에서는 달지 않는다', () => {
+    const bilingual: ExhibitionPromotion = {
+      ...promotion,
+      copy: { ...promotion.copy, ko: { ...copy, title: '시험 전시' } },
+    }
+    expect(getExhibitionListings('ko', '2026-11-15', [], [bilingual])[0]?.titleEn).toBe(
+      'Test exhibition'
+    )
+    expect(getExhibitionListings('en', '2026-11-15', [], [bilingual])[0]?.titleEn).toBeUndefined()
+  })
+})

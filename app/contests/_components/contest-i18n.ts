@@ -8,6 +8,9 @@ import { localizeHistoryVenue } from '@/app/history/_data/history-i18n'
 import { CONTACT_LABELS_KO, type ContactLabels } from '@/components/apply/apply-parts'
 import { koDate } from '@/lib/utils/ko-date'
 import { CONTEST_23 } from './contest-23-data'
+import { ordinal } from '@/lib/utils/ordinal'
+
+export { ordinal }
 
 export type Foreign = Exclude<Language, 'ko'>
 export type Phrase = Record<Foreign, string>
@@ -62,14 +65,6 @@ export function phrase(table: Record<string, Phrase>, ko: string, lang: Foreign)
   const found = table[ko]
   if (!found) throw new Error(`공모전 번역 사전에 없는 값입니다: ${ko}`)
   return found[lang]
-}
-
-/** 1 → '1st', 23 → '23rd' */
-export function ordinal(n: number): string {
-  const tens = n % 100
-  const suffixes: Record<number, string> = { 1: 'st', 2: 'nd', 3: 'rd' }
-  const suffix = tens >= 11 && tens <= 13 ? 'th' : (suffixes[n % 10] ?? 'th')
-  return `${n}${suffix}`
 }
 
 /** 회차 표기 — '제23회' · '23rd' · '第23回' */

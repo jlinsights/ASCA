@@ -1,0 +1,23 @@
+/* 해외 방문자 문의 안내 — 가는 윗줄과 작은 글씨만. 영어 줄은 본문보다 한 단계 작고 옅게 */
+.asca-overseas-note {
+  margin-top: 2.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border, rgb(0 0 0 / 12%));
+  font-size: 0.875rem;
+  line-height: 1.7;
+  color: var(--fg, inherit);
+}
+.asca-overseas-note p {
+  margin: 0;
+  word-break: keep-all;
+}
+.asca-overseas-note a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+.asca-overseas-note__en {
+  margin-top: 0.35rem !important;
+  font-size: 0.8125rem;
+  color: var(--fg-muted, var(--muted-foreground));
+}

@@ -24,6 +24,7 @@ import {
 } from '@/app/contests/_components/contest-i18n'
 import { HUB_COPY, hubCrumbEdition, type HubCopy } from './daejeon-23-hub-copy'
 import { withAscaAbbr } from '@/components/brand/with-asca-abbr'
+import { OverseasInquiryNote } from '@/components/contests/overseas-inquiry-note'
 
 /** /contests/23 본문 — 언어 선택을 따른다. 메타데이터·구조화 데이터는 page.tsx(서버, 한국어)에 남는다 */
 
@@ -75,6 +76,7 @@ export function Daejeon23HubView({ calendarOpen }: Daejeon23HubViewProps) {
       <PageHero
         {...PAGE_HERO_MARKS.contests}
         title={contestTitle(language)}
+        titleEn={language === 'en' ? undefined : contestTitle('en')}
         crumbs={[{ label: copy.crumb, href: '/contests' }, { label: hubCrumbEdition(language) }]}
         lede={copy.lede}
       >
@@ -189,6 +191,7 @@ export function Daejeon23HubView({ calendarOpen }: Daejeon23HubViewProps) {
             lede={copy.contact.lede}
           />
           <ContactList labels={CONTACT_LABELS[language]} />
+          <OverseasInquiryNote />
         </section>
       </div>
     </>

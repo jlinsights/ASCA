@@ -148,3 +148,16 @@ export const NOTICES: readonly string[] = [
   '전시에 참여하는 작가께는 전시 공동 도록 1권을 무료로 드립니다.',
   '적지 않은 사항은 협회 이사회와 운영위원회의 결정을 따릅니다.',
 ]
+
+export type ContestPhase = 'entry' | 'judging' | 'exhibition' | 'closed'
+
+/**
+ * 오늘(서울 날짜 'YYYY-MM-DD')이 제23회의 어느 단계인지 — 마감일까지 접수, 개막 전까지 심사,
+ * 폐막일까지 전시, 그 뒤는 끝. 홈의 '제23회' 줄이 이 값으로 바뀐다(지난 회차 수는 그대로 둔다).
+ */
+export function contestPhase(today: string): ContestPhase {
+  if (today <= CONTEST_23.deadline) return 'entry'
+  if (today < CONTEST_23.exhibitionStart) return 'judging'
+  if (today <= CONTEST_23.exhibitionEnd) return 'exhibition'
+  return 'closed'
+}

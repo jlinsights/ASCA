@@ -1,7 +1,8 @@
 import type { Language } from '@/lib/i18n/types'
 import { CONTEST_23 } from '@/app/contests/_components/contest-23-data'
 import type { HistoryEvent } from '@/app/history/_data/history-events'
-import { localizeHistoryEvent } from '@/app/history/_data/history-i18n'
+import { historyEnglishTitle, localizeHistoryEvent } from '@/app/history/_data/history-i18n'
+import { englishSubtitle } from '@/lib/utils/english-subtitle'
 import { exhibitionEvents } from './planned-exhibitions'
 
 export type ExhibitionStatus = 'current' | 'upcoming' | 'past'
@@ -10,6 +11,8 @@ export type ExhibitionSource = 'association' | 'external'
 export interface ExhibitionListing {
   id: string
   title: string
+  /** 제목 아래 작은 영문 표기 — 영어 화면이거나 영어 표기가 없으면 비운다 */
+  titleEn?: string
   subtitle?: string
   venue?: string
   date: string
@@ -247,6 +250,7 @@ export function getExhibitionListings(
       return {
         id: source.id,
         title: event.title,
+        titleEn: englishSubtitle(historyEnglishTitle(source), event),
         subtitle: event.subtitle,
         venue: event.venue,
         date: event.date ?? String(event.year),
@@ -265,6 +269,7 @@ export function getExhibitionListings(
     if (!copy?.title.trim() || !copy.organizer.trim() || !copy.venue.trim()) continue
     records.push({
       ...copy,
+      titleEn: englishSubtitle(promotion.copy.en?.title, copy),
       id: `promotion-${promotion.id}`,
       source: 'external',
       status: promotionStatus(promotion, today),
