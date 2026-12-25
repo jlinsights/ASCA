@@ -1,5 +1,5 @@
 import { readFileSync, readdirSync, statSync } from 'fs'
-import { join, relative } from 'path'
+import { join, relative, sep } from 'path'
 
 // 낙관 빨강은 실제 낙관(도장)에만 쓴다(2026-12-25 결정). 장식·강조는 금색·남색 강조색,
 // 오류·경고는 오류 전용 색(--destructive, --ap-error)을 쓴다. 이 목록 밖에서 낙관 빨강이
@@ -30,7 +30,8 @@ describe('낙관 빨강 사용 범위', () => {
     const files = ROOTS.flatMap(dir => sourceFiles(join(root, dir)))
     expect(files.length).toBeGreaterThan(100)
     const offenders = files
-      .map(file => relative(root, file))
+      // ALLOWED uses '/' separators; normalise so Windows paths match too.
+      .map(file => relative(root, file).split(sep).join('/'))
       .filter(file => !ALLOWED.has(file))
       .filter(file => SEAL_RED.test(readFileSync(join(root, file), 'utf8')))
     expect(offenders).toEqual([])

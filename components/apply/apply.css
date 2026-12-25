@@ -36,6 +36,8 @@
   --ap-rule-strong: var(--gold-500);
   --ap-accent: var(--gold-400);
   --ap-ring: var(--gold-400);
+  /* --destructive (#c94a3f) is 4.2:1 on navy-950, short of AA for 13px text; this is 6:1. */
+  --ap-error: #e06b60;
 }
 
 .asca-apply :focus-visible {
