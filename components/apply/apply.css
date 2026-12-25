@@ -13,7 +13,7 @@
   --ap-rule: var(--border);
   --ap-rule-strong: var(--navy-900);
   --ap-accent: var(--gold-800);
-  --ap-seal: var(--seal-red);
+  --ap-error: var(--destructive);
   --ap-ring: var(--gold-600);
 
   --ap-gutter: var(--shell-gutter);
@@ -198,7 +198,7 @@
 }
 .asca-apply__cite a:hover {
   color: var(--ap-fg);
-  text-decoration-color: var(--ap-seal);
+  text-decoration-color: var(--ap-accent);
 }
 
 /* ---------- 목록 ---------- */
@@ -330,7 +330,7 @@
 }
 .asca-apply__table tr.is-lead th,
 .asca-apply__table tr.is-lead td.is-num {
-  color: var(--ap-seal);
+  color: var(--ap-accent);
 }
 .dark .asca-apply__table tr.is-lead th,
 .dark .asca-apply__table tr.is-lead td.is-num {
@@ -366,7 +366,7 @@
   color: var(--ap-accent);
 }
 .asca-apply__division:first-child .asca-apply__division-mark {
-  color: var(--ap-seal);
+  color: var(--ap-accent);
 }
 .asca-apply__division-title {
   margin: 0;
@@ -506,7 +506,7 @@
   margin-left: 8px;
   font-size: 0.75rem;
   font-weight: 600;
-  color: var(--ap-seal);
+  color: var(--ap-accent);
 }
 .asca-apply__form-hint {
   margin: 0;
@@ -594,7 +594,7 @@
   background: var(--ap-surface);
 }
 .asca-apply__download:hover .asca-apply__download-icon {
-  color: var(--ap-seal);
+  color: var(--ap-accent);
   transform: translateY(3px);
 }
 

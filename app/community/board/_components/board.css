@@ -502,7 +502,7 @@ a.cb-author__name:hover {
 .cb-banner {
   margin: 0 0 24px;
   padding: 12px 16px;
-  border-left: 3px solid var(--seal-red);
+  border-left: 3px solid var(--cb-accent-text);
   background: var(--cb-mat);
   font-size: 14px;
 }
@@ -671,7 +671,7 @@ a.cb-author__name:hover {
   justify-self: start;
   margin: 0;
   padding: 2px 8px;
-  border-left: 3px solid var(--seal-red);
+  border-left: 3px solid var(--cb-accent-text);
   background: var(--cb-mat);
   font-size: 12px;
   color: var(--cb-muted);
@@ -725,12 +725,12 @@ a.cb-author__name:hover {
   height: 18px;
 }
 .cb-like__button[aria-pressed='true'] {
-  border-color: var(--seal-red);
+  border-color: var(--cb-accent-text);
   background: var(--cb-mat);
 }
 .cb-like__button[aria-pressed='true'] .cb-like__icon {
-  fill: var(--seal-red);
-  stroke: var(--seal-red);
+  fill: var(--cb-accent-text);
+  stroke: var(--cb-accent-text);
 }
 .cb-like__count {
   min-width: 2ch;

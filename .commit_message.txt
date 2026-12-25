@@ -1,1 +1,1 @@
-🐛 Look up edition artists in chunks and check each request
+🎨 refactor: limit seal red to real seals, use gold accent for decoration and an error token for errors

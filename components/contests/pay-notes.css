@@ -75,7 +75,7 @@
   margin: 0;
   padding: 20px 22px;
   border: 1px solid var(--ap-rule);
-  border-left: 3px solid var(--ap-seal);
+  border-left: 3px solid var(--ap-accent);
   background: var(--ap-surface);
   font-size: 0.875rem;
   line-height: 1.7;

@@ -50,7 +50,7 @@
   inset: -1px auto auto 0;
   width: 56px;
   height: 3px;
-  background: var(--ap-seal);
+  background: var(--ap-accent);
 }
 .asca-apply__way-tag {
   margin: 0;
@@ -60,7 +60,7 @@
   color: var(--ap-accent);
 }
 .asca-apply__way.is-primary .asca-apply__way-tag {
-  color: var(--ap-seal);
+  color: var(--ap-accent);
 }
 .asca-apply__way-title {
   margin: 0;
@@ -92,7 +92,7 @@
   font-weight: 600;
   color: var(--ap-fg);
   text-decoration: underline;
-  text-decoration-color: var(--ap-seal);
+  text-decoration-color: var(--ap-accent);
   text-decoration-thickness: 1.5px;
   text-underline-offset: 5px;
   transition: text-decoration-color 160ms var(--ap-ease);
@@ -162,7 +162,7 @@
   font-family: var(--ap-font-display);
   font-size: 2rem;
   line-height: 1;
-  color: var(--ap-seal);
+  color: var(--ap-accent);
   text-align: center;
 }
 .asca-apply__program-title {
@@ -334,7 +334,7 @@ a.asca-apply__channel:hover {
   background: var(--ap-surface);
 }
 .asca-apply__channel.is-primary {
-  box-shadow: inset 3px 0 0 var(--ap-seal);
+  box-shadow: inset 3px 0 0 var(--ap-accent);
   padding-left: 16px;
 }
 .asca-apply__channel-title {
@@ -352,7 +352,7 @@ a.asca-apply__channel:hover {
   font-size: 0.75rem;
   font-weight: 600;
   color: var(--paper);
-  background: var(--ap-seal);
+  background: var(--ap-accent);
 }
 .asca-apply__channel-value {
   font-family: var(--ap-font-display);
@@ -432,9 +432,9 @@ a.asca-apply__channel:hover {
   font-weight: 600;
   letter-spacing: 0.04em;
   padding: 2px 10px;
-  border: 1px solid var(--ap-seal);
+  border: 1px solid var(--ap-accent);
   border-radius: 999px;
-  color: var(--ap-seal);
+  color: var(--ap-accent);
 }
 .asca-apply__address-postal {
   margin: 14px 0 0;
@@ -492,7 +492,7 @@ a.asca-apply__channel:hover {
 .asca-apply__sendto {
   margin-top: 20px;
   padding: 16px 18px;
-  border-left: 3px solid var(--ap-seal);
+  border-left: 3px solid var(--ap-accent);
   background: var(--ap-surface);
   font-size: 0.875rem;
   line-height: 1.65;

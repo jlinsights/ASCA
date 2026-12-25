@@ -13,12 +13,11 @@
   --ac-rule: var(--border);
   --ac-rule-strong: var(--navy-900);
   --ac-accent: var(--gold-800);
-  --ac-seal: var(--seal-red);
   --ac-ring: var(--gold-600);
 
   --ac-cat-hanmun: var(--navy-900);
   --ac-cat-hangul: var(--gold-700);
-  --ac-cat-munin: var(--seal-red);
+  --ac-cat-munin: var(--gold-900);
   --ac-cat-calli: var(--stone-500);
   --ac-cat-minhwa: var(--gold-500);
   --ac-cat-jeongak: var(--navy-500);
@@ -47,6 +46,7 @@
   --ac-cat-hangul: var(--gold-400);
   --ac-cat-calli: var(--navy-300);
   --ac-cat-minhwa: var(--gold-600);
+  --ac-cat-munin: var(--navy-400);
   --ac-cat-jeongak: var(--stone-500);
 }
 
@@ -234,7 +234,7 @@
 .asca-ac__cite-link:hover,
 .asca-ac__source a:hover {
   color: var(--ac-fg);
-  text-decoration-color: var(--ac-seal);
+  text-decoration-color: var(--ac-accent);
 }
 
 /* ---------- 협회가 잇는 교육 ---------- */
@@ -316,7 +316,7 @@
   background: var(--ac-surface);
 }
 .asca-ac__institution:hover .asca-ac__institution-icon {
-  color: var(--ac-seal);
+  color: var(--ac-accent);
   transform: translateY(3px);
 }
 
@@ -358,7 +358,7 @@
   color: var(--ac-accent);
 }
 .asca-ac__subject:nth-child(4n + 1) .asca-ac__subject-mark {
-  color: var(--ac-seal);
+  color: var(--ac-accent);
 }
 .asca-ac__subject-title {
   grid-area: title;
@@ -506,7 +506,7 @@
   color: var(--ac-muted);
 }
 .asca-ac__fact-link:hover {
-  text-decoration-color: var(--ac-seal);
+  text-decoration-color: var(--ac-accent);
 }
 .asca-ac__fact-note {
   font-size: 0.8125rem;
@@ -708,7 +708,7 @@
   margin-bottom: clamp(48px, 6vw, 72px);
   padding: clamp(20px, 3vw, 32px);
   background: var(--ac-surface);
-  border-left: 3px solid var(--ac-seal);
+  border-left: 3px solid var(--ac-accent);
 }
 @media (min-width: 900px) {
   .asca-ac__benefit {
@@ -729,7 +729,7 @@
 }
 .asca-ac__benefit .asca-ac__eyebrow {
   margin: 0;
-  color: var(--ac-seal);
+  color: var(--ac-accent);
 }
 .asca-ac__benefit-title {
   margin: 0;
@@ -1085,7 +1085,7 @@
   background: var(--ac-surface);
 }
 .asca-ac__channel:hover .asca-ac__channel-icon {
-  color: var(--ac-seal);
+  color: var(--ac-accent);
   transform: translateX(3px);
 }
 

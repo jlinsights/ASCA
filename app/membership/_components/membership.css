@@ -13,7 +13,6 @@
   --mb-rule: var(--border);
   --mb-rule-strong: var(--navy-900);
   --mb-accent: var(--gold-800);
-  --mb-seal: var(--seal-red);
   --mb-ring: var(--gold-600);
 
   --mb-gutter: var(--shell-gutter);
@@ -142,8 +141,8 @@
   background: var(--mb-rule-strong);
 }
 .asca-mb__tier:last-child .asca-mb__node {
-  border-color: var(--mb-seal);
-  background: var(--mb-seal);
+  border-color: var(--mb-accent);
+  background: var(--mb-accent);
 }
 .asca-mb__tier-name {
   margin: 0;
@@ -350,8 +349,8 @@
   border-color: var(--mb-rule-strong);
 }
 .asca-mb__band--strong:last-child .asca-mb__band-bar {
-  background: var(--mb-seal);
-  border-color: var(--mb-seal);
+  background: var(--mb-accent);
+  border-color: var(--mb-accent);
 }
 .asca-mb__band-range {
   font-size: 0.8125rem;
@@ -562,7 +561,7 @@
   background: var(--mb-surface);
 }
 .asca-mb__channel:hover .asca-mb__channel-icon {
-  color: var(--mb-seal);
+  color: var(--mb-accent);
   transform: translateX(3px);
 }
 .asca-mb__channel:active .asca-mb__channel-icon {
@@ -615,7 +614,7 @@
 }
 .asca-mb__cite-link:hover {
   color: var(--mb-fg);
-  text-decoration-color: var(--mb-seal);
+  text-decoration-color: var(--mb-accent);
 }
 
 /* ---------- 회원 자격 ---------- */
@@ -761,8 +760,8 @@
   font-variant-numeric: tabular-nums;
 }
 .asca-mb__arrear:last-child .asca-mb__arrear-step {
-  border-color: var(--mb-seal);
-  background: var(--mb-seal);
+  border-color: var(--mb-accent);
+  background: var(--mb-accent);
   color: var(--paper);
 }
 .asca-mb__arrear-when {

@@ -20,7 +20,7 @@ const badgeVariants = cva(
         innovation:
           'border-transparent bg-sage-green text-ink-black hover:bg-celadon-green transition-all duration-300',
         special:
-          'border-transparent bg-terra-red text-rice-paper hover:bg-terra-red/90 transition-all duration-300',
+          'border-transparent bg-gold-800 text-rice-paper hover:bg-gold-800/90 transition-all duration-300',
         neutral:
           'border-transparent bg-stone-gray text-rice-paper hover:bg-stone-gray/90 transition-all duration-300',
         rice: 'border-celadon-green bg-rice-paper text-ink-black hover:bg-celadon-green transition-all duration-300',
