@@ -1,6 +1,7 @@
 import { MetadataRoute } from 'next'
 import { defaultSEO } from '@/lib/seo-constants'
 import { REGULATIONS, REGULATIONS_BASE_PATH, regulationHref } from '@/lib/regulations/catalog'
+import { exhibitionRecordPaths } from '@/lib/exhibitions/record-ids'
 import { localPosts } from '@/lib/blog/local-posts'
 import { getSupabaseClient } from '@/lib/supabase'
 import { listPublishedNotices } from '@/lib/notices/notices-data'
@@ -98,6 +99,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/terms-and-conditions-donations',
     REGULATIONS_BASE_PATH,
     ...REGULATIONS.map(entry => regulationHref(entry.slug)),
+    ...exhibitionRecordPaths(),
   ]
 
   // 번역된 페이지는 언어 주소(/en·/ja·/zh)도 싣고, 네 주소가 서로를 hreflang 으로 가리킨다

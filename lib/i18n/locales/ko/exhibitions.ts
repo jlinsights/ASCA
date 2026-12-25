@@ -128,6 +128,28 @@ const exhibitions: Record<string, string> = {
     '상담은 자동 계약이나 게시를 뜻하지 않습니다. 서비스 신청은 회원 자격·심사·수상과 무관하며, 세부 요금과 제공 가능 여부는 사무국에서 안내합니다.',
   exFundingNote:
     'ASCA는 비영리 사단법인입니다. 홍보·광고 수입은 매년 열리는 전시의 운영비로 전액 사용하며, 수입과 집행 내역을 구분하여 관리합니다.',
+  exRecordEyebrow: '전시 기록',
+  exRecordPeriod: '기간',
+  exRecordVenue: '장소',
+  exRecordUnverified: '확인 필요',
+  exRecordMaterials: '포스터·팸플릿',
+  exRecordMaterialsEmpty: '이 회차의 포스터·팸플릿은 아직 사이트에 실리지 않았습니다.',
+  exRecordPosterAlt: '{title} 포스터',
+  exRecordPamphletAlt: '{title} 팸플릿',
+  exRecordCatalog: '도록',
+  exRecordCatalogUnverified: '이 회차 도록의 온라인 열람본은 확인 필요입니다.',
+  exRecordWorks: '사이트에 등록된 작품',
+  exRecordWorksNote:
+    '이 전시와 연결해 사이트에 등록된 작품만 보여 줍니다. 전체 출품 목록이 아닙니다.',
+  exRecordWorksCount: '{n}점',
+  exRecordBack: '지난 전시 목록',
+  exRecordMetaDesc: '{title} 전시 기록 — 기간·장소·포스터·도록 안내',
+  exCatalogGuideEyebrow: '도록 안내',
+  exCatalogGuideTitle: '전시 공동 도록',
+  exCatalogGuideBody:
+    '협회가 발간하는 전시 공동 도록은 회원 여부와 관계없이 전시에 참여한 작가에게 1권을 드립니다. 추가 구매는 회비 규정 제9조를 따르며, 사무국으로 문의해 주십시오.',
+  exCatalogGuideRegulation: '회비 규정 제9조',
+  exCatalogGuideContact: '사무국 문의',
 }
 
 export default exhibitions

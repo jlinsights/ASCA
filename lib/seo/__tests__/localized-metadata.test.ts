@@ -7,11 +7,14 @@ import { REGULATIONS, regulationHref } from '@/lib/regulations/catalog'
 import { languageAlternates, localizeMetadata } from '../localized-metadata'
 import { LOCALIZED_PAGE_COPY } from '../localized-page-copy'
 import { regulationPageCopy } from '../regulation-page-copy'
+import { exhibitionRecordPaths } from '@/lib/exhibitions/record-ids'
 
 const HANGUL = /[가-힣ㄱ-ㆎ]/
 const REGULATION_PATHS = new Set(REGULATIONS.map(entry => regulationHref(entry.slug)))
 /** 고정 페이지(규정 상세는 규정 이름표로 따로 만든다) */
-const PAGE_PATHS = localizedPaths().filter(p => !REGULATION_PATHS.has(p))
+// 회차 기록(/exhibitions/past/<id>)은 규정처럼 페이지가 제 언어별 제목·설명을 만든다(record-page-copy.ts)
+const RECORD_PATHS = new Set(exhibitionRecordPaths())
+const PAGE_PATHS = localizedPaths().filter(p => !REGULATION_PATHS.has(p) && !RECORD_PATHS.has(p))
 const APP = path.join(__dirname, '..', '..', '..', 'app')
 
 const BASE: Metadata = {

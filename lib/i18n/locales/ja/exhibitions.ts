@@ -126,6 +126,28 @@ const exhibitions: Record<string, string> = {
     '相談のみで契約・掲載は成立しません。利用は会員資格・審査・受賞と無関係です。提供可否と料金は事務局がご案内します。',
   exFundingNote:
     'ASCAは非営利の社団法人です。広報・広告収入は全額を毎年の展覧会運営費に充て、収入と支出を区分して管理します。',
+  exRecordEyebrow: '展覧会の記録',
+  exRecordPeriod: '会期',
+  exRecordVenue: '会場',
+  exRecordUnverified: '確認中',
+  exRecordMaterials: 'ポスター・パンフレット',
+  exRecordMaterialsEmpty: 'この回のポスター・パンフレットはまだ掲載されていません。',
+  exRecordPosterAlt: '{title} ポスター',
+  exRecordPamphletAlt: '{title} パンフレット',
+  exRecordCatalog: '図録',
+  exRecordCatalogUnverified: 'この回の図録のオンライン版は確認中です。',
+  exRecordWorks: 'サイトに登録された作品',
+  exRecordWorksNote:
+    'この展覧会に紐づけてサイトに登録された作品のみを掲載しています。全出品目録ではありません。',
+  exRecordWorksCount: '{n}点',
+  exRecordBack: '過去の展覧会一覧',
+  exRecordMetaDesc: '{title} の展覧会記録 — 会期・会場・ポスター・図録のご案内',
+  exCatalogGuideEyebrow: '図録のご案内',
+  exCatalogGuideTitle: '展覧会の共同図録',
+  exCatalogGuideBody:
+    '協会が発行する展覧会の共同図録は、会員か否かを問わず出品作家に1冊を進呈します。追加購入は会員・会費規程第9条に従います。事務局までお問い合わせください。',
+  exCatalogGuideRegulation: '会員・会費規程 第9条',
+  exCatalogGuideContact: '事務局へのお問い合わせ',
 }
 
 export default exhibitions

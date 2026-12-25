@@ -3,6 +3,7 @@ import { CONTEST_23 } from '@/app/contests/_components/contest-23-data'
 import type { HistoryEvent } from '@/app/history/_data/history-events'
 import { historyEnglishTitle, localizeHistoryEvent } from '@/app/history/_data/history-i18n'
 import { englishSubtitle } from '@/lib/utils/english-subtitle'
+import { exhibitionRecordHref, hasExhibitionRecord } from '@/lib/exhibitions/record-ids'
 import { exhibitionEvents } from './planned-exhibitions'
 
 export type ExhibitionStatus = 'current' | 'upcoming' | 'past'
@@ -146,7 +147,7 @@ export const exhibitionPromotions: readonly ExhibitionPromotion[] = [
   },
 ]
 
-const POSTERS: Record<string, string> = {
+export const EXHIBITION_POSTERS: Record<string, string> = {
   'contest-23': '/images/business-plan/poster-2027.webp',
   '2026-4': '/images/business-plan/poster-2026.webp',
   '2025-6': '/images/business-plan/poster-2025.webp',
@@ -259,8 +260,11 @@ export function getExhibitionListings(
         status: state,
         paidPromotion: false,
         online: event.online === true,
-        poster: POSTERS[source.id],
-        href: safeHref(event.href),
+        poster: EXHIBITION_POSTERS[source.id],
+        // 따로 안내 페이지가 없는 협회 전시는 회차 기록 페이지로 잇는다
+        href:
+          safeHref(event.href) ??
+          (hasExhibitionRecord(source.id) ? exhibitionRecordHref(source.id) : undefined),
         sortDate: exact ? CONTEST_23.exhibitionStart : `${month}-01`,
       }
     })

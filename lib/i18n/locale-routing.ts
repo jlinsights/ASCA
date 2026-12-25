@@ -1,4 +1,5 @@
 import { REGULATIONS, regulationHref, REGULATIONS_BASE_PATH } from '@/lib/regulations/catalog'
+import { exhibitionRecordPaths } from '@/lib/exhibitions/record-ids'
 import type { Language } from './types'
 
 /**
@@ -60,6 +61,7 @@ const LOCALIZED_PATHS: ReadonlySet<string> = new Set([
   '/exhibitions/upcoming',
   '/exhibitions/past',
   '/exhibitions/online',
+  ...exhibitionRecordPaths(),
   '/contact',
   '/artists/homepages',
   '/notice',

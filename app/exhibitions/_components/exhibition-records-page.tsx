@@ -18,6 +18,7 @@ import {
   type ExhibitionSource,
 } from '../_data/exhibition-listings'
 import { SeokyeongCatalogFlipbook } from '@/components/exhibitions/seokyeong-catalog-flipbook'
+import { CatalogGuide } from '../past/_components/catalog-guide'
 import { ExhibitionListingCard } from './exhibition-listing-card'
 import { ExhibitionServices } from './exhibition-services'
 import { ExhibitionPromotionPreview, IndustryAdvertisement } from './exhibition-promotion-preview'
@@ -304,6 +305,8 @@ export function ExhibitionRecordsPage({
         </div>
         {/* 지난 전시 — 2026 서경(書境) 도록을 목록 바로 아래 전체 폭으로 싣는다 */}
         {variant === 'past' && <SeokyeongCatalogFlipbook />}
+        {/* 도록 안내 — 가격은 적지 않고 회비 규정 제9조로 잇는다 */}
+        {variant === 'past' && <CatalogGuide />}
         {records.length > 0 && (
           <ExhibitionPromotionPreview hasPaidListings={listings.some(item => item.paidPromotion)} />
         )}
