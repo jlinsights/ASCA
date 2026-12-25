@@ -5,7 +5,8 @@ code in this repository. It mirrors the project instructions in `AGENTS.md`.
 
 ## Project Overview
 
-ASCA (The Asian Society of Calligraphic Arts, a calligraphy society based in Korea) has a sophisticated website featuring:
+ASCA (The Asian Society of Calligraphic Arts, a calligraphy society based in
+Korea) has a sophisticated website featuring:
 
 - **Dual Database System**: Supabase (PostgreSQL) primary + Airtable external
   CMS

@@ -2,10 +2,11 @@
 
 ## Pitch
 
-ASCA is a comprehensive platform for The Asian Society of Calligraphic Arts (a calligraphy society based in Korea) that helps
-traditional calligraphy practitioners and cultural organizations preserve and
-innovate Eastern calligraphy by providing multi-language cultural exchange,
-sophisticated membership management, and digital community tools.
+ASCA is a comprehensive platform for The Asian Society of Calligraphic Arts (a
+calligraphy society based in Korea) that helps traditional calligraphy
+practitioners and cultural organizations preserve and innovate Eastern
+calligraphy by providing multi-language cultural exchange, sophisticated
+membership management, and digital community tools.
 
 ## Users
 
