@@ -8,6 +8,7 @@ import { PAGE_HERO_MARKS } from '@/components/layout/page-hero-marks'
 import { getSupabaseClient } from '@/lib/supabase'
 import { artworkImageUrl } from '@/lib/api/artwork-image'
 import { inquiryHref } from '@/app/contact/_components/inquiry-data'
+import { artworkTextBlocks, artworkTextFacts } from './_components/artwork-text'
 
 /**
  * 작품 상세 — artworks 테이블(ASCA-2026)에서 읽는다.
@@ -26,6 +27,11 @@ interface ArtworkDetail {
   dimensions: unknown
   year_created: number | null
   images: unknown
+  title_hanja: string | null
+  source_text: string | null
+  seal_description: string | null
+  transcription: string | null
+  interpretation: string | null
   artist: { id: string; name: string; name_en: string | null; slug: string | null } | null
 }
 
@@ -35,7 +41,9 @@ async function loadArtwork(id: string): Promise<ArtworkDetail | null> {
   if (!supabase) return null
   const { data } = await supabase
     .from('artworks')
-    .select('id,title,title_en,description,medium,dimensions,year_created,images,artist_id')
+    .select(
+      'id,title,title_en,description,medium,dimensions,year_created,images,artist_id,title_hanja,source_text,seal_description,transcription,interpretation'
+    )
     .eq('id', id)
     .maybeSingle()
   if (!data) return null
@@ -73,6 +81,8 @@ export default async function ArtworkDetailPage({ params }: PageProps) {
 
   const image = artworkImageUrl(artwork.images)
   const size = formatDimensions(artwork.dimensions)
+  const textFacts = artworkTextFacts(artwork)
+  const textBlocks = artworkTextBlocks(artwork)
 
   return (
     <div className='min-h-screen bg-background'>
@@ -120,6 +130,7 @@ export default async function ArtworkDetailPage({ params }: PageProps) {
               ['재료', artwork.medium],
               ['규격', size],
               ['제작 연도', artwork.year_created ? `${artwork.year_created}년` : null],
+              ...textFacts.map(row => [row.term, row.detail]),
             ]
               .filter((row): row is [string, string] => Boolean(row[1]))
               .map(([term, detail]) => (
@@ -132,6 +143,14 @@ export default async function ArtworkDetailPage({ params }: PageProps) {
           {artwork.description && (
             <p className='whitespace-pre-line leading-relaxed'>{artwork.description}</p>
           )}
+          {textBlocks.map(block => (
+            <section key={block.term} aria-labelledby={`artwork-${block.term}`}>
+              <h2 id={`artwork-${block.term}`} className='mb-2 text-sm text-muted-foreground'>
+                {block.term}
+              </h2>
+              <p className='whitespace-pre-line leading-relaxed'>{block.detail}</p>
+            </section>
+          ))}
           <Link
             href={inquiryHref(
               'artwork',

@@ -107,7 +107,7 @@ const staticTable: Record<string, string> = {
   homeWhatWeDoExchangeLabel: '交流',
   homeWhatWeDoExchangeBody: '與國內外文字藝術團體推動文化交流。',
   homeWhatWeDoResearchLabel: '研究',
-  homeWhatWeDoResearchBody: '東方文字文化與書藝美學之當代詮釋。',
+  homeWhatWeDoResearchBody: '東洋文字文化與書藝美學之當代詮釋。',
   // brand-rollout D4 Brand Message (brand-guidelines §2 Section 4 SSOT)
   homeBrandMessageTitle: '韓文之律，漢文之深，書藝之神',
   homeBrandMessageBody:
@@ -153,7 +153,7 @@ const staticTable: Record<string, string> = {
   // 작품 페이지
   artCollection: '藝術收藏',
   discoverMasterpieces: '發現傑作',
-  artworksDescription: '體驗由正法傳承與創新和諧而誕生的東方藝術之美',
+  artworksDescription: '體驗由正法傳承與創新和諧而誕生的東洋藝術之美',
   searchPlaceholder: '按作品標題、藝術家姓名、標籤搜索...',
 
   // 공통 용어

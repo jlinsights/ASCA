@@ -168,7 +168,7 @@ const japaneseContent: MissionContent = {
 
 const chineseContent: MissionContent = {
   missionStatement:
-    '東洋書藝協會秉持法古創新的精神，深學古法以開啟今日之新境；並以人書俱老的態度，營造書與人一同深化的書藝文化。立足於連結韓、中、日的交流傳統，使東方文字藝術成為這個時代鮮活的藝術。',
+    '東洋書藝協會秉持法古創新的精神，深學古法以開啟今日之新境；並以人書俱老的態度，營造書與人一同深化的書藝文化。立足於連結韓、中、日的交流傳統，使東洋文字藝術成為這個時代鮮活的藝術。',
   coreValues: [
     {
       title: '法古 · 師法古人',

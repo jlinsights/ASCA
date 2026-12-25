@@ -5,7 +5,7 @@ const artworks: Record<string, string> = {
   hanjaCalligraphy: '漢字書法',
   literatiPainting: '文人畫',
   inkPainting: '水墨畫',
-  orientalPainting: '東方繪畫',
+  orientalPainting: '東洋畫',
   folkPainting: '民俗畫',
   modernCalligraphy: '現代書法',
   calligraphyArt: '書法藝術',
@@ -17,7 +17,7 @@ const artworks: Record<string, string> = {
   // Artworks page
   artCollection: '藝術收藏',
   discoverMasterpieces: '發現傑作',
-  artworksDescription: '體驗正法傳承與創新和諧誕生的東方藝術之美',
+  artworksDescription: '體驗正法傳承與創新和諧誕生的東洋藝術之美',
   phStatWorks: '作品',
   phStatArtists: '作家',
   phStatYears: '創作年份',

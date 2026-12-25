@@ -1,1 +1,1 @@
-🐛 Look up edition artists in chunks and check each request
+🏷️ Show artwork source/text fields when present; zh 東方 → 東洋
