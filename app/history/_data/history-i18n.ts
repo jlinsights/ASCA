@@ -179,7 +179,7 @@ const TITLES: Record<string, { title?: Phrase; subtitle?: Phrase }> = {
     },
     subtitle: {
       en: 'ASCA Officer Appointment Ceremony',
-      ja: '社団法人 東洋書芸協会 役員委嘱式',
+      ja: '社団法人 東洋書道協会 役員委嘱式',
       zh: '社團法人 東洋書藝協會 理事委任儀式',
     },
   },

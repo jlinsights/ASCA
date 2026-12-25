@@ -93,10 +93,10 @@ const staticTable: Record<string, string> = {
   // brand-rollout L1·L2 SSOT (brand-guidelines §1·§8)
   homeHeroL1: '古典に学び、新たな書の美をひらく。',
   homeHeroL2:
-    '東洋書芸協会は、古典に深く学びながら現代の感性を取り入れ、書と人がともに深まる文化を目指してまいります。',
+    '東洋書道協会は、古典に深く学びながら現代の感性を取り入れ、書と人がともに深まる文化を目指してまいります。',
   homePhilosophyTitle: '文字に精神を、書に時代を',
   homePhilosophyBody:
-    '書は、単に美しい文字を書く技術ではありません。一筆の強弱、墨の濃淡、余白の呼吸の中には、書き手の時間と心、人格と修養が共に映し出されます。東洋書芸協会は、法古創新の精神に基づき古典に深く学び、人書俱老の姿勢をもって、書と人がともに深まる文化を育んでまいります。',
+    '書は、単に美しい文字を書く技術ではありません。一筆の強弱、墨の濃淡、余白の呼吸の中には、書き手の時間と心、人格と修養が共に映し出されます。東洋書道協会は、法古創新の精神に基づき古典に深く学び、人書俱老の姿勢をもって、書と人がともに深まる文化を育んでまいります。',
   // brand-rollout D3 What We Do (brand-guidelines §2 Section 3 SSOT)
   homeWhatWeDoTitle: '協会の活動',
   homeWhatWeDoExhibitionLabel: '展覧会',
@@ -116,7 +116,7 @@ const staticTable: Record<string, string> = {
   // brand-rollout community-page D2 Hero (community-marketing-playbook §1.1 SSOT)
   communityHeroL1: '一筆を共にひく人々',
   communityHeroBody:
-    '東洋書芸協会は、古典に学び新たをひらき、書と人がともに深まる同道(どうどう)の集まりをひらきます。',
+    '東洋書道協会は、古典に学び新たをひらき、書と人がともに深まる同道(どうどう)の集まりをひらきます。',
   // D3 DaoArchitecture (community-marketing-playbook §1.1·§1.3 SSOT)
   communityDaoTitle: '三道 — ともに歩む道',
   communityDaoBeopgoTitle: '法古 · 古典に学ぶ',

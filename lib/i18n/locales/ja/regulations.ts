@@ -4,7 +4,7 @@ const regulations: Record<string, string> = {
   regsEyebrow: '定款・規程',
   regsHeroTitle: '定款・規程',
   regsHeroLede:
-    '社団法人東洋書芸協会が守る約束です。定款と運営規程を原文のまま、条文ごとに探して読めるよう整理しました。',
+    '社団法人東洋書道協会が守る約束です。定款と運営規程を原文のまま、条文ごとに探して読めるよう整理しました。',
   regsStatRegulations: '規程',
   regsStatArticles: '条文',
   regsStatLatest: '最新施行',

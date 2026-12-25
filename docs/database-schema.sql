@@ -1,4 +1,4 @@
--- ASCA (Asian Calligraphy Cultural Association) Database Schema
+-- ASCA (The Asian Society of Calligraphic Arts) Database Schema
 -- 이 파일을 Supabase SQL Editor에서 실행하여 테이블을 생성하세요.
 
 -- Enable UUID extension

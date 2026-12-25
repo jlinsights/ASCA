@@ -60,7 +60,7 @@ import Image from 'next/image'
 // 태그라인 로고 (흰색 배경용)
 <Image
   src="/logo/Logo & Tagline_white BG.png"
-  alt="동양서예협회 | Oriental Calligraphy Association"
+  alt="동양서예협회 | The Asian Society of Calligraphic Arts (ASCA)"
   width={200}
   height={60}
 />
@@ -68,7 +68,7 @@ import Image from 'next/image'
 // 슬로건 로고 (검은색 배경용)
 <Image
   src="/logo/Logo & Slogan_black BG.png"
-  alt="동양서예협회 | Oriental Calligraphy Association"
+  alt="동양서예협회 | The Asian Society of Calligraphic Arts (ASCA)"
   width={200}
   height={60}
 />

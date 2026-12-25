@@ -1,0 +1,79 @@
+/* 본문 약칭 ASCA 의 정식 명칭 말풍선 — components/brand/asca-abbr.tsx */
+.asca-abbr {
+  position: relative;
+  display: inline;
+}
+
+.asca-abbr__term {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: help;
+  text-decoration: underline dotted;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.asca-abbr__term abbr {
+  text-decoration: none;
+}
+
+.asca-abbr__term:focus-visible {
+  outline: 2px solid var(--gold-500);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.asca-abbr__tip {
+  position: absolute;
+  bottom: calc(100% + 0.45rem);
+  left: 50%;
+  z-index: 40;
+  width: max-content;
+  max-width: min(18rem, calc(100vw - 2rem));
+  padding: 0.4rem 0.65rem;
+  border-radius: 4px;
+  background: var(--navy-800);
+  color: var(--paper);
+  font-size: 0.8125rem;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0;
+  text-align: center;
+  white-space: normal;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.18);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(calc(-50% + var(--asca-shift, 0px)), 4px);
+  transition:
+    opacity 150ms ease,
+    transform 150ms ease,
+    visibility 150ms;
+}
+
+.asca-abbr__tip::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: calc(50% - var(--asca-shift, 0px));
+  border: 5px solid transparent;
+  border-top-color: var(--navy-800);
+  transform: translateX(-50%);
+}
+
+.asca-abbr[data-open='true'] .asca-abbr__tip {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(calc(-50% + var(--asca-shift, 0px)), 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .asca-abbr__tip {
+    transition: none;
+  }
+}

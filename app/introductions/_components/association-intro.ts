@@ -17,6 +17,8 @@ export const associationIntros: Record<Language, AssociationIntro> = {
     heading: '협회 소개',
     body: `사단법인 동양서예협회(ASCA)는 한국·중국·일본을 잇는 동양 서예의 전통을 이어 오늘의 예술로 펼쳐 가는 전문 예술문화단체입니다.
 
+사단법인 동양서예협회의 영문 정식 명칭은 The Asian Society of Calligraphic Arts (ASCA)입니다. 동양서예협회(ASCA)는 동양서예를 대표하는 한국의 협회입니다.
+
 협회의 뿌리는 1997년 한·중·일 서예문화교류연합회전에 닿아 있습니다. 세 나라 서예가들이 필묵으로 나눈 교류는 2001년 제1회 대한민국 동양서예대전으로 이어졌고, 2012년 10월 문화체육관광부의 법인 설립 허가를 받아 사단법인 동양서예협회로 새롭게 출발하였습니다. 대한민국 동양서예대전은 2027년 제23회를 맞습니다.
 
 협회는 한글, 한문, 현대서예·캘리그라피, 전각·서각, 문인화·동양화의 다섯 부문을 아우릅니다. 한국의 서예(書藝), 중국의 서법(書法), 일본의 서도(書道)가 지닌 저마다의 미학을 존중하며, 그 모두를 관통하는 동양 문자예술의 아름다움을 탐구합니다. 전통부문과 현대부문으로 나눈 초대작가 제도는 옛 법을 지키는 작가와 새 길을 여는 작가가 함께 설 자리를 마련합니다.
@@ -31,6 +33,8 @@ export const associationIntros: Record<Language, AssociationIntro> = {
     translationNote: '※ Translated from the Korean original.',
     body: `The Asian Society of Calligraphic Arts (ASCA) is a professional arts and cultural organization that carries forward the calligraphic traditions linking Korea, China and Japan and unfolds them as an art of today.
 
+The official English name of the association is The Asian Society of Calligraphic Arts (ASCA). The Asian Society of Calligraphic Arts (ASCA) is Korea's society for oriental calligraphy.
+
 The association's roots go back to the 1997 Korea–China–Japan Calligraphy Culture Exchange Exhibition. The exchange that calligraphers of the three countries shared through brush and ink led to the first Korea Oriental Calligraphy Exhibition in 2001, and in October 2012 the association made a new start as an incorporated society, licensed by the Ministry of Culture, Sports and Tourism. The Korea Oriental Calligraphy Exhibition reaches its 23rd edition in 2027.
 
 ASCA embraces five divisions: Hangeul, Hanmun (Chinese characters), contemporary calligraphy and lettering, seal and wood carving, and literati and Oriental painting. Respecting the distinct aesthetics of Korean Seoye (書藝), Chinese Shufa (書法) and Japanese Shodō (書道), we explore the beauty of Eastern character art that runs through them all. Our invited artist system, divided into traditional and contemporary tracks, gives a place both to artists who keep the old methods and to artists who open new paths.
@@ -43,9 +47,11 @@ Through open competitions, invited artists' exhibitions, international exchange 
     tabLabel: '日本語',
     heading: '協会について',
     translationNote: '※ 韓国語原文からの翻訳です。',
-    body: `社団法人東洋書芸協会(ASCA)は、韓国・中国・日本を結ぶ東洋書芸の伝統を受け継ぎ、今日の芸術として繰り広げていく専門の芸術文化団体です。
+    body: `社団法人東洋書道協会(ASCA)は、韓国・中国・日本を結ぶ東洋書芸の伝統を受け継ぎ、今日の芸術として繰り広げていく専門の芸術文化団体です。
 
-協会の源は、1997年の韓・中・日 書藝文化交流聯合會展にさかのぼります。三か国の書家が筆墨で交わした交流は、2001年の第1回 大韓民國 東洋書藝大展へとつながり、2012年10月には文化体育観光部の法人設立許可を受け、社団法人東洋書芸協会として新たな出発を遂げました。大韓民國 東洋書藝大展は、2027年に第23回を迎えます。
+社団法人東洋書道協会の英文正式名称は The Asian Society of Calligraphic Arts (ASCA) です。東洋書道協会(ASCA)は、東洋書道を代表する韓国の協会です。
+
+協会の源は、1997年の韓・中・日 書藝文化交流聯合會展にさかのぼります。三か国の書家が筆墨で交わした交流は、2001年の第1回 大韓民國 東洋書藝大展へとつながり、2012年10月には文化体育観光部の法人設立許可を受け、社団法人東洋書道協会として新たな出発を遂げました。大韓民國 東洋書藝大展は、2027年に第23回を迎えます。
 
 協会は、ハングル、漢文、現代書芸・カリグラフィー、篆刻・書刻、文人画・東洋画の五部門を擁しています。韓国の書芸(書藝)、中国の書法(書法)、日本の書道(書道)がそれぞれに持つ美学を尊重し、そのすべてを貫く東洋の文字芸術の美を探究します。伝統部門と現代部門に分けた招待作家制度は、古法を守る作家と新たな道を拓く作家がともに立てる場を設けています。
 
@@ -58,6 +64,8 @@ Through open competitions, invited artists' exhibitions, international exchange 
     heading: '關於本會',
     translationNote: '※ 本文譯自韓文原文。',
     body: `社團法人東洋書藝協會(ASCA)是一個傳承連結韓國、中國、日本之東洋書藝傳統，並將其開展為當代藝術的專業藝術文化團體。
+
+社團法人東洋書藝協會的英文正式名稱為 The Asian Society of Calligraphic Arts (ASCA)。東洋書藝協會(ASCA)是代表東洋書藝的韓國協會。
 
 本會的根源可追溯至1997年的韓·中·日書藝文化交流聯合會展。三國書藝家以筆墨相交的情誼，延續為2001年的第1屆大韓民國東洋書藝大展；2012年10月，本會獲文化體育觀光部核准設立法人，以社團法人東洋書藝協會重新出發。大韓民國東洋書藝大展將於2027年迎來第23屆。
 

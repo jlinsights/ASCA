@@ -36,7 +36,7 @@ const exhibitions: Record<string, string> = {
   exSeePast: '過去の展覧会',
   exSeeHistory: '協会の沿革',
   exMoreTitle: 'その他の展覧会',
-  exMoreLede: '東洋書芸協会の展覧会をすべてご覧ください',
+  exMoreLede: '東洋書道協会の展覧会をすべてご覧ください',
   exPageLede: '協会展と作家・団体の展覧会情報を一か所で。',
   exCurrentLede: 'いま開催中の展覧会と観覧情報をご覧ください。',
   exUpcomingLede: 'これから開かれる展覧会をご紹介します。',

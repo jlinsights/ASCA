@@ -17,7 +17,7 @@ export const footerCopy = {
     navigation: '푸터 메뉴',
   },
   en: {
-    name: 'The Asian Society of Calligraphic Arts',
+    name: 'The Asian Society of Calligraphic Arts (ASCA)',
     headquarters: 'Headquarters',
     office: 'Secretariat',
     address: '57-1 Bomun-ro, Seongbuk-gu, Seoul',
@@ -35,7 +35,7 @@ export const footerCopy = {
     navigation: 'Footer navigation',
   },
   ja: {
-    name: '社団法人 東洋書芸協会',
+    name: '社団法人 東洋書道協会',
     headquarters: '本部',
     office: '事務局',
     address: 'ソウル市城北区普門路57-1',

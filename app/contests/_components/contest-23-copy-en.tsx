@@ -48,7 +48,7 @@ export function enGuidelines(): GuidelineCopy {
         },
         {
           label: 'Results',
-          value: 'Posted on the association website after judging, with individual notice',
+          value: 'Posted on the ASCA website after judging, with individual notice',
         },
         {
           label: 'Exhibition',
@@ -81,7 +81,7 @@ export function enGuidelines(): GuidelineCopy {
         },
         {
           title: 'Invited artists',
-          body: 'Invited artists of the association cannot enter the open-call sections; they submit to the Invited Artists Exhibition in Gallery 1.',
+          body: 'Invited artists of ASCA cannot enter the open-call sections; they submit to the Invited Artists Exhibition in Gallery 1.',
         },
         {
           title: 'Special provision',
@@ -110,7 +110,7 @@ export function enGuidelines(): GuidelineCopy {
         {
           label: 'Mounting',
           value:
-            'Submit backed (baejeop, 褙接) but unframed as a rule; unbacked works may be sent folded, and the Society mounts them · Mountings finished by the artist (frames, hanging scrolls, folding screens) and works under glass are not accepted for the contest',
+            'Submit backed (baejeop, 褙接) but unframed as a rule; unbacked works may be sent folded, and ASCA mounts them · Mountings finished by the artist (frames, hanging scrolls, folding screens) and works under glass are not accepted for the contest',
         },
         {
           label: 'Seal & signature',
@@ -126,7 +126,7 @@ export function enGuidelines(): GuidelineCopy {
     fees: {
       eyebrow: 'Entry fees',
       title: 'Entry fees and payment account',
-      lede: 'From the second work the fee per work goes down. Mounting fees apply only to works selected or higher, and the association mounts by hand-backing.',
+      lede: 'From the second work the fee per work goes down. Mounting fees apply only to works selected or higher, and ASCA mounts by hand-backing.',
       caption: 'Entry fees (mounting fee separate)',
       columns: [
         { label: 'Category' },
@@ -149,7 +149,7 @@ export function enGuidelines(): GuidelineCopy {
       rules: [
         {
           title: 'Register online first',
-          body: 'Register through the entry form on the association website, then send your work.',
+          body: 'Register through the entry form on the ASCA website, then send your work.',
         },
         {
           title: 'Documents',
@@ -167,7 +167,7 @@ export function enGuidelines(): GuidelineCopy {
             'The original work must arrive by the deadline; there is no photo preselection.',
             'Pay the entry fee by PayPal in US dollars (PayPal fee included; total for 1 to 9 works: open call USD 53, 97, 141, 185, 229, 273, 317, 361, 405; student and young artist USD 45, 81, 118, 155, 191, 228, 264, 301, 338). The PayPal buttons are in the notice for entrants outside Korea under Entry fees on this page, and on the entry form page.',
             'Entry fees for the Invited Artists Exhibition, Seokyeong (書境) solo or group booths (after approval) and mounting fees (Selected works and above only) are invoiced separately by PayPal in US dollars, at a fixed rate of KRW 1,300 = USD 1, PayPal fee included. The amounts are listed in the same notice under Entry fees.',
-            'If you cannot collect your work on site on the last day of the exhibition, it is returned at your expense. The Society tells you the cheapest of EMS, UPS, DHL and FedEx beforehand, and you pay the return cost separately by PayPal.',
+            'If you cannot collect your work on site on the last day of the exhibition, it is returned at your expense. ASCA tells you the cheapest of EMS, UPS, DHL and FedEx beforehand, and you pay the return cost separately by PayPal.',
             'You may be exempted from attending the live brushwork judging on 13 March; the judging criteria are the same.',
             'Prize money is paid at the award ceremony.',
           ],
@@ -200,15 +200,15 @@ export function enGuidelines(): GuidelineCopy {
       eyebrow: 'Notes',
       title: 'Please check before entering',
       items: [
-        `Works are collected on site during take-down on the last day of the exhibition (${d(CONTEST_23.exhibitionEnd)}); the association is not responsible for works left uncollected. Entrants outside Korea may choose return at their expense.`,
-        'The association may include entries in its catalogue, promotional materials and online archive; copyright stays with the artist.',
+        `Works are collected on site during take-down on the last day of the exhibition (${d(CONTEST_23.exhibitionEnd)}); ASCA is not responsible for works left uncollected. Entrants outside Korea may choose return at their expense.`,
+        'ASCA may include entries in its catalogue, promotional materials and online archive; copyright stays with the artist.',
         'If a rule violation is confirmed, selections and awards may be cancelled and the result made public.',
-        'Artists who wish to sell may do so under the association’s consignment contract (70% to the artist).',
-        "The judging criteria (technique, composition, creativity and completeness) follow the association's judging regulations. Objections to the results are accepted in writing within 7 days of the announcement under the Regulations on the Handling of Objections, and are limited to procedural errors in the judging. The judges' artistic judgment itself is not subject to objection. Grades and numbers are adjusted if entries fall short of the standard.",
-        'The association mounts works by hand-backing, not machine backing, as a rule. A mounting fee is charged for works selected or higher: Society members pay the member rate, and everyone else, including entrants outside Korea, pays the standard rate. Prize money is paid after tax.',
+        'Artists who wish to sell may do so under ASCA’s consignment contract (70% to the artist).',
+        "The judging criteria (technique, composition, creativity and completeness) follow ASCA's judging regulations. Objections to the results are accepted in writing within 7 days of the announcement under the Regulations on the Handling of Objections, and are limited to procedural errors in the judging. The judges' artistic judgment itself is not subject to objection. Grades and numbers are adjusted if entries fall short of the standard.",
+        'ASCA mounts works by hand-backing, not machine backing, as a rule. A mounting fee is charged for works selected or higher: ASCA members pay the member rate, and everyone else, including entrants outside Korea, pays the standard rate. Prize money is paid after tax.',
         'Works the artist has mounted themselves cannot be entered in the contest. Self-mounted works are accepted only for the Seokyeong (書境) Recommended and Invited Artists Exhibition.',
         'Artists participating in the exhibition receive one joint exhibition catalogue free.',
-        'Anything not covered here follows decisions of the association’s board of directors and steering committee.',
+        'Anything not covered here follows decisions of ASCA’s board of directors and steering committee.',
       ],
     },
   }

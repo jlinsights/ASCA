@@ -2,7 +2,7 @@
 const about: Record<string, string> = {
   introEyebrow: 'Introduction',
   introTitle: '協会紹介',
-  introLede: '社団法人東洋書芸協会のビジョンと活動をご紹介します',
+  introLede: '社団法人東洋書道協会のビジョンと活動をご紹介します',
   introMotto: '法古創新 · 人書俱老 — 古法に学び新しきを拓き、書と人がともに深まる',
   introDownloadTitle: '紹介資料ダウンロード',
   introBrochureKo: '協会紹介パンフレット(韓国語)',

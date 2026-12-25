@@ -82,7 +82,7 @@ const recommended: Record<string, string> = {
   'rc.form.track0': '伝統部門',
   'rc.form.track1': '現代部門',
   'rc.form.genres': '詳細分野',
-  'rc.form.membership': '現在の東洋書芸協会の会員状況',
+  'rc.form.membership': '現在の東洋書道協会の会員状況',
   'rc.form.membership0': '青年作家 正会員',
   'rc.form.membership1': '一般作家 正会員',
   'rc.form.membership2': '推薦作家 正会員',

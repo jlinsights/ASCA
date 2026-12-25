@@ -14,7 +14,7 @@ export const FOUNDER = {
   role: {
     ko: '동양서예협회 창립자 · 명예이사장',
     en: 'Founder and Honorary Chairman, Asian Society of Calligraphic Arts',
-    ja: '東洋書芸協会 創立者・名誉理事長',
+    ja: '東洋書道協会 創立者・名誉理事長',
     zh: '東洋書藝協會 創會者・名譽理事長',
   },
   /** 짧은 표지 — 이름 위 띠 */
@@ -28,7 +28,7 @@ export const FOUNDER = {
   body: {
     ko: '성곡 임현기 선생은 동양서예협회를 세우고 명예이사장으로 협회를 이끌었습니다. 2026년 8월 별세하셨습니다. 선생의 작품과 삶은 개인 홈페이지에 정리되어 있습니다.',
     en: 'Seonggok Lim Hyun-ki founded the Asian Society of Calligraphic Arts and guided it as Honorary Chairman. He passed away in August 2026. His works and life are gathered on his personal website.',
-    ja: '惺谷 林炫圻 先生は東洋書芸協会を創立し、名誉理事長として協会を導きました。2026年8月に逝去されました。作品と歩みは個人ホームページにまとめられています。',
+    ja: '惺谷 林炫圻 先生は東洋書道協会を創立し、名誉理事長として協会を導きました。2026年8月に逝去されました。作品と歩みは個人ホームページにまとめられています。',
     zh: '惺谷 林炫圻 先生創立東洋書藝協會，並以名譽理事長身分引領協會。先生於2026年8月辭世。其作品與生平整理於個人網站。',
   },
   homepage: {

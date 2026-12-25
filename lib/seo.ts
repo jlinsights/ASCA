@@ -78,7 +78,22 @@ export function generateOrganizationSchema() {
     '@context': 'https://schema.org',
     '@type': 'Organization',
     name: '동양서예협회',
-    alternateName: 'ASCA',
+    legalName: '사단법인 동양서예협회',
+    // 영문 정식 명칭은 The Asian Society of Calligraphic Arts (ASCA). 'oriental calligraphy' 는 협회명이 아니라 분야 설명으로만 쓴다
+    alternateName: [
+      'ASCA',
+      'The Asian Society of Calligraphic Arts',
+      'The Asian Society of Calligraphic Arts (ASCA)',
+      '東洋書藝協會',
+    ],
+    description:
+      "The Asian Society of Calligraphic Arts (ASCA) is Korea's society for oriental calligraphy, holding the Korea Oriental Calligraphy Exhibition.",
+    knowsAbout: [
+      'Oriental calligraphy',
+      'East Asian calligraphy',
+      'Korean calligraphy (Seoye)',
+      '서예',
+    ],
     url: defaultSEO.url,
     logo: encodeURI(`${defaultSEO.url}/logo/Logo & Tagline_black BG.png`).replace('&', '%26'),
     contactPoint: {
@@ -105,6 +120,7 @@ export function generateWebSiteSchema() {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     name: defaultSEO.siteName,
+    alternateName: ['ASCA', 'The Asian Society of Calligraphic Arts'],
     url: defaultSEO.url,
     potentialAction: {
       '@type': 'SearchAction',

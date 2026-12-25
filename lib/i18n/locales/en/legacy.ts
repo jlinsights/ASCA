@@ -59,7 +59,7 @@ const legacy: Record<string, string> = {
   signOut: 'Sign Out',
 
   // Home page
-  artGalleryExhibition: 'Oriental Calligraphy Association',
+  artGalleryExhibition: 'The Asian Society of Calligraphic Arts',
   journeyThroughArts: 'TRADITION AND MODERNITY, INCLUSION AND COMMUNICATION',
   aboutTitle: 'About',
   aboutText:
@@ -68,7 +68,7 @@ const legacy: Record<string, string> = {
   whereArtsBecome: 'WHERE ARTS BECOME REALITY',
   ourSpace: 'Our Space',
   ourSpaceText:
-    'Located in Seongbuk-gu, Seoul, the Oriental Calligraphy Association provides the optimal environment for experiencing and learning calligraphy culture.',
+    'Located in Seongbuk-gu, Seoul, the Asian Society of Calligraphic Arts (ASCA) provides the optimal environment for experiencing and learning calligraphy culture.',
 
   // Artworks page
   artCollection: 'Art Collection',

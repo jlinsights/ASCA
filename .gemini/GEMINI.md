@@ -10,8 +10,8 @@ You are the **code review and analysis specialist** in a 3-CLI collaboration:
 
 ## Project Overview
 
-ASCA (Asian Society of Calligraphic Arts) - Korean Calligraphy Association
-website
+ASCA (The Asian Society of Calligraphic Arts) - calligraphy society based in
+Korea website
 
 - **Stack**: Next.js 14 App Router, TypeScript, Supabase, Drizzle ORM, Tailwind
   CSS

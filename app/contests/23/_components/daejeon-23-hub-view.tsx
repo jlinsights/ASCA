@@ -23,6 +23,7 @@ import {
   contestTitle,
 } from '@/app/contests/_components/contest-i18n'
 import { HUB_COPY, hubCrumbEdition, type HubCopy } from './daejeon-23-hub-copy'
+import { withAscaAbbr } from '@/components/brand/with-asca-abbr'
 
 /** /contests/23 본문 — 언어 선택을 따른다. 메타데이터·구조화 데이터는 page.tsx(서버, 한국어)에 남는다 */
 
@@ -143,7 +144,7 @@ export function Daejeon23HubView({ calendarOpen }: Daejeon23HubViewProps) {
                 <div>
                   <strong>{path.title}</strong>
                   <span>
-                    {path.who}
+                    {withAscaAbbr(path.who)}
                     <br />
                     {path.body}
                   </span>

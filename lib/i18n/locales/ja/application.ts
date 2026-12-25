@@ -82,7 +82,7 @@ const application: Record<string, string> = {
   'ap.ui.faqEyebrow': 'よくある質問',
   'ap.ui.faqTitle': '出品前によくいただく質問',
   'ap.ui.podcastTitle': '一緒に聴く — 関連ポッドキャスト',
-  'ap.ui.podcastFrameTitle': '東洋書芸協会ポッドキャスト エピソード',
+  'ap.ui.podcastFrameTitle': '東洋書道協会ポッドキャスト エピソード',
   'ap.ui.contactEyebrow': 'お問い合わせ・ご相談',
   'ap.ui.contactTitle': '記入で困ったときは',
   'ap.ui.contactLede':
@@ -231,7 +231,7 @@ const application: Record<string, string> = {
     'このフォームには{max}点まで記入できます。さらに出品する場合は事務局にお問い合わせください。',
   'ap.form.worksError': '作品を1点以上記入してください。',
   'ap.form.pledge':
-    '私は東洋書芸協会の諸規定を遵守することを誓約し、出品に関して次の事項に同意します。',
+    '私は東洋書道協会の諸規定を遵守することを誓約し、出品に関して次の事項に同意します。',
   'ap.form.pledge1': '出品作は本人が自ら臨書または創作した作品であり、他人の著作権を侵害しません。',
   'ap.form.pledge2': '出品作の展示・撮影・図録掲載に同意し、それに伴う著作物の利用を許諾します。',
   'ap.form.pledge3': '展示期間の作品管理や、出品料納付後の取消は返金不可などの協会規定に従います。',
