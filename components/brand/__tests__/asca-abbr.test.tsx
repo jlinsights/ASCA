@@ -68,4 +68,19 @@ describe('AscaAbbr 말풍선', () => {
     fireEvent.pointerDown(screen.getByRole('tooltip'))
     expect(button).toHaveAttribute('aria-expanded', 'true')
   })
+
+  it('화면 왼쪽 끝의 ASCA 는 말풍선을 안쪽으로 민다(전환 중 위치가 아니라 단어 위치로 계산)', () => {
+    const { container } = renderText('ASCA website')
+    const root = container.querySelector<HTMLElement>('.asca-abbr')!
+    const tip = screen.getByRole('tooltip', { hidden: true })
+    jest.spyOn(root, 'getBoundingClientRect').mockReturnValue({ left: 20, width: 44 } as DOMRect)
+    Object.defineProperty(tip, 'offsetWidth', { configurable: true, value: 243 })
+    Object.defineProperty(document.documentElement, 'clientWidth', {
+      configurable: true,
+      value: 375,
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'ASCA' }))
+    // 단어 가운데 42px − 말풍선 절반 121.5px = −79.5px → 여백 8px 까지 88px 민다
+    expect(root.style.getPropertyValue('--asca-shift')).toBe('88px')
+  })
 })

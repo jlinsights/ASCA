@@ -16,18 +16,21 @@ export function AscaAbbr() {
   const rootRef = useRef<HTMLSpanElement>(null)
   const tipRef = useRef<HTMLSpanElement>(null)
 
-  // 말풍선이 화면 가장자리에 잘리지 않게 좌우로 민다 — 휴대폰에서 줄 맨 앞·끝의 ASCA
+  // 말풍선이 화면 가장자리에 잘리지 않게 좌우로 민다 — 휴대폰에서 줄 맨 앞·끝의 ASCA.
+  // 말풍선의 getBoundingClientRect 는 transform 전환 중의 값이라 쓰지 않는다 — 단어 위치와 말풍선 너비로 계산한다
   const keepInView = useCallback(() => {
     const root = rootRef.current
     const tip = tipRef.current
     if (!root || !tip) return
-    root.style.setProperty('--asca-shift', '0px')
-    const rect = tip.getBoundingClientRect()
+    const word = root.getBoundingClientRect()
+    const width = tip.offsetWidth
     const margin = 8
-    const overflowLeft = margin - rect.left
-    const overflowRight = rect.right - (window.innerWidth - margin)
-    const shift = overflowLeft > 0 ? overflowLeft : overflowRight > 0 ? -overflowRight : 0
-    root.style.setProperty('--asca-shift', `${shift}px`)
+    const left = word.left + word.width / 2 - width / 2
+    const right = left + width
+    const viewport = document.documentElement.clientWidth
+    const shift =
+      left < margin ? margin - left : right > viewport - margin ? viewport - margin - right : 0
+    root.style.setProperty('--asca-shift', `${Math.round(shift)}px`)
   }, [])
 
   useEffect(() => {
