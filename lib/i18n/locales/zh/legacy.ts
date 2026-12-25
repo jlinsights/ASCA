@@ -28,7 +28,7 @@ const legacy: Record<string, string> = {
   hanjaCalligraphy: '漢字書法',
   literatiPainting: '文人畫',
   inkPainting: '水墨畫',
-  orientalPainting: '東方畫',
+  orientalPainting: '東洋畫',
   folkPainting: '民畫',
   modernCalligraphy: '現代書法',
   calligraphyArt: '書法藝術',
@@ -59,20 +59,20 @@ const legacy: Record<string, string> = {
   signOut: '退出登錄',
 
   // Home page
-  artGalleryExhibition: '東方書法協會',
+  artGalleryExhibition: '東洋書藝協會',
   journeyThroughArts: '正法的傳承，創新的和諧',
   aboutTitle: '關於',
   aboutText:
-    '社團法人東方書法協會通過正法的傳承發展與創新的和諧實現，引領東方書法文化的發展與普及。',
+    '社團法人東洋書藝協會通過正法的傳承發展與創新的和諧實現，引領東洋書藝文化的發展與普及。',
   gallerySpace: '畫廊空間',
   whereArtsBecome: '藝術成爲現實的地方',
   ourSpace: '我們的空間',
-  ourSpaceText: '位於首爾城北區的東方書法協會爲體驗和學習書法文化提供最佳環境。',
+  ourSpaceText: '位於首爾城北區的東洋書藝協會爲體驗和學習書法文化提供最佳環境。',
 
   // Artworks page
   artCollection: '藝術收藏',
   discoverMasterpieces: '發現傑作',
-  artworksDescription: '體驗由正法傳承與創新和諧而誕生的東方藝術之美',
+  artworksDescription: '體驗由正法傳承與創新和諧而誕生的東洋藝術之美',
   searchPlaceholder: '按作品標題、藝術家姓名、標籤搜索...',
 
   // Common UI
