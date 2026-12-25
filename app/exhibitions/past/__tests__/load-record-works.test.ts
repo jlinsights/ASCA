@@ -1,9 +1,9 @@
-import { loadRecordWorks, RECORD_WORKS_PAGE } from '../_data/load-record-works'
+import { loadRecordWorks, RECORD_ARTIST_CHUNK, RECORD_WORKS_PAGE } from '../_data/load-record-works'
 
 const mockClient = { from: jest.fn() }
 jest.mock('@/lib/supabase', () => ({ getSupabaseClient: () => mockClient }))
 
-function artworksQuery(total: number) {
+function artworksQuery(total: number, artistOf: (i: number) => string = () => 'a1') {
   const calls: Array<[number, number]> = []
   const query = {
     select: () => query,
@@ -17,7 +17,7 @@ function artworksQuery(total: number) {
           id: `w${from + i}`,
           title: `t${from + i}`,
           title_en: null,
-          artist_id: 'a1',
+          artist_id: artistOf(from + i),
         })
       )
       return Promise.resolve({ data: rows, error: null })
@@ -54,5 +54,31 @@ describe('loadRecordWorks', () => {
     )
     expect(await loadRecordWorks('2022-7')).toHaveLength(RECORD_WORKS_PAGE)
     expect(calls).toHaveLength(2)
+  })
+
+  it('작가 id 를 묶음으로 나눠 읽고, 한 묶음이 실패해도 나머지 작가명은 채운다', async () => {
+    const total = RECORD_ARTIST_CHUNK * 2 + 5
+    const { query } = artworksQuery(total, i => `a${i}`)
+    const chunks: string[][] = []
+    const artists = {
+      select: () => artists,
+      in: (_col: string, ids: string[]) => {
+        chunks.push(ids)
+        if (chunks.length === 2)
+          return Promise.resolve({ data: null, error: { message: 'too long' } })
+        return Promise.resolve({
+          data: ids.map(id => ({ id, name: `작가${id}`, name_en: null })),
+          error: null,
+        })
+      },
+    }
+    mockClient.from.mockImplementation((table: string) => (table === 'artworks' ? query : artists))
+    const works = await loadRecordWorks('2022-7')
+    expect(works).toHaveLength(total)
+    expect(chunks).toHaveLength(3)
+    expect(chunks.every(ids => ids.length <= RECORD_ARTIST_CHUNK)).toBe(true)
+    expect(works[0]?.artistName).toBe('작가a0')
+    expect(works[RECORD_ARTIST_CHUNK]?.artistName).toBeNull()
+    expect(works.at(-1)?.artistName).toBe(`작가a${total - 1}`)
   })
 })

@@ -13,6 +13,8 @@ export interface RecordWork {
 export const RECORD_WORKS_PAGE = 500
 // 쪽 수 상한 — 쿼리가 끝없이 돌지 않게 한다(500 × 40 = 2만 점)
 const MAX_PAGES = 40
+// 작가 조회 한 번에 넣는 id 수 — UUID 100개면 주소가 4KB 안쪽이다
+export const RECORD_ARTIST_CHUNK = 100
 
 /**
  * 이 회차(artworks.exhibitions 에 연혁 id 가 들어 있는 작품)로 등록된 작품.
@@ -41,11 +43,25 @@ export async function loadRecordWorks(recordId: string): Promise<RecordWork[]> {
       if (!data || data.length < RECORD_WORKS_PAGE) break
     }
     if (!works.length) return []
-    const artistIds = [...new Set(works.map(work => work.artist_id).filter(Boolean))]
-    const { data: artists } = artistIds.length
-      ? await supabase.from('artists').select('id,name,name_en').in('id', artistIds)
-      : { data: [] }
-    const byId = new Map((artists ?? []).map(artist => [artist.id, artist]))
+    const artistIds = [
+      ...new Set(works.map(work => work.artist_id).filter((id): id is string => Boolean(id))),
+    ]
+    type Artist = { id: string; name: string | null; name_en: string | null }
+    const byId = new Map<string, Artist>()
+    // UUID 를 한 요청에 다 넣으면 주소가 너무 길어진다 — 묶음으로 나눠 읽고 묶음마다 오류를 본다(Codex #385 P2)
+    for (let i = 0; i < artistIds.length; i += RECORD_ARTIST_CHUNK) {
+      const chunk = artistIds.slice(i, i + RECORD_ARTIST_CHUNK)
+      const { data, error } = await supabase
+        .from('artists')
+        .select('id,name,name_en')
+        .in('id', chunk)
+      if (error) {
+        // 작가명만 비우고 작품 목록은 그대로 보여 준다
+        log.warn('exhibition record artists failed', { recordId, message: error.message })
+        continue
+      }
+      for (const artist of (data ?? []) as Artist[]) byId.set(artist.id, artist)
+    }
     return works.map(work => {
       const artist = work.artist_id ? byId.get(work.artist_id) : undefined
       return {

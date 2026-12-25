@@ -1,1 +1,1 @@
-🐛 Read every page of edition works instead of stopping at 500
+🐛 Look up edition artists in chunks and check each request
