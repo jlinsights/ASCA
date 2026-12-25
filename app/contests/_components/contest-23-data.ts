@@ -151,12 +151,28 @@ export const NOTICES: readonly string[] = [
 
 export type ContestPhase = 'entry' | 'judging' | 'exhibition' | 'closed'
 
+/** 접수 마감 시각 — 요강의 '18:00 도착분'을 서울 시각(+09:00)으로 */
+export const CONTEST_23_DEADLINE_AT = new Date(
+  `${CONTEST_23.deadline}T${/\d{2}:\d{2}/.exec(CONTEST_23.deadlineTime)?.[0] ?? '23:59'}:00+09:00`
+)
+
+/** 서울 기준 'YYYY-MM-DD' */
+function seoulDate(now: Date): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Seoul',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(now)
+}
+
 /**
- * 오늘(서울 날짜 'YYYY-MM-DD')이 제23회의 어느 단계인지 — 마감일까지 접수, 개막 전까지 심사,
- * 폐막일까지 전시, 그 뒤는 끝. 홈의 '제23회' 줄이 이 값으로 바뀐다(지난 회차 수는 그대로 둔다).
+ * 지금이 제23회의 어느 단계인지 — 접수는 마감일 18:00(서울)까지, 개막 전까지 심사,
+ * 폐막일(서울 날짜)까지 전시, 그 뒤는 끝. 홈의 '제23회' 줄이 이 값으로 바뀐다(지난 회차 수는 그대로 둔다).
  */
-export function contestPhase(today: string): ContestPhase {
-  if (today <= CONTEST_23.deadline) return 'entry'
+export function contestPhase(now: Date): ContestPhase {
+  if (now.getTime() < CONTEST_23_DEADLINE_AT.getTime()) return 'entry'
+  const today = seoulDate(now)
   if (today < CONTEST_23.exhibitionStart) return 'judging'
   if (today <= CONTEST_23.exhibitionEnd) return 'exhibition'
   return 'closed'

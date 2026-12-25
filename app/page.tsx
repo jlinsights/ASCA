@@ -9,7 +9,6 @@ import { HomeExhibitions } from '@/components/home/home-exhibitions'
 import { HomeJournal } from '@/components/home/home-journal'
 import { HomeJoin } from '@/components/home/home-join'
 import { contestPhase } from '@/app/contests/_components/contest-23-data'
-import { exhibitionToday } from '@/app/exhibitions/_data/exhibition-listings'
 import { localizedPageMetadata } from '@/lib/seo/localized-metadata'
 import { defaultSEO } from '@/lib/seo-constants'
 import '@/components/home/home.css'
@@ -49,7 +48,7 @@ export default function Home() {
 
   return (
     <div className='asca-home min-h-screen'>
-      <HomeHero stats={stats} contestPhase={contestPhase(exhibitionToday())} />
+      <HomeHero stats={stats} contestPhase={contestPhase(new Date())} />
       <HomeQuickLinks />
       <HomeExhibitions exhibitions={exhibitions} />
       <HomeJournal posts={posts} />

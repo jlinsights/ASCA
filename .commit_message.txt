@@ -1,1 +1,1 @@
-🌐 Add English subtitles under exhibition/contest/artwork titles, show the 23rd edition status on the home page, add overseas inquiry notes, and use 東洋書道 for the Japanese home title
+⏰ Switch the home 23rd-edition line at the 18:00 KST entry deadline and recheck the phase in the browser

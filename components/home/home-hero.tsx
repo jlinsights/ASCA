@@ -13,7 +13,7 @@ const EXCHANGE_NATIONS = { count: 3, tc: '韓 · 中 · 日' } as const
 
 interface HomeHeroProps {
   stats: HomeStats
-  /** 진행 중인 제23회의 단계 — 서버가 서울 날짜로 정해 넘긴다 */
+  /** 진행 중인 제23회의 단계 — 서버가 정해 넘기고, 브라우저가 열릴 때 지금 시각으로 다시 본다 */
   contestPhase: ContestPhase
 }
 
@@ -64,11 +64,7 @@ export function HomeHero({ stats, contestPhase }: HomeHeroProps) {
                 {stats.grandExhibitionEdition}
                 {editionUnit && <em>{editionUnit}</em>}
               </dd>
-              {contestPhase !== 'closed' && (
-                <dd className='asca-hero__stat-next'>
-                  <HomeNextContest phase={contestPhase} />
-                </dd>
-              )}
+              <HomeNextContest initialPhase={contestPhase} />
             </div>
           )}
           <div className='asca-hero__stat'>
