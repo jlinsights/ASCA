@@ -1,1 +1,1 @@
-⏰ Switch the home 23rd-edition line at the 18:00 KST entry deadline and recheck the phase in the browser
+🐛 Look up edition artists in chunks and check each request

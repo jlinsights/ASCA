@@ -131,6 +131,28 @@ const exhibitions: Record<string, string> = {
     'An inquiry does not create a contract or listing. Services do not affect membership, judging or awards. The office confirms availability and fees.',
   exFundingNote:
     'ASCA is a nonprofit association. All promotion and advertising income is dedicated to the operating costs of its annual exhibitions, with income and expenditure recorded separately.',
+  exRecordEyebrow: 'Exhibition record',
+  exRecordPeriod: 'Dates',
+  exRecordVenue: 'Venue',
+  exRecordUnverified: 'To be confirmed',
+  exRecordMaterials: 'Posters and leaflets',
+  exRecordMaterialsEmpty: 'No poster or leaflet for this exhibition is on the site yet.',
+  exRecordPosterAlt: 'Poster for {title}',
+  exRecordPamphletAlt: 'Leaflet for {title}',
+  exRecordCatalog: 'Catalogue',
+  exRecordCatalogUnverified: 'An online edition of this catalogue is to be confirmed.',
+  exRecordWorks: 'Works registered on this site',
+  exRecordWorksNote:
+    'Only works registered on this site under this exhibition are listed. This is not the full list of entries.',
+  exRecordWorksCount: '{n} works',
+  exRecordBack: 'All past exhibitions',
+  exRecordMetaDesc: 'Exhibition record for {title}: dates, venue, posters and catalogue.',
+  exCatalogGuideEyebrow: 'Catalogues',
+  exCatalogGuideTitle: 'Exhibition catalogues',
+  exCatalogGuideBody:
+    'The Society provides one copy of each joint exhibition catalogue to every participating artist, whether or not they are a member. Additional copies follow Article 9 of the Membership & Dues Regulations; please contact the Secretariat.',
+  exCatalogGuideRegulation: 'Article 9, Membership & Dues',
+  exCatalogGuideContact: 'Contact the Secretariat',
 }
 
 export default exhibitions

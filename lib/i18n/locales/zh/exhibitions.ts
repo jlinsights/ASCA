@@ -123,6 +123,27 @@ const exhibitions: Record<string, string> = {
     '洽詢不等同簽約或刊登。服務與會員資格、評審及獎項無關；提供範圍與費用由祕書處確認。',
   exFundingNote:
     'ASCA為非營利社團法人。宣傳與廣告收入全額用於每年展覽的營運費，並分別記錄收入與支出。',
+  exRecordEyebrow: '展覽紀錄',
+  exRecordPeriod: '展期',
+  exRecordVenue: '地點',
+  exRecordUnverified: '待確認',
+  exRecordMaterials: '海報・摺頁',
+  exRecordMaterialsEmpty: '本屆海報與摺頁尚未刊登於網站。',
+  exRecordPosterAlt: '{title} 海報',
+  exRecordPamphletAlt: '{title} 摺頁',
+  exRecordCatalog: '圖錄',
+  exRecordCatalogUnverified: '本屆圖錄的線上版本待確認。',
+  exRecordWorks: '本站登錄的作品',
+  exRecordWorksNote: '僅列出本站登錄並連結至本展覽的作品，並非完整的參展名單。',
+  exRecordWorksCount: '{n}件',
+  exRecordBack: '往期展覽列表',
+  exRecordMetaDesc: '{title} 展覽紀錄 — 展期、地點、海報與圖錄',
+  exCatalogGuideEyebrow: '圖錄說明',
+  exCatalogGuideTitle: '展覽共同圖錄',
+  exCatalogGuideBody:
+    '本會發行的展覽共同圖錄，不論是否為會員，均致贈參展作家1冊。加購依會員及會費規定第9條辦理，請洽祕書處。',
+  exCatalogGuideRegulation: '會員及會費規定 第9條',
+  exCatalogGuideContact: '聯絡祕書處',
 }
 
 export default exhibitions
