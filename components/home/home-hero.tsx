@@ -5,15 +5,19 @@ import { ArrowUpRight } from 'lucide-react'
 import { useLanguage } from '@/contexts/language-context'
 import type { HomeStats } from './home-data'
 import { HomePromotions } from './home-promotions'
+import { HomeNextContest } from './home-next-contest'
+import type { ContestPhase } from '@/app/contests/_components/contest-23-data'
 
 // 교류국 수는 연혁 원문(1997년 韓·中·日 書藝文化交流聯合會展)에 근거한다.
 const EXCHANGE_NATIONS = { count: 3, tc: '韓 · 中 · 日' } as const
 
 interface HomeHeroProps {
   stats: HomeStats
+  /** 진행 중인 제23회의 단계 — 서버가 정해 넘기고, 브라우저가 열릴 때 지금 시각으로 다시 본다 */
+  contestPhase: ContestPhase
 }
 
-export function HomeHero({ stats }: HomeHeroProps) {
+export function HomeHero({ stats, contestPhase }: HomeHeroProps) {
   const { t, language } = useLanguage()
   const gloss = t('homeHeroGloss')
   // 영어는 서수 접미사가 숫자마다 달라 단위를 붙이지 않는다(라벨이 'Editions of …').
@@ -60,6 +64,7 @@ export function HomeHero({ stats }: HomeHeroProps) {
                 {stats.grandExhibitionEdition}
                 {editionUnit && <em>{editionUnit}</em>}
               </dd>
+              <HomeNextContest initialPhase={contestPhase} />
             </div>
           )}
           <div className='asca-hero__stat'>

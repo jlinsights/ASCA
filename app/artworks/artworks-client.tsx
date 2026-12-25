@@ -13,6 +13,7 @@ import { formatDiscoveryCount, useDiscoveryCopy } from '@/components/gallery/dis
 import { Toaster } from '@/components/ui/toaster'
 import type { ArtworkWithArtist } from '@/lib/api/artworks'
 import { useLanguage } from '@/contexts/language-context'
+import { EnglishTitle, englishSubtitle } from '@/components/brand/english-title'
 
 // 작품 데이터 타입을 실제 데이터베이스 타입으로 변경
 type Artwork = ArtworkWithArtist
@@ -20,6 +21,13 @@ type Artwork = ArtworkWithArtist
 // 한 번에 그리는 작품 수 — 500점을 한꺼번에 그리면 모바일에서 25만 px 가 넘었다(2026-11-01).
 // 검색·필터·정렬은 불러온 전체 목록에서 하고, 그리는 수만 나눈다
 export const ARTWORK_PAGE_SIZE = 24
+
+// /api/artworks 는 DB 행(title_en)을 그대로 준다. 영문 제목은 사무국이 넣은 작품만 보이고, 비어 있으면 달지 않는다
+// (2026-12-25 기준 893점 모두 비어 있음 — 번역을 지어 넣지 않는다)
+function artworkEnglishTitle(artwork: ArtworkWithArtist): string | undefined {
+  const row = artwork as ArtworkWithArtist & { title_en?: string | null }
+  return englishSubtitle(row.title_en ?? artwork.titleEn, { title: artwork.title })
+}
 
 export function ArtworksClient() {
   const { language, t } = useLanguage()
@@ -367,6 +375,7 @@ export function ArtworksClient() {
                         <h2 className='font-serif text-base leading-snug text-foreground line-clamp-2 underline-offset-4 group-hover:underline group-focus-visible:underline md:text-lg'>
                           {artwork.title}
                         </h2>
+                        <EnglishTitle text={artworkEnglishTitle(artwork)} className='mt-0 mb-0' />
                         <p className='text-sm text-muted-foreground'>{artwork.artist?.name}</p>
                         <p className='text-xs text-muted-foreground'>
                           {[artwork.year, collectionLabel(artwork)].filter(Boolean).join(' · ')}

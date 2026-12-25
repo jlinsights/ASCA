@@ -1,7 +1,7 @@
 // home 화면 번역 (ja). 네 언어를 모으는 곳은 lib/i18n/translations/home.ts 다.
 const home: Record<string, string> = {
   homeHeroEyebrow: '社団法人 東洋書道協会',
-  homeHeroTitle: '東洋書芸',
+  homeHeroTitle: '東洋書道',
   homeHeroGloss: '古法に学び新しきを拓き、書と人はともに深まる',
   homeHeroLede:
     '東洋書芸の伝統を受け継ぎ、展覧会・公募展・教育・国際交流を通じて、今日の筆墨に新たな章をひらきます。',

@@ -1,5 +1,6 @@
 import type { Language } from '@/lib/i18n/types'
 import type { HistoryEvent } from './history-events'
+import { ordinal } from '@/lib/utils/ordinal'
 
 // 연혁 원문(history-events.ts)은 한국어 기록 그대로 두고, 화면에 낼 때만 언어별로 바꾼다.
 // - 한자 공식 전시명(第22回 大韓民國 東洋書藝大展 등)은 네 언어 모두 원문 그대로 둔다.
@@ -194,6 +195,19 @@ const TITLES: Record<string, { title?: Phrase; subtitle?: Phrase }> = {
       zh: 'Lim Jaehong 理事長 就任',
     },
   },
+}
+
+const GRAND_EXHIBITION = /^第(\d+)回\s*大韓民國\s*東洋書藝大展$/
+
+/**
+ * 행사명의 영어 표기 — 제목 아래 작은 영문 부제로 쓴다. 대전(第N回 大韓民國 東洋書藝大展)은
+ * 회차에서 공식 영문명(Korea Oriental Calligraphy Exhibition)을 만들고, 나머지는 위 번역표의 영어만 쓴다.
+ * 번역표에 없는 행사명은 지어내지 않고 undefined 를 돌려준다.
+ */
+export function historyEnglishTitle(event: Pick<HistoryEvent, 'id' | 'title'>): string | undefined {
+  const edition = GRAND_EXHIBITION.exec(event.title.trim())?.[1]
+  if (edition) return `${ordinal(Number(edition))} Korea Oriental Calligraphy Exhibition`
+  return TITLES[event.id]?.title?.en
 }
 
 /** 장소 하나만 옮길 때 — 공모전 역대 대전 표처럼 연혁 행사 전체가 아닌 값을 쓰는 곳 */

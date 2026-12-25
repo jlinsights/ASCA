@@ -4,7 +4,8 @@ import Image from 'next/image'
 import { Calendar, MapPin } from 'lucide-react'
 import { useLanguage } from '@/contexts/language-context'
 import type { HistoryEvent } from '@/app/history/_data/history-events'
-import { localizeHistoryEvent } from '@/app/history/_data/history-i18n'
+import { historyEnglishTitle, localizeHistoryEvent } from '@/app/history/_data/history-i18n'
+import { EnglishTitle, englishSubtitle } from '@/components/brand/english-title'
 import { HomeSectionHead } from './home-section-head'
 
 interface HomeExhibitionsProps {
@@ -37,8 +38,11 @@ export function HomeExhibitions({ exhibitions }: HomeExhibitionsProps) {
         </figure>
         <ul className='asca-exlist'>
           {exhibitions
-            .map(source => localizeHistoryEvent(source, language))
-            .map(ex => (
+            .map(source => {
+              const ex = localizeHistoryEvent(source, language)
+              return { ex, titleEn: englishSubtitle(historyEnglishTitle(source), ex) }
+            })
+            .map(({ ex, titleEn }) => (
               <li key={ex.id} className='asca-ex'>
                 <p className='asca-ex__date'>
                   <span className='d'>{String(ex.month).padStart(2, '0')}</span>
@@ -46,6 +50,7 @@ export function HomeExhibitions({ exhibitions }: HomeExhibitionsProps) {
                 </p>
                 <div>
                   <h3 className='asca-ex__title'>{ex.title}</h3>
+                  <EnglishTitle text={titleEn} />
                   {ex.subtitle && <p className='asca-ex__sub'>{ex.subtitle}</p>}
                   {(ex.date || ex.venue) && (
                     <p className='asca-ex__meta'>

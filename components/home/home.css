@@ -361,6 +361,30 @@
   word-break: keep-all;
 }
 
+/* 진행 중인 회차 한 줄 — 회차 숫자·라벨 아래(order 3), 본문 크기 */
+.asca-hero__stat dd.asca-hero__stat-next {
+  order: 3;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+.asca-hero__next {
+  color: var(--fg);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  word-break: keep-all;
+}
+.asca-hero__next:hover {
+  color: var(--accent-text);
+}
+.asca-hero__next:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
 /* =====================================================================
    Quick links — 인스타그램 하이라이트와 같은 다섯 갈래(募·展·作·學·會)
    커버 이미지 대신 글자로 그린다. 둥근 한지 바탕에 남색 한자, 아래 짧은 금색 헤어라인.
@@ -811,6 +835,9 @@
   }
   .asca-hero__stat dd {
     font-size: 32px;
+  }
+  .asca-hero__stat dd.asca-hero__stat-next {
+    font-size: 12px;
   }
   .asca-section {
     padding: 64px var(--shell-gutter);

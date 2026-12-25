@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { ArrowRight, ArrowUpRight, Search } from 'lucide-react'
+import { OverseasInquiryNote } from '@/components/contests/overseas-inquiry-note'
 import { LayoutFooter } from '@/components/layout/layout-footer'
 import { SectionQuickLinks } from '@/components/layout/section-quick-links'
 import { PageHero, type PageHeroStat } from '@/components/layout/page-hero'
@@ -273,6 +274,7 @@ export function ExhibitionRecordsPage({
                 <ArrowUpRight aria-hidden='true' />
               </Link>
             </p>
+            <OverseasInquiryNote />
           </section>
           <aside className={styles.sidebar} aria-label={t('exSupportLabel')}>
             <figure className={styles.atmosphere}>
