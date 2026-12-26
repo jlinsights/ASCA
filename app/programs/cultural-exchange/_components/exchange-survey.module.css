@@ -1,0 +1,42 @@
+/* 의견 조사 — 배포 캐시에 남은 Tailwind CSS 와 무관하게 보이도록 이 파일에서 모두 정한다 */
+.survey {
+  max-width: 48rem;
+  padding-top: clamp(2rem, 4vw, 2.5rem);
+  border-top: 1px solid var(--border);
+  scroll-margin-top: 6rem;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--ap-font-display);
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+
+.lede {
+  margin: 0.75rem 0 0;
+  color: var(--ap-muted);
+  font-size: 0.875rem;
+  line-height: 1.75;
+  word-break: keep-all;
+}
+
+.lede a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* 양식 글자는 Tally 에서 남색으로 고정돼 있다 — 어두운 화면에서도 종이 바탕과 남색 글자를 쓴다 */
+.sheet {
+  --ap-fg: var(--navy-900);
+  --ap-muted: var(--stone-700);
+  --ap-ring: var(--gold-600);
+
+  margin-top: 1.5rem;
+  padding: clamp(1rem, 3vw, 2rem);
+  background: var(--paper);
+  color: var(--ap-fg);
+  color-scheme: light;
+}

@@ -3,6 +3,9 @@ import Link from 'next/link'
 import { LayoutFooter } from '@/components/layout/layout-footer'
 import { PageHero } from '@/components/layout/page-hero'
 import { PAGE_HERO_MARKS } from '@/components/layout/page-hero-marks'
+import { isExchangeTripSurveyOpen } from '@/lib/surveys/exchange-trip-2027'
+import { ExchangeSurvey } from './_components/exchange-survey'
+import '@/components/apply/apply.css'
 
 /**
  * 문화교류 — 교류 기록이 있는 곳(연혁·지난 전시·유관단체)으로 안내한다.
@@ -18,6 +21,9 @@ export const metadata: Metadata = {
   description: DESCRIPTION,
   openGraph: { title: '문화교류 | 동양서예협회', description: DESCRIPTION },
 }
+
+// 의견 조사를 마감 뒤 한 시간 안에 내린다
+export const revalidate = 3600
 
 const linkStyle = 'underline underline-offset-4'
 
@@ -46,6 +52,8 @@ export default function CulturalExchangePage() {
           </Link>
           에서 볼 수 있습니다.
         </p>
+
+        {isExchangeTripSurveyOpen() && <ExchangeSurvey />}
       </div>
 
       <LayoutFooter />

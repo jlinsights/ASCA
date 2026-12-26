@@ -48,6 +48,7 @@ describe('privacy policy — processing entrustment', () => {
       /^수탁자\(자동 가입 방지\): /,
       /^이전받는 자\(자동 가입 방지\): /,
     ],
+    ['Tally', /tally/i, /^수탁자\(의견 조사\): /, /^이전받는 자\(의견 조사\): /],
   ])('names %s only where the law requires it', (_name, vendor, processor, recipient) => {
     const { container } = render(<PrivacyPolicyPage />)
     const article9 = [...container.querySelectorAll('h2')].find(h =>
@@ -107,6 +108,17 @@ describe('privacy policy — processing entrustment', () => {
     expect(
       screen.getByText(/브라우저\s+정보\(가입·로그인 시 자동 가입 방지 확인\)/)
     ).toBeInTheDocument()
+  })
+
+  // 교류 기행 의견 조사는 Tally(벨기에)가 이름·휴대전화를 받아 보관한다
+  it('discloses the exchange trip survey: purpose, items, retention and overseas transfer', () => {
+    render(<PrivacyPolicyPage />)
+    expect(screen.getByText(/^6\. 의견 조사/)).toBeInTheDocument()
+    expect(screen.getByText(/필수항목 - 이름, 휴대전화번호, 협회와의 관계/)).toBeInTheDocument()
+    expect(
+      screen.getByText('2027 하반기 교류 기행 의견 조사:', { exact: true }).parentElement
+    ).toHaveTextContent('기행 종료 후 1년 또는 동의 철회 시까지')
+    expect(screen.getByText(/이전되는 국가: 벨기에/)).toBeInTheDocument()
   })
 
   // GA4·Meta 픽셀(components/third-party/analytics-tags.tsx)은 운영사가 직접 수집한다 — 위탁(제9조)이 아니라

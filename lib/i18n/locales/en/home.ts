@@ -16,6 +16,10 @@ const home: Record<string, string> = {
   homeContestDetails: 'Contest details',
   homeContestGuide: 'View the entry guide',
   homeContestPoster: 'poster',
+  homeTripSurveyEyebrow: 'Survey',
+  homeTripSurveyTitle: 'Survey on the Late 2027 Exchange Trip',
+  homeTripSurveyLede:
+    'The association is asking for opinions before it sets the destination and dates. Non-members may also take part. The form is in Korean and closes on 15 February 2027.',
   homeStatSince: 'Start of the Korea–China–Japan exchange',
   // 영어는 단위(homeStatEditionUnit) 없이 라벨로 푼다 — home-intro.tsx 참조
   homeStatEdition: 'Editions of the Korea Grand Calligraphy Exhibition',

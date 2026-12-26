@@ -15,6 +15,10 @@ const home: Record<string, string> = {
   homeContestDetails: '공모 안내',
   homeContestGuide: '공모요강 보기',
   homeContestPoster: '포스터',
+  homeTripSurveyEyebrow: '의견 조사',
+  homeTripSurveyTitle: '2027 하반기 교류 기행 의견 조사',
+  homeTripSurveyLede:
+    '행선지와 시기를 정하기에 앞서 의견을 듣습니다. 회원이 아니어도 참여할 수 있습니다. 2027년 2월 15일에 마감합니다.',
   homeStatSince: '한·중·일 교류전의 시작',
   homeStatEdition: '대한민국 동양서예대전',
   homeStatEditionUnit: '회',
