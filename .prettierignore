@@ -95,3 +95,6 @@ graphify-out/
 
 # Local audit reports (untracked; ignored by .impeccable/audit/.gitignore)
 .impeccable/audit/
+
+# Impeccable design-detector hook cache (local, rewritten by the hook)
+.impeccable/hook.cache.json
