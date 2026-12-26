@@ -13,33 +13,24 @@ import styles from './home-promotions.module.css'
 // 기한이 있는 안내(until)는 그 시각이 지나면 내린다 — 캘린더 행사는 신청 마감 2026-12-15 18:00
 const promotions = [
   { id: 'calendar', prefix: 'calendarFlipbook', href: CALENDAR_2027.path },
-  {
-    id: 'taiwan',
-    prefix: 'taiwanTripFlipbook',
-    href: '/programs/cultural-exchange#taiwan-trip-flipbook',
-  },
 ] as const
 
 const copy = {
   ko: {
     title: '주요 소식',
     calendar: '증정 행사 안내 보기',
-    taiwan: '기행 안내서 보기',
   },
   en: {
     title: 'In the spotlight',
     calendar: 'See the calendar gift event',
-    taiwan: 'Explore the trip guide',
   },
   ja: {
     title: '注目のお知らせ',
     calendar: 'カレンダー贈呈の案内を見る',
-    taiwan: '紀行案内を見る',
   },
   zh: {
     title: '焦點消息',
     calendar: '查看月曆贈送活動',
-    taiwan: '查看紀行指南',
   },
 } as const
 
@@ -48,6 +39,8 @@ export function HomePromotions() {
   const visible = promotions.filter(
     promotion => promotion.id !== 'calendar' || isCalendarEventOpen()
   )
+  // 걸 소식이 없으면 제목만 남은 빈 칸을 두지 않는다
+  if (visible.length === 0) return null
   return (
     <section className={styles.panel} aria-labelledby='home-promotions-title'>
       <h2 id='home-promotions-title' className={styles.heading}>

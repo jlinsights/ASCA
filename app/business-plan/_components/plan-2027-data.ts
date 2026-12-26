@@ -54,7 +54,7 @@ export const DIRECTIONS: readonly PlanItem[] = [
   },
   {
     title: '이음 — 한·중·일 교류와 온라인',
-    body: '1997년부터 이어 온 교류를 기행과 교류전으로 잇고, 4개 언어 홈페이지와 작가 페이지로 작가의 온라인 활동(Online Presence)을 꾸준히 넓힙니다.',
+    body: '1997년부터 이어 온 교류를 교류전으로 잇고, 4개 언어 홈페이지와 작가 페이지로 작가의 온라인 활동(Online Presence)을 꾸준히 넓힙니다.',
   },
 ]
 
@@ -71,7 +71,6 @@ export const SCHEDULE: readonly PlanDate[] = [
   },
   { when: koDate(CONTEST_23.firstJudging), what: '1차 작품 심사 — 입선·수상예정자 확정' },
   { when: koDate(CONTEST_23.secondJudging), what: '2차 휘호 심사대회 — 대상 등 최종 확정' },
-  { when: '2027년 4월 7일(수) – 11일(일)', what: '2027 대만 서예·문화 기행 (4박 5일)' },
   {
     when: `${koDate(CONTEST_23.exhibitionStart)} – ${koDate(CONTEST_23.exhibitionEnd, false)}`,
     what: '제23회 대한민국 동양서예대전 · 書境 초대작가전 — 예술의전당 서울서예박물관 제1·2전시실',
@@ -105,12 +104,9 @@ export const PROGRAMS: readonly PlanProgram[] = [
     linkLabel: '출품원서',
   },
   {
-    title: '한·중·일 교류와 서예 기행',
-    body: '교류의 현장을 직접 걷고 보는 기행으로 협회의 국제적 지평을 이어 갑니다.',
-    points: [
-      '2027 대만 서예·문화 기행 (4월 7일 – 11일, 선착순 20명)',
-      '해외 교류전시와 연합전 기록의 정리·공개',
-    ],
+    title: '한·중·일 교류',
+    body: '1997년부터 이어 온 교류를 교류전으로 이어 갑니다.',
+    points: ['해외 교류전시와 연합전 기록의 정리·공개'],
     href: '/programs/cultural-exchange',
     linkLabel: '문화교류',
   },

@@ -32,8 +32,9 @@ export function isCalendarEventOpen(now: Date = new Date()): boolean {
 export interface ParticipationWay {
   title: string
   body: string
-  href: string
-  linkLabel: string
+  /** 안내 페이지가 없으면 글만 싣는다 */
+  href?: string
+  linkLabel?: string
 }
 
 /** 참여 방법 — 하나 이상이면 증정 대상 */
@@ -59,8 +60,6 @@ export const WAYS: readonly ParticipationWay[] = [
   {
     title: '2027 대만 서예·문화 기행',
     body: '2027년 4월 7일(수) – 11일(일), 4박 5일 · 선착순 20명 · 1차 분납금 납부로 참여',
-    href: '/programs/cultural-exchange#taiwan-trip-flipbook',
-    linkLabel: '기행 안내',
   },
 ]
 

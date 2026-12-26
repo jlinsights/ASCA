@@ -1,12 +1,11 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { LayoutFooter } from '@/components/layout/layout-footer'
-import { TaiwanTripFlipbook } from '@/components/programs/taiwan-trip-flipbook'
 import { PageHero } from '@/components/layout/page-hero'
 import { PAGE_HERO_MARKS } from '@/components/layout/page-hero-marks'
 
 /**
- * 문화교류 — 실제로 다녀온 교류 기록(대만 방문 자료집)만 싣는다.
+ * 문화교류 — 교류 기록이 있는 곳(연혁·지난 전시·유관단체)으로 안내한다.
  * 예전 목록은 규정에 없는 회원 등급('고급 실습생'·'인증 서예가')과 참가비, 2025년에 끝난 "모집 중" 마감일,
  * 확인되지 않은 협력 단체를 붙인 샘플 프로그램이었고, "지금 신청하기" 버튼은 아무 일도 하지 않았다.
  */
@@ -32,7 +31,6 @@ export default function CulturalExchangePage() {
       />
 
       <div className='container space-y-10 py-10 md:py-16'>
-        <TaiwanTripFlipbook />
         <p className='max-w-2xl text-sm leading-relaxed text-muted-foreground'>
           역대 한·중·일 교류전 기록은{' '}
           <Link href='/history' className={linkStyle}>
