@@ -15,6 +15,10 @@ const home: Record<string, string> = {
   homeContestDetails: '公募案内',
   homeContestGuide: '募集要項を見る',
   homeContestPoster: 'ポスター',
+  homeTripSurveyEyebrow: '意見調査',
+  homeTripSurveyTitle: '2027年下半期 交流紀行 意見調査',
+  homeTripSurveyLede:
+    '行き先と時期を決める前に、ご意見を伺います。会員でない方も回答できます。回答フォームは韓国語で、締切は2027年2月15日です。',
   homeStatSince: '日韓中交流展の始まり',
   homeStatEdition: '大韓民國 東洋書藝大展',
   homeStatEditionUnit: '回',

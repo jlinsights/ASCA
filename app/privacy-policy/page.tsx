@@ -14,7 +14,7 @@ export default function PrivacyPolicyPage() {
         title='개인정보처리방침'
         lede='사단법인 동양서예협회 개인정보처리방침'
       >
-        <HeroFacts facts={[{ label: '시행일', value: '2026년 12월 1일' }]} />
+        <HeroFacts facts={[{ label: '시행일', value: '2026년 12월 26일' }]} />
       </PageHero>
 
       {/* Privacy Policy Content */}

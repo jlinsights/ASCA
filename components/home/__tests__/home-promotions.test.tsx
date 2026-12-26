@@ -15,11 +15,26 @@ describe('홈 주요 소식', () => {
     const links = screen.getAllByRole('link')
     expect(links[0]).toHaveAttribute('href', '/events/calendar-2027')
     expect(links[0]).toHaveTextContent('calendarFlipbookTitle')
-    expect(links).toHaveLength(1)
+    expect(links).toHaveLength(2)
   })
 
-  it('신청 마감 뒤에는 내리고, 남은 소식이 없으면 칸도 두지 않는다', () => {
+  it('캘린더 신청 마감 뒤에는 의견 조사만 남긴다', () => {
     jest.useFakeTimers({ now: new Date('2026-12-15T18:00:00+09:00') })
+    render(<HomePromotions />)
+    const link = screen.getByRole('link')
+    expect(link).toHaveAttribute('href', '/programs/cultural-exchange#exchange-survey')
+    expect(link).toHaveTextContent('homeTripSurveyTitle')
+    expect(link).toHaveTextContent('의견 보내기')
+  })
+
+  it('의견 조사는 마감일 끝까지 보인다', () => {
+    jest.useFakeTimers({ now: new Date('2027-02-15T23:59:59+09:00') })
+    render(<HomePromotions />)
+    expect(screen.getByRole('link')).toBeInTheDocument()
+  })
+
+  it('모두 마감되면 칸도 두지 않는다', () => {
+    jest.useFakeTimers({ now: new Date('2027-02-16T00:00:00+09:00') })
     const { container } = render(<HomePromotions />)
     expect(container).toBeEmptyDOMElement()
   })

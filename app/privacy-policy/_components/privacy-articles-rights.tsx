@@ -291,7 +291,7 @@ export function PrivacyArticlesRights() {
           <h2 className='text-xl md:text-2xl font-bold mb-4'>부칙</h2>
           <div className='space-y-2 text-sm md:text-base text-muted-foreground'>
             <p>
-              <strong>제1조</strong> 본 방침은 2026.12.01.부터 시행됩니다.
+              <strong>제1조</strong> 본 방침은 2026.12.26.부터 시행됩니다.
             </p>
             <p>
               <strong>제2조</strong> 개정 전 개인정보처리방침은 공지사항을 통하여 확인할 수
