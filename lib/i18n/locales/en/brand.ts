@@ -57,6 +57,16 @@ const brand: Record<string, string> = {
   brandLogoRule4:
     'Never place it directly on photos or patterns. On ink grounds use the white or gold mark.',
 
+  brandFaviconTitle: 'Favicon',
+  brandFaviconLede:
+    'The brush logotype cannot be read at small sizes, so browser tabs and app icons use a gold ASCA stacked in two lines on navy.',
+  brandFaviconApp: 'App icon',
+  brandFaviconTab: 'Browser tab',
+  brandFaviconSmall: 'Smallest size',
+  brandFaviconRule1:
+    'Use it only in small square slots: browser tabs, home-screen icons and social profile pictures. Everywhere else, use the brush logo.',
+  brandFaviconRule2: 'Never change the navy ground or gold letters, and never add other text.',
+
   brandColorTitle: 'Colour',
   brandColorLede:
     'Ink-soaked navy is the ground and gold a restrained accent. The warmth of hanji forms the light surface; seal red appears only on seals and errors.',

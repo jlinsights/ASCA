@@ -4,7 +4,15 @@ import Image from 'next/image'
 import { cn } from '@/lib/utils'
 import { useLanguage } from '@/contexts/language-context'
 import { BrandSection } from './brand-section'
-import { CLASSICAL_COMPOUNDS, LOGO_RULE_KEYS, LOGO_VARIANTS, OFFICIAL_NAMES } from './brand-data'
+import {
+  CLASSICAL_COMPOUNDS,
+  FAVICON_RULE_KEYS,
+  FAVICON_SIZES,
+  FAVICON_SRC,
+  LOGO_RULE_KEYS,
+  LOGO_VARIANTS,
+  OFFICIAL_NAMES,
+} from './brand-data'
 
 /** 01 브랜드 정신 — 네 개의 사자성어와 풀이 */
 export function BrandEssence({ index }: { index: number }) {
@@ -96,6 +104,29 @@ export function BrandLogo({ index }: { index: number }) {
       </ul>
       <ol className='brand-rules' style={{ marginTop: '2rem' }}>
         {LOGO_RULE_KEYS.map(key => (
+          <li key={key}>{t(key)}</li>
+        ))}
+      </ol>
+
+      <h3 className='brand-subhead' id='favicon'>
+        {t('brandFaviconTitle')}
+      </h3>
+      <p className='brand-favicon__lede'>{t('brandFaviconLede')}</p>
+      <ul className='brand-favicons'>
+        {FAVICON_SIZES.map(size => (
+          <li key={size.px} className='brand-favicon'>
+            <div className='brand-favicon__plate'>
+              {/* eslint-disable-next-line @next/next/no-img-element -- show the SVG at its true pixel size */}
+              <img src={FAVICON_SRC} alt='' width={size.px} height={size.px} />
+            </div>
+            <p className='brand-logo__label'>
+              {t(size.labelKey)} · {size.px}px
+            </p>
+          </li>
+        ))}
+      </ul>
+      <ol className='brand-rules' style={{ marginTop: '1.5rem' }}>
+        {FAVICON_RULE_KEYS.map(key => (
           <li key={key}>{t(key)}</li>
         ))}
       </ol>

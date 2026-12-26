@@ -56,6 +56,16 @@ const brand: Record<string, string> = {
   brandLogoRule3: '不得變形、旋轉，或加上陰影與外框。',
   brandLogoRule4: '不得直接置於照片或圖紋上。墨色底請使用白色或金色標誌。',
 
+  brandFaviconTitle: '網站圖示',
+  brandFaviconLede:
+    '書法標誌縮小後難以辨識，因此瀏覽器分頁與應用程式圖示使用深藍底、金色 ASCA 分兩行排列的標記。',
+  brandFaviconApp: '應用程式圖示',
+  brandFaviconTab: '瀏覽器分頁',
+  brandFaviconSmall: '最小尺寸',
+  brandFaviconRule1:
+    '僅用於小型正方形位置：瀏覽器分頁、主畫面圖示與社交平台頭像。其他場合請使用書法標誌。',
+  brandFaviconRule2: '不得更改深藍底色與金色文字，也不得加入其他文字。',
+
   brandColorTitle: '色彩',
   brandColorLede:
     '飽含墨色的深藍為底，金色是節制的點綴。韓紙色構成明亮的版面，朱印紅僅用於落款與錯誤提示。',

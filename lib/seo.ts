@@ -64,11 +64,14 @@ export function constructMetadata({
     },
     icons: {
       icon: [
+        { url: '/favicon.ico', sizes: '48x48' },
         { url: '/icon.svg', type: 'image/svg+xml' },
-        { url: '/favicon/favicon.svg', type: 'image/svg+xml' },
+        { url: '/favicon/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
       ],
-      apple: '/favicon/favicon.svg',
+      apple: { url: '/favicon/apple-touch-icon.png', sizes: '180x180' },
+      other: [{ rel: 'mask-icon', url: '/favicon/safari-pinned-tab.svg', color: '#0b1733' }],
     },
+    manifest: '/site.webmanifest',
   }
 }
 
