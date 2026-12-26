@@ -201,191 +201,6 @@
 }
 
 /* =====================================================================
-   Hero — Editorial: paper ground, featured image right, stats ledger below
-   ===================================================================== */
-.asca-hero {
-  position: relative;
-  border-bottom: 1px solid var(--border);
-}
-.asca-hero__frame {
-  display: grid;
-  /* 황금비 1.618 : 1 — 제목 단이 주, 주요 소식 단이 종 */
-  grid-template-columns: minmax(0, 1.618fr) minmax(0, 1fr);
-  gap: clamp(48px, 5vw, 80px);
-  /* 위 선을 맞춘다 — 끝선 정렬은 소식 카드가 길어지면 제목이 화면 아래로 밀려 빈 칸이 생겼다 */
-  align-items: start;
-  max-width: var(--shell-frame);
-  margin: 0 auto;
-  /* 고정 헤더(64px) 아래에서 시작한다 */
-  padding: 136px var(--shell-gutter) 56px;
-}
-.asca-hero__feature {
-  position: relative;
-  order: 2;
-  margin: 0;
-}
-.asca-hero__feature-img {
-  position: relative;
-  aspect-ratio: 4 / 5;
-  overflow: hidden;
-  box-shadow:
-    0 30px 60px -20px rgb(11 23 51 / 0.25),
-    0 10px 20px -8px rgb(11 23 51 / 0.15);
-}
-.dark .asca-home .asca-hero__feature-img {
-  box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.6);
-}
-.asca-hero__seal {
-  position: absolute;
-  right: 24px;
-  bottom: 24px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 56px;
-  height: 56px;
-  background: var(--seal-red);
-  color: var(--paper);
-  font-family: var(--font-h-tc);
-  font-size: 26px;
-  font-weight: 700;
-  transform: rotate(-4deg);
-  box-shadow: 0 6px 18px rgb(168 32 26 / 0.45);
-}
-.asca-hero__copy {
-  order: 1;
-  padding-bottom: 24px;
-  /* 소식 단이 길면 제목 단이 따라 내려온다 — 고정 헤더(64px) + 여백 아래에 머문다 */
-  position: sticky;
-  top: 112px;
-}
-.asca-hero__eyebrow {
-  margin-bottom: 36px;
-}
-.asca-hero__title {
-  margin: 0 0 28px;
-  font-family: var(--font-h-display);
-  font-size: clamp(44px, 7.4vw, 104px);
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: -0.02em;
-  color: var(--fg);
-  word-break: keep-all;
-}
-.asca-hero__slogan {
-  margin: 0 0 24px;
-  padding-left: 18px;
-  border-left: 2px solid var(--gold-500);
-  font-family: var(--font-h-tc);
-  font-size: 24px;
-  font-weight: 700;
-  line-height: 1.4;
-  letter-spacing: 0.14em;
-  color: var(--fg);
-}
-.asca-slogan-gloss {
-  display: block;
-  margin-top: 0.6em;
-  font-family: var(--font-h-kr-serif);
-  font-size: 0.6em;
-  font-weight: 400;
-  letter-spacing: 0.04em;
-  opacity: 0.85;
-}
-.asca-hero__lede {
-  max-width: 460px;
-  margin: 0 0 40px;
-  font-size: 15.5px;
-  line-height: 1.7;
-  letter-spacing: 0.01em;
-  color: var(--fg);
-  word-break: keep-all;
-}
-.asca-hero__cta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 20px;
-}
-
-/* Stats ledger */
-.asca-hero__ledger {
-  border-top: 1px solid var(--border);
-}
-.asca-hero__ledger-inner {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  max-width: var(--shell-frame);
-  margin: 0 auto;
-  padding: 0 var(--shell-gutter);
-}
-.asca-hero__stat {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  /* 1fr 칸이 긴 라벨(영문 등)에 밀려 320px 화면을 넘지 않게 */
-  min-width: 0;
-  overflow-wrap: anywhere;
-  margin: 0;
-  padding: 28px 32px;
-  border-left: 1px solid var(--border);
-}
-.asca-hero__stat:first-child {
-  padding-left: 0;
-  border-left: 0;
-}
-.asca-hero__stat dd {
-  order: 1;
-  margin: 0;
-  font-family: var(--font-h-display);
-  font-size: 40px;
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: -0.02em;
-  color: var(--fg);
-}
-.asca-hero__stat dd em {
-  margin-left: 4px;
-  font-size: 22px;
-  font-style: italic;
-  font-weight: 400;
-  color: var(--fg-muted);
-}
-.asca-hero__stat dt {
-  order: 2;
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--fg-muted);
-  word-break: keep-all;
-}
-
-/* 진행 중인 회차 한 줄 — 회차 숫자·라벨 아래(order 3), 본문 크기 */
-.asca-hero__stat dd.asca-hero__stat-next {
-  order: 3;
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 400;
-  line-height: 1.5;
-  letter-spacing: 0;
-}
-.asca-hero__next {
-  color: var(--fg);
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
-  word-break: keep-all;
-}
-.asca-hero__next:hover {
-  color: var(--accent-text);
-}
-.asca-hero__next:focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: 2px;
-}
-
-/* =====================================================================
    Quick links — 인스타그램 하이라이트와 같은 다섯 갈래(募·展·作·學·會)
    커버 이미지 대신 글자로 그린다. 둥근 한지 바탕에 남색 한자, 아래 짧은 금색 헤어라인.
    인주 낙관은 쓰지 않는다 — /brand: 붉은 인장은 히어로 하단과 작품 카드에만 둔다.
@@ -521,168 +336,6 @@
   word-break: keep-all;
 }
 
-/* Photography is atmospheric; the adjacent rows remain the actual records. */
-.asca-editorial-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-  align-items: start;
-  gap: clamp(32px, 5vw, 80px);
-}
-.asca-editorial-photo {
-  margin: 0;
-}
-.asca-editorial-photo img {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 4 / 5;
-  object-fit: cover;
-}
-.asca-editorial-photo figcaption {
-  padding-top: 10px;
-  font-size: 12px;
-  line-height: 1.5;
-  color: var(--fg-muted);
-}
-.asca-editorial-grid--journal {
-  grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
-}
-.asca-editorial-photo--journal img {
-  aspect-ratio: 5 / 4;
-}
-@media (max-width: 768px) {
-  .asca-editorial-grid,
-  .asca-editorial-grid--journal {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 28px;
-  }
-  .asca-editorial-photo img,
-  .asca-editorial-photo--journal img {
-    aspect-ratio: 16 / 9;
-  }
-}
-
-/* ---------- Exhibition ledger (site.css .s-event) ---------- */
-.asca-exlist {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border-top: 1px solid var(--border-strong);
-}
-.asca-ex {
-  display: grid;
-  grid-template-columns: 96px minmax(0, 1fr);
-  gap: 24px;
-  align-items: center;
-  padding: 22px 0;
-  border-bottom: 1px solid var(--border);
-}
-.asca-ex__date {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.asca-ex__date .d {
-  font-family: var(--font-display), Georgia, serif;
-  font-size: 40px;
-  line-height: 1;
-  color: var(--fg);
-}
-.asca-ex__date .m {
-  font-size: 12px;
-  letter-spacing: 0.06em;
-  color: var(--fg-muted);
-}
-.asca-ex__title {
-  margin: 0 0 6px;
-  font-family: var(--font-h-tc);
-  font-size: 20px;
-  font-weight: 600;
-  line-height: 1.45;
-  letter-spacing: 0.04em;
-  color: var(--fg);
-}
-.asca-ex__sub {
-  margin: 0 0 6px;
-  font-family: var(--font-h-tc);
-  font-size: 14px;
-  letter-spacing: 0.04em;
-  color: var(--fg-muted);
-}
-.asca-ex__meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 8px;
-  margin: 0;
-  font-size: 13px;
-  color: var(--fg-muted);
-}
-.asca-ex__meta svg {
-  width: 14px;
-  height: 14px;
-  flex: none;
-}
-.asca-ex__meta svg:not(:first-child) {
-  margin-left: 10px;
-}
-
-/* ---------- Journal ledger (kit.css .asca-news) ---------- */
-.asca-news__list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border-top: 1px solid var(--border-strong);
-}
-.asca-news__item {
-  position: relative;
-  display: grid;
-  grid-template-columns: 120px minmax(0, 1fr) 24px;
-  gap: 24px;
-  align-items: baseline;
-  padding: 28px 0;
-  border-bottom: 1px solid var(--border);
-  transition: background-color var(--dur-fast);
-}
-.asca-news__item:hover {
-  background: var(--surface-2);
-}
-.asca-news__date {
-  font-family: var(--font-display), Georgia, serif;
-  font-size: 17px;
-  letter-spacing: 0.02em;
-  color: var(--fg);
-}
-.asca-news__title {
-  margin: 0;
-  font-family: var(--font-h-kr-serif);
-  font-size: 20px;
-  font-weight: 600;
-  line-height: 1.45;
-  letter-spacing: 0.01em;
-  word-break: keep-all;
-}
-.asca-news__title a {
-  color: var(--fg);
-  text-decoration: none;
-}
-/* 행 전체가 링크 영역 */
-.asca-news__title a::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-}
-.asca-news__item:hover .asca-news__title a {
-  color: var(--accent-text);
-}
-.asca-news__arrow {
-  width: 18px;
-  height: 18px;
-  stroke-width: 1.5;
-  /* gold-700: paper 위 3.53:1 — 아이콘 대비 기준(3:1) 충족 */
-  color: var(--gold-700);
-}
-
 /* =====================================================================
    Join — ink section
    ===================================================================== */
@@ -752,43 +405,11 @@
 
 /* ---------- Tablet ≤ 960px ---------- */
 @media (max-width: 960px) {
-  .asca-hero__frame {
-    grid-template-columns: 1fr;
-    gap: 40px;
-    padding: 104px var(--shell-gutter) 48px;
-  }
-  /* 좁은 화면은 협회 소개(제목·한 줄·두 행동)를 먼저, 주요 소식을 그 바로 아래 둔다 (2026-11-01).
-     소식이 먼저 오면 첫 방문자가 여기가 어디인지 알기 전에 행사 카드부터 읽었다 */
-  .asca-hero__feature {
-    order: 2;
-  }
-  .asca-hero__copy {
-    order: 1;
-    position: static;
-    padding-bottom: 0;
-  }
-  .asca-hero__feature-img {
-    aspect-ratio: 16 / 10;
-  }
-  .asca-hero__ledger-inner {
-    grid-template-columns: 1fr 1fr;
-    padding: 0 var(--shell-gutter);
-  }
-  .asca-hero__stat:nth-child(3) {
-    padding-left: 0;
-    border-left: 0;
-  }
-  .asca-hero__stat:nth-child(n + 3) {
-    border-top: 1px solid var(--border);
-  }
   .asca-section {
     padding: 80px var(--shell-gutter);
   }
-  .asca-news__item {
-    grid-template-columns: 110px minmax(0, 1fr) 20px;
-  }
   .asca-join__inner {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 40px;
     padding: 88px var(--shell-gutter);
   }
@@ -799,46 +420,6 @@
 
 /* ---------- Phone ≤ 640px ---------- */
 @media (max-width: 640px) {
-  .asca-hero__frame {
-    gap: 28px;
-    padding: 88px var(--shell-gutter) 40px;
-  }
-  .asca-hero__feature-img {
-    aspect-ratio: 4 / 3;
-  }
-  .asca-hero__seal {
-    width: 44px;
-    height: 44px;
-    font-size: 20px;
-  }
-  .asca-hero__slogan {
-    font-size: 20px;
-  }
-  .asca-hero__lede {
-    margin-bottom: 28px;
-    font-size: 15px;
-  }
-  .asca-hero__cta {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 12px;
-  }
-  .asca-hero__cta .asca-btn {
-    justify-content: center;
-    min-height: 48px;
-  }
-  .asca-hero__ledger-inner {
-    padding: 0 var(--shell-gutter);
-  }
-  .asca-hero__stat {
-    padding: 20px 12px 20px 16px;
-  }
-  .asca-hero__stat dd {
-    font-size: 32px;
-  }
-  .asca-hero__stat dd.asca-hero__stat-next {
-    font-size: 12px;
-  }
   .asca-section {
     padding: 64px var(--shell-gutter);
   }
@@ -849,27 +430,6 @@
   }
   .asca-section__tc {
     font-size: 18px;
-  }
-  .asca-ex {
-    grid-template-columns: 64px minmax(0, 1fr);
-    gap: 16px;
-  }
-  .asca-ex__date .d {
-    font-size: 30px;
-  }
-  .asca-news__item {
-    grid-template-columns: 1fr;
-    gap: 6px;
-    padding: 22px 0;
-  }
-  .asca-news__date {
-    font-size: 14px;
-  }
-  .asca-news__title {
-    font-size: 18px;
-  }
-  .asca-news__arrow {
-    display: none;
   }
   .asca-join__inner {
     padding: 72px var(--shell-gutter);
@@ -882,6 +442,11 @@
     justify-content: center;
     min-height: 48px;
   }
+}
+
+/* 일본어·중국어는 띄어쓰기가 없어 keep-all 이면 문장이 통째로 화면을 넘는다 */
+:is(html:lang(ja), html:lang(zh)) .asca-home p {
+  word-break: normal;
 }
 
 /* 움직임 줄이기는 app/globals.css 의 전역 규칙이 맡는다: 이동·확대는 멈추고

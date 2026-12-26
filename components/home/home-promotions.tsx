@@ -9,11 +9,10 @@ import {
 } from '@/app/events/calendar-2027/_components/calendar-2027-data'
 import styles from './home-promotions.module.css'
 
-// 각 안내서의 기존 번역과 전용 페이지를 재사용한다. 접수 상태는 추정하지 않는다.
+// 각 안내서의 기존 번역과 전용 페이지를 재사용한다. 공모전은 HomeContest 섹션이 맡는다.
 // 기한이 있는 안내(until)는 그 시각이 지나면 내린다 — 캘린더 행사는 신청 마감 2026-12-15 18:00
 const promotions = [
   { id: 'calendar', prefix: 'calendarFlipbook', href: CALENDAR_2027.path },
-  { id: 'contest', prefix: 'contestFlipbook', href: '/contests#contest-flipbook' },
   {
     id: 'taiwan',
     prefix: 'taiwanTripFlipbook',
@@ -25,25 +24,21 @@ const copy = {
   ko: {
     title: '주요 소식',
     calendar: '증정 행사 안내 보기',
-    contest: '공모요강 보기',
     taiwan: '기행 안내서 보기',
   },
   en: {
     title: 'In the spotlight',
     calendar: 'See the calendar gift event',
-    contest: 'View the entry guide',
     taiwan: 'Explore the trip guide',
   },
   ja: {
     title: '注目のお知らせ',
     calendar: 'カレンダー贈呈の案内を見る',
-    contest: '募集要項を見る',
     taiwan: '紀行案内を見る',
   },
   zh: {
     title: '焦點消息',
     calendar: '查看月曆贈送活動',
-    contest: '查看徵稿簡章',
     taiwan: '查看紀行指南',
   },
 } as const
@@ -54,7 +49,7 @@ export function HomePromotions() {
     promotion => promotion.id !== 'calendar' || isCalendarEventOpen()
   )
   return (
-    <aside className={`asca-hero__feature ${styles.panel}`} aria-labelledby='home-promotions-title'>
+    <section className={styles.panel} aria-labelledby='home-promotions-title'>
       <h2 id='home-promotions-title' className={styles.heading}>
         {copy[language].title}
       </h2>
@@ -72,6 +67,6 @@ export function HomePromotions() {
           </span>
         </Link>
       ))}
-    </aside>
+    </section>
   )
 }

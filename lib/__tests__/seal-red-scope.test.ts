@@ -9,7 +9,6 @@ const ALLOWED = new Set([
   'app/globals.css', // 토큰 정의
   'app/brand/brand.css', // .brand-seal
   'app/artists/[id]/_components/artist-hero.css', // 작가 낙관
-  'components/home/home.css', // .asca-hero__seal
   'components/about/about.css', // .ab-hero__seal
   'components/auth/auth.css', // .asca-auth__seal, 계정 아바타 낙관
   'components/gallery/ZoomableImageViewer.tsx', // 작품 확대 보기의 낙관 영역 테두리

@@ -1,1 +1,1 @@
-✅ Wait up to 4s for async UI in Jest so slow locale loads do not fail tests
+✨ Rebuild the home page around one full calligraphy work, the 23rd contest and past posters

@@ -1,4 +1,4 @@
-import { getHomeStats, getRecentExhibitions, getLatestPosts } from '../home-data'
+import { getHomeStats, getLatestPosts } from '../home-data'
 import type { HistoryEvent } from '@/app/history/_data/history-events'
 
 const ev = (over: Partial<HistoryEvent>): HistoryEvent => ({
@@ -33,29 +33,6 @@ describe('getHomeStats', () => {
 
   it('returns null edition when no numbered grand exhibition exists', () => {
     expect(getHomeStats([ev({ title: '특별전' })]).grandExhibitionEdition).toBeNull()
-  })
-})
-
-describe('getRecentExhibitions', () => {
-  const events = [
-    ev({ id: 'old', year: 2023, month: 6 }),
-    ev({ id: 'new', year: 2025, month: 6 }),
-    ev({ id: 'mid', year: 2025, month: 2 }),
-    ev({ id: 'meeting', year: 2026, month: 1, type: 'event' }),
-  ]
-
-  it('returns exhibitions newest first, excluding other types', () => {
-    expect(getRecentExhibitions(events, 3).map(e => e.id)).toEqual(['new', 'mid', 'old'])
-  })
-
-  it('respects the limit', () => {
-    expect(getRecentExhibitions(events, 1).map(e => e.id)).toEqual(['new'])
-  })
-
-  it('does not mutate the input order', () => {
-    const before = events.map(e => e.id)
-    getRecentExhibitions(events, 3)
-    expect(events.map(e => e.id)).toEqual(before)
   })
 })
 

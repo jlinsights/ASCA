@@ -31,7 +31,7 @@ describe('LanguageProvider t() — 기본 언어(ko)', () => {
         <Probe k='homeHeroTitle' />
       </LanguageProvider>
     )
-    expect(screen.getByTestId('out')).toHaveTextContent('동양서예')
+    expect(screen.getByTestId('out')).toHaveTextContent('동양서예협회')
   })
 
   it('기존 컨텍스트 내장 표의 키도 그대로 번역한다', () => {
