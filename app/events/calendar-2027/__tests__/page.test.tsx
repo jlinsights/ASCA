@@ -17,8 +17,10 @@ describe('2027 캘린더 증정 행사 페이지', () => {
     expect(screen.getByText('10월 25일(일) – 12월 15일(화) 18:00')).toBeInTheDocument()
   })
 
-  it('참여 방법 네 가지가 각 안내 페이지로 이어진다', () => {
+  it('참여 방법은 모두 싣고, 안내 페이지가 있는 것만 링크로 잇는다', () => {
     for (const way of WAYS) {
+      expect(screen.getByText(way.title)).toBeInTheDocument()
+      if (!way.href) continue
       expect(screen.getByRole('link', { name: `${way.linkLabel} →` })).toHaveAttribute(
         'href',
         way.href

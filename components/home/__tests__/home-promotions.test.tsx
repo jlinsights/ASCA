@@ -15,14 +15,12 @@ describe('홈 주요 소식', () => {
     const links = screen.getAllByRole('link')
     expect(links[0]).toHaveAttribute('href', '/events/calendar-2027')
     expect(links[0]).toHaveTextContent('calendarFlipbookTitle')
-    expect(links).toHaveLength(2)
+    expect(links).toHaveLength(1)
   })
 
-  it('신청 마감 뒤에는 내린다', () => {
+  it('신청 마감 뒤에는 내리고, 남은 소식이 없으면 칸도 두지 않는다', () => {
     jest.useFakeTimers({ now: new Date('2026-12-15T18:00:00+09:00') })
-    render(<HomePromotions />)
-    const hrefs = screen.getAllByRole('link').map(link => link.getAttribute('href'))
-    // 공모요강은 바로 위 공모 섹션(HomeContest)이 맡는다
-    expect(hrefs).toEqual(['/programs/cultural-exchange#taiwan-trip-flipbook'])
+    const { container } = render(<HomePromotions />)
+    expect(container).toBeEmptyDOMElement()
   })
 })

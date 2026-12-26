@@ -104,7 +104,13 @@ export default function Calendar2027Page() {
                 <div>
                   <strong>{way.title}</strong>
                   <span>
-                    {way.body} · <Link href={way.href}>{way.linkLabel} →</Link>
+                    {way.body}
+                    {way.href && (
+                      <>
+                        {' '}
+                        · <Link href={way.href}>{way.linkLabel} →</Link>
+                      </>
+                    )}
                   </span>
                 </div>
               </li>
