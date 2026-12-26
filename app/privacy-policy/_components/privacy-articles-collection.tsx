@@ -82,6 +82,11 @@ export function PrivacyArticlesCollection() {
                 지원의 접수·심사·결과 안내 및 출품인 연락)
               </p>
               <p>6. 의견 조사 (2027 하반기 교류 기행의 기획과 참가 안내)</p>
+              <p>7. 서예강좌 입회 접수와 안내 (온라인 입회원서)</p>
+              <p>
+                8. 2027 캘린더 증정 행사 운영 (참여 확인과 입금 대조, 증정품 발송, 행사 안내 및
+                동의한 분의 도록 명단 게재)
+              </p>
             </div>
           </div>
         </CardContent>
@@ -139,6 +144,30 @@ export function PrivacyArticlesCollection() {
                 <p>필수항목 - 이름, 휴대전화번호, 협회와의 관계 / 선택항목 - 이메일</p>
               </div>
             </div>
+            <div>
+              <h3 className='font-semibold text-foreground mb-2'>
+                ⑤ 서예강좌 온라인 입회원서에서는 아래 항목을 받습니다.
+              </h3>
+              <div className='bg-muted p-4 rounded-lg'>
+                <p>
+                  필수항목 - 이름, 이메일, 휴대전화번호, 주소 / 선택항목 - 한자 이름, 아호 또는 영문
+                  이름, 생년월일, 사진
+                </p>
+              </div>
+            </div>
+            <div>
+              <h3 className='font-semibold text-foreground mb-2'>
+                ⑥ 2027 캘린더 증정 행사 신청서(2026년 12월 15일 접수 마감)에서는 아래 항목을
+                받았습니다.
+              </h3>
+              <div className='bg-muted p-4 rounded-lg'>
+                <p>
+                  필수항목 - 이름, 휴대전화번호, 회원 구분, 참여 경로와 세부 내용, 입금 정보(납부
+                  방법·입금일·입금자명·입금액), 배송지(택배 수령 시) / 선택항목 - 아호, 이메일,
+                  동반자·수령인의 이름과 연락처(해당하는 경우)
+                </p>
+              </div>
+            </div>
           </div>
         </CardContent>
       </Card>
@@ -179,6 +208,13 @@ export function PrivacyArticlesCollection() {
               <p>
                 <strong>2027 하반기 교류 기행 의견 조사:</strong> 기행 종료 후 1년 또는 동의 철회
                 시까지
+              </p>
+              <p>
+                <strong>서예강좌 온라인 입회원서:</strong> 수집일로부터 5년
+              </p>
+              <p>
+                <strong>2027 캘린더 증정 행사 신청서:</strong> 2027년 3월 31일까지 (연회비·후원금·
+                출품료 납부 기록은 관계 법령과 협회 회계 규정에 따른 기간 동안 별도 보관)
               </p>
             </div>
           </div>
@@ -260,11 +296,12 @@ export function PrivacyArticlesCollection() {
               </li>
             </ul>
             <ul className='list-disc list-inside space-y-1'>
-              <li>수탁자(의견 조사): Tally BV(벨기에, tally.so)</li>
-              <li>위탁업무: 2027 하반기 교류 기행 의견 조사의 응답 접수와 보관</li>
+              <li>수탁자(온라인 양식): Tally BV(벨기에, tally.so)</li>
               <li>
-                위탁하는 항목: 조사에 적은 이름·휴대전화번호·이메일(선택)·협회와의 관계와 응답 내용
+                위탁업무: 2027 하반기 교류 기행 의견 조사, 서예강좌 온라인 입회원서, 2027 캘린더
+                증정 행사 신청서의 접수와 보관
               </li>
+              <li>위탁하는 항목: 각 양식에 적은 제6조 제4항부터 제6항까지의 항목과 응답 내용</li>
             </ul>
             <p>
               ② 위 위탁에 따라 개인정보가 다음과 같이 국외로 이전됩니다(개인정보보호법 제28조의8).
@@ -316,12 +353,12 @@ export function PrivacyArticlesCollection() {
             </ul>
             <ul className='list-disc list-inside space-y-1'>
               <li>
-                이전받는 자(의견 조사): Tally BV (Sint-Pietersnieuwstraat 11, 9000 Gent, Belgium,
+                이전받는 자(온라인 양식): Tally BV (Sint-Pietersnieuwstraat 11, 9000 Gent, Belgium,
                 hello@tally.so)
               </li>
               <li>
-                이전되는 국가: 벨기에(운영사 소재지, 데이터 저장 위치는 유럽연합) / 이용 목적: 의견
-                조사 응답의 접수와 보관
+                이전되는 국가: 벨기에(운영사 소재지, 데이터 저장 위치는 유럽연합) / 이용 목적:
+                온라인 양식의 접수와 보관
               </li>
               <li>
                 보유·이용 기간: 제7조의 보유기간까지, 삭제한 응답은 수탁자의 백업에서 90일 안에 삭제
@@ -330,9 +367,9 @@ export function PrivacyArticlesCollection() {
             <p>
               거부 방법: 국외 이전을 원하지 않으면 온라인 신청서 대신 양식을 내려받아 우편·방문 또는
               사무국 이메일(info@orientalcalligraphy.org)로 낼 수 있습니다. 의견 조사는 응답하지
-              않아도 불이익이 없으며, 의견은 같은 이메일로도 보낼 수 있습니다. 회원 계정·인증
-              메일·홈페이지 서버·자동 가입 방지 확인은 회원 서비스에 필요하므로, 거부하면 홈페이지
-              회원 서비스를 이용할 수 없습니다.
+              않아도 불이익이 없으며, 의견은 같은 이메일로도 보낼 수 있습니다. 서예강좌 입회는
+              사무국 이메일로 문의할 수 있습니다. 회원 계정·인증 메일·홈페이지 서버·자동 가입 방지
+              확인은 회원 서비스에 필요하므로, 거부하면 홈페이지 회원 서비스를 이용할 수 없습니다.
             </p>
             <p>
               ③ 회사는 위탁계약 체결 시 개인정보보호법 제26조에 따라 위탁업무 수행 목적 외 개인정보
