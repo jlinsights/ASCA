@@ -24,6 +24,19 @@ export interface HomePost {
   href: string
 }
 
+export interface HomePoster {
+  src: string
+  width: number
+  height: number
+}
+
+/** 제23회 공식 포스터 — 전시 목록 카드와 같은 파일 */
+export const CONTEST_POSTER: HomePoster = {
+  src: '/images/business-plan/poster-2027.webp',
+  width: 800,
+  height: 1090,
+}
+
 const GRAND_EXHIBITION = /第(\d+)回\s*大韓民國\s*東洋書藝大展/
 
 export function getHomeStats(events: readonly HistoryEvent[]): HomeStats {
@@ -37,16 +50,6 @@ export function getHomeStats(events: readonly HistoryEvent[]): HomeStats {
     grandExhibitionEdition: editions.length > 0 ? Math.max(...editions) : null,
     exhibitionCount: events.filter(e => e.type === 'exhibition').length,
   }
-}
-
-export function getRecentExhibitions(
-  events: readonly HistoryEvent[],
-  limit: number
-): HistoryEvent[] {
-  return events
-    .filter(e => e.type === 'exhibition')
-    .toSorted((a, b) => b.year - a.year || b.month - a.month)
-    .slice(0, limit)
 }
 
 // 게시일은 UTC 로 저장돼 있다(예: 2025-12-13T15:00Z = 서울 12월 14일 0시).

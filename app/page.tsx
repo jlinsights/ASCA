@@ -2,8 +2,11 @@ import { Metadata } from 'next'
 import { LayoutFooter } from '@/components/layout/layout-footer'
 import { historyEvents } from '@/app/history/_data/history-events'
 import blogPosts from '@/lib/data/blog-posts.json'
-import { getHomeStats, getLatestPosts, getRecentExhibitions } from '@/components/home/home-data'
+import { getHomeStats, getLatestPosts } from '@/components/home/home-data'
+import { getPosterExhibitions } from '@/components/home/home-posters'
 import { HomeHero } from '@/components/home/home-hero'
+import { HomeContest } from '@/components/home/home-contest'
+import { HomeIntro } from '@/components/home/home-intro'
 import { HomeQuickLinks } from '@/components/home/home-quick-links'
 import { HomeExhibitions } from '@/components/home/home-exhibitions'
 import { HomeJournal } from '@/components/home/home-journal'
@@ -12,6 +15,7 @@ import { contestPhase } from '@/app/contests/_components/contest-23-data'
 import { localizedPageMetadata } from '@/lib/seo/localized-metadata'
 import { defaultSEO } from '@/lib/seo-constants'
 import '@/components/home/home.css'
+import '@/components/home/home-sections.css'
 
 const HOME_DESCRIPTION =
   '사단법인 동양서예협회(ASCA)는 한국·중국·일본을 잇는 동양 서예의 전통을 이어 가는 예술문화단체입니다. 대한민국 동양서예대전 공모와 전시, 추천·초대작가 선정, 서예 강좌를 안내합니다.'
@@ -38,17 +42,20 @@ const metadata: Metadata = {
 // '제23회 접수 중·심사 중·전시 중' 줄이 날짜에 따라 바뀌므로 한 시간마다 다시 만든다
 export const revalidate = 3600
 
-const RECENT_EXHIBITIONS = 4
 const LATEST_POSTS = 4
 
 export default function Home() {
   const stats = getHomeStats(historyEvents)
-  const exhibitions = getRecentExhibitions(historyEvents, RECENT_EXHIBITIONS)
+  const exhibitions = getPosterExhibitions(historyEvents)
   const posts = getLatestPosts(blogPosts, LATEST_POSTS)
+  const phase = contestPhase(new Date())
 
   return (
     <div className='asca-home min-h-screen'>
-      <HomeHero stats={stats} contestPhase={contestPhase(new Date())} />
+      {/* 밝은 한지색과 짙은 남색을 섹션마다 번갈아 둔다 */}
+      <HomeHero contestPhase={phase} />
+      <HomeContest initialPhase={phase} />
+      <HomeIntro stats={stats} />
       <HomeQuickLinks />
       <HomeExhibitions exhibitions={exhibitions} />
       <HomeJournal posts={posts} />

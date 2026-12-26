@@ -60,6 +60,17 @@ describe('Header — 메뉴 번역', () => {
     )
   })
 
+  // 이운서옥 벤치마킹: 메뉴는 글자만 — 하위 메뉴가 있다는 화살표를 두지 않는다(여닫힘은 aria 로 알린다)
+  it('데스크톱 메뉴에 드롭다운 화살표가 없다', async () => {
+    renderWithLanguage('ko', <Header transparentOnTop />)
+    const nav = await screen.findByRole('navigation', { name: '주 메뉴' })
+    expect(nav.querySelector('svg')).toBeNull()
+    expect(within(nav).getByRole('link', { name: '작가·작품' })).toHaveAttribute(
+      'aria-haspopup',
+      'menu'
+    )
+  })
+
   it('전시·공모 드롭다운은 전시·공모 두 칸에 하위 메뉴를 나눠 담는다', async () => {
     renderWithLanguage('ko', <Header transparentOnTop />)
     const nav = await screen.findByRole('navigation', { name: '주 메뉴' })

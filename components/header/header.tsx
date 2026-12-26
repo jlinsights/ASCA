@@ -133,9 +133,11 @@ export function Header({ transparentOnTop = false }: { transparentOnTop?: boolea
   // Hide header on admin pages
   if (pathname?.startsWith('/admin')) return null
 
+  // 홈 첫 화면은 다크 모드에서도 한지색 작품이라, 밝은 글자가 묻히지 않게 어두운 띠를 깐다.
+  // 스크롤 뒤에는 불투명에 가까운 배경색 — 남색 섹션 위에서도 메뉴 글자가 읽힌다
   const headerClass = isTransparent
-    ? 'bg-transparent border-transparent'
-    : 'bg-white/70 dark:bg-black/70 backdrop-blur-md border-white/10 supports-[backdrop-filter]:bg-white/40 dark:supports-[backdrop-filter]:bg-black/40 shadow-sm'
+    ? `bg-transparent border-transparent${isHome ? ' dark:bg-background' : ''}`
+    : 'bg-background/95 backdrop-blur-md border-border'
 
   return (
     <>
@@ -149,9 +151,11 @@ export function Header({ transparentOnTop = false }: { transparentOnTop?: boolea
               <Logo width={150} height={50} className='h-10 md:h-12 lg:h-14 w-auto' />
             </Link>
 
-            {/* Desktop Navigation — 4개 언어 메뉴가 한 줄에 들어가는 xl(1280px) 이상에서만. 그 아래는 햄버거 메뉴 */}
+            {/* 하위 메뉴가 있다는 화살표는 두지 않는다 — 여닫힘은 aria-haspopup·aria-expanded 로 알린다.
+                Desktop Navigation — 4개 언어 메뉴가 한 줄에 들어가는 xl(1280px) 이상에서만. 그 아래는 햄버거 메뉴 */}
             <nav
-              className='hidden xl:flex items-center space-x-1 2xl:space-x-6'
+              // 간격은 남는 폭을 고르게 나눈다 — 메뉴 글자 길이가 언어마다 달라 고정 간격은 영어에서 로고에 닿는다
+              className='hidden xl:flex flex-1 max-w-3xl items-center justify-between mx-6'
               role='navigation'
               aria-label={t('siteMainNav')}
             >
@@ -164,17 +168,11 @@ export function Header({ transparentOnTop = false }: { transparentOnTop?: boolea
                 >
                   <Link
                     href={localized(menu.href)}
-                    className="flex items-center gap-1 whitespace-nowrap text-sm font-medium hover:text-celadon-green transition-colors py-4 px-2 relative after:content-[''] after:absolute after:bottom-2 after:left-0 after:w-0 after:h-0.5 after:bg-celadon-green after:transition-all after:duration-300 hover:after:w-full"
+                    className="block whitespace-nowrap text-[13px] font-medium hover:text-celadon-green transition-colors py-4 px-2 relative after:content-[''] after:absolute after:bottom-2 after:left-0 after:w-0 after:h-0.5 after:bg-celadon-green after:transition-all after:duration-300 hover:after:w-full"
                     aria-haspopup={menu.items?.length ? 'menu' : undefined}
                     aria-expanded={menu.items?.length ? activeDropdown === menu.key : undefined}
                   >
                     {t(menu.labelKey)}
-                    {(menu.items?.length ?? 0) > 0 && (
-                      <ChevronDown
-                        className={`w-3 h-3 transition-transform duration-200 ${activeDropdown === menu.key ? 'rotate-180' : ''}`}
-                        aria-hidden='true'
-                      />
-                    )}
                   </Link>
 
                   {/* Dropdown Menu */}
@@ -211,7 +209,7 @@ export function Header({ transparentOnTop = false }: { transparentOnTop?: boolea
               {/* Additional Menu Items */}
               <Link
                 href='/search'
-                className='whitespace-nowrap text-sm font-medium hover:text-foreground/80 transition-colors py-4 px-2'
+                className='whitespace-nowrap text-[13px] font-medium hover:text-foreground/80 transition-colors py-4 px-2'
               >
                 {t('siteNavSearch')}
               </Link>

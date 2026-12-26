@@ -1,0 +1,535 @@
+/* =====================================================================
+   홈 섹션 — 첫 화면·공모·소개·역대 전시·글 목록 (2026-12-26)
+   밝은 한지색과 짙은 남색을 섹션마다 번갈아 전체 폭으로 깐다. 강조는 색이 아니라 크기·대비·얇은 선으로.
+   버튼·eyebrow·섹션 머리는 home.css 의 것을 쓴다.
+   ===================================================================== */
+
+/* ---------- 남색 섹션 — 의미 토큰만 바꾸면 안쪽 규칙이 그대로 따라온다 ---------- */
+.asca-home .asca-ink {
+  --bg: var(--navy-950);
+  --fg: var(--paper);
+  --fg-muted: var(--navy-300);
+  --surface-2: var(--navy-800);
+  --border: rgb(158 176 214 / 0.24);
+  --border-strong: var(--gold-400);
+  --accent-text: var(--gold-400);
+  --ring: var(--gold-400);
+
+  background: var(--bg);
+  color: var(--fg);
+}
+/* 다크 모드의 바탕은 navy-950 이라 한 단 밝은 남색으로 번갈아 놓는다 */
+.dark .asca-home .asca-ink {
+  --bg: var(--navy-900);
+}
+
+/* =====================================================================
+   첫 화면 — 작품 한 점과 협회명
+   작품은 contain 으로 통째로 둔다. cover 로 바꾸면 획이 잘린다.
+   ===================================================================== */
+.asca-hero {
+  /* 스캔한 종이색(AVIF 실측 245,244,240). 다르면 작품 둘레에 네모난 경계가 보인다 */
+  --hero-paper: #f5f4f0;
+  /* 작품은 다크 모드에서도 종이 위에 있다 — 글자색도 종이에 맞춰 고정한다 */
+  --hero-ink: var(--navy-900);
+
+  display: flex;
+  flex-direction: column;
+  height: 100svh;
+  min-height: 560px;
+  /* 고정 헤더 */
+  padding-top: 64px;
+  background: var(--hero-paper);
+  color: var(--hero-ink);
+}
+.asca-hero__art {
+  display: block;
+  flex: 1;
+  min-height: 0;
+}
+.asca-hero__art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.asca-hero__foot {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: end;
+  gap: clamp(32px, 5vw, 72px);
+  width: 100%;
+  max-width: var(--shell-frame);
+  margin: 0 auto;
+  /* 오른쪽 아래 상담 단추(글자가 있는 폭)를 비켜 간다 — 가리면 마감 안내를 읽을 수 없다 */
+  padding: 12px max(var(--shell-gutter), 280px) 40px var(--shell-gutter);
+}
+.asca-hero__prefix {
+  margin: 0 0 4px;
+  font-size: 14px;
+  letter-spacing: 0.08em;
+}
+.asca-hero__title {
+  margin: 0;
+  font-family: var(--font-h-display);
+  font-size: clamp(34px, 4.6vw, 64px);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  word-break: keep-all;
+}
+/* 영문 명칭은 길다 — 두 줄에 담는다 */
+.asca-hero__title--latin {
+  max-width: 10em;
+  font-size: clamp(28px, 3.4vw, 48px);
+  text-wrap: balance;
+}
+.asca-hero__sub {
+  margin: 8px 0 0;
+  font-size: 15px;
+  letter-spacing: 0.02em;
+}
+.asca-hero__sub:lang(zh-Hant),
+.asca-hero__credit {
+  font-family: var(--font-h-tc);
+}
+.asca-hero__next {
+  display: inline-block;
+  font-size: 14px;
+  line-height: 1.6;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  word-break: keep-all;
+}
+.asca-hero__next:hover {
+  text-decoration-thickness: 2px;
+}
+.asca-home .asca-hero :focus-visible {
+  outline-color: var(--navy-900);
+}
+.asca-hero__credit {
+  margin: 6px 0 0;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: var(--stone-700);
+}
+/* home-hero.tsx 의 PORTRAIT 와 같은 조건 — 보이는 작품의 이름만 적는다 */
+.asca-hero__credit-portrait {
+  display: none;
+}
+@media (max-aspect-ratio: 1/1) {
+  .asca-hero__credit-landscape {
+    display: none;
+  }
+  .asca-hero__credit-portrait {
+    display: inline;
+  }
+}
+
+/* =====================================================================
+   진행 중인 공모 — 포스터 한 장
+   ===================================================================== */
+.asca-contest {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  align-items: end;
+  gap: clamp(40px, 7vw, 112px);
+  max-width: var(--shell-frame);
+  margin: 0 auto;
+  padding: 120px var(--shell-gutter);
+}
+.asca-contest__poster {
+  display: block;
+  width: 100%;
+  max-width: 500px;
+  height: auto;
+}
+.asca-contest__title {
+  margin: 24px 0 12px;
+  font-family: var(--font-h-display);
+  font-size: clamp(34px, 4.8vw, 64px);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  word-break: keep-all;
+  text-wrap: balance;
+}
+.asca-contest__en {
+  font-size: 16px;
+}
+.asca-contest__dates {
+  margin: 48px 0 40px;
+  border-top: 1px solid var(--border);
+}
+.asca-contest__dates > div {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 16px;
+  align-items: baseline;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+}
+.asca-contest__dates dt {
+  font-size: 13px;
+  color: var(--fg-muted);
+}
+.asca-contest__dates dd {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.6;
+  word-break: keep-all;
+}
+.asca-contest__cta,
+.asca-intro__cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 28px;
+}
+
+/* =====================================================================
+   소개 — 세로쓰기 표어
+   ===================================================================== */
+.asca-intro__frame {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1.618fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(40px, 6vw, 96px);
+  max-width: var(--shell-frame);
+  margin: 0 auto;
+  padding: 120px var(--shell-gutter) 96px;
+}
+.asca-motto {
+  margin: 0;
+  writing-mode: vertical-rl;
+  font-family: var(--font-h-tc);
+  font-size: clamp(40px, 4.4vw, 60px);
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.12em;
+}
+.asca-motto span {
+  display: block;
+}
+/* 대구의 둘째 줄을 한 글자 내려 쓴다 */
+.asca-motto span + span {
+  margin-block-start: 0;
+  padding-inline-start: 1.1em;
+}
+.asca-intro__gloss {
+  margin: 28px 0 24px;
+  font-family: var(--font-h-kr-serif);
+  font-size: clamp(22px, 2.2vw, 30px);
+  line-height: 1.6;
+  word-break: keep-all;
+  text-wrap: pretty;
+}
+.asca-intro__lede {
+  max-width: 34em;
+  margin: 28px 0 40px;
+  font-size: 15.5px;
+  line-height: 1.8;
+  color: var(--fg-muted);
+  word-break: keep-all;
+}
+.asca-intro__gloss + .asca-intro__lede {
+  margin-top: 0;
+}
+
+/* ---------- 기록에서 센 숫자 ---------- */
+.asca-ledger {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  max-width: var(--shell-frame);
+  margin: 0 auto;
+  padding: 0 var(--shell-gutter);
+}
+.asca-ledger__stat {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  /* 1fr 칸이 긴 라벨(영문 등)에 밀려 320px 화면을 넘지 않게 */
+  min-width: 0;
+  padding: 28px 24px 40px 0;
+  border-top: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+.asca-ledger__stat dd {
+  order: 1;
+  margin: 0;
+  font-family: var(--font-h-display);
+  font-size: 40px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.asca-ledger__stat dd em {
+  margin-left: 4px;
+  font-size: 22px;
+  font-style: normal;
+  font-weight: 400;
+  color: var(--fg-muted);
+}
+.asca-ledger__stat dt {
+  order: 2;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--fg-muted);
+  word-break: keep-all;
+}
+
+/* =====================================================================
+   역대 전시 — 가로로 넘기는 포스터
+   ===================================================================== */
+.asca-archive {
+  /* 첫 카드가 본문 왼쪽 선에 선다 */
+  --archive-inset: max(var(--shell-gutter), calc((100% - var(--shell-max)) / 2));
+
+  padding: 96px 0 104px;
+}
+.asca-archive__head {
+  position: relative;
+  max-width: var(--shell-frame);
+  margin: 0 auto;
+  padding: 0 var(--shell-gutter);
+}
+.asca-archive__nav {
+  display: flex;
+  gap: 12px;
+  margin: -16px 0 32px;
+}
+.asca-archive__nav button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--border);
+  color: var(--fg);
+  transition:
+    border-color var(--dur-normal) var(--ease-out),
+    opacity var(--dur-normal) var(--ease-out);
+}
+.asca-archive__nav button:hover:not(:disabled) {
+  border-color: var(--fg);
+}
+.asca-archive__nav button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.asca-archive__nav svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.5;
+}
+.asca-archive__track {
+  display: flex;
+  gap: clamp(20px, 2.6vw, 40px);
+  margin: 0;
+  padding: 4px var(--archive-inset) 20px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: var(--archive-inset);
+  scroll-snap-type: x proximity;
+  scrollbar-color: var(--navy-400, var(--navy-300)) transparent;
+  scrollbar-width: thin;
+  list-style: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .asca-archive__track {
+    scroll-behavior: smooth;
+  }
+}
+.asca-poster {
+  flex: none;
+  scroll-snap-align: start;
+}
+.asca-poster a {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+/* 높이를 맞추고 폭은 포스터마다 제 비율대로 둔다 — 자르지 않는다 */
+.asca-poster img {
+  display: block;
+  width: auto;
+  max-width: none;
+  height: clamp(340px, 32vw, 440px);
+}
+/* 글은 포스터 폭 안에서 줄을 바꾼다 */
+.asca-poster__text {
+  width: 0;
+  min-width: 100%;
+  padding-top: 18px;
+}
+.asca-poster h3 {
+  margin: 0 0 6px;
+  font-family: var(--font-h-tc);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: 0.02em;
+  word-break: keep-all;
+}
+.asca-poster a:hover h3 {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+}
+.asca-poster__date {
+  margin: 0 0 4px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--fg-muted);
+}
+
+/* =====================================================================
+   협회의 글 — 글자 목록
+   ===================================================================== */
+.asca-news__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--border);
+}
+.asca-news__item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) auto;
+  gap: 24px;
+  align-items: baseline;
+  padding: 24px 0;
+  border-bottom: 1px solid var(--border);
+}
+.asca-news__tag,
+.asca-news__date {
+  font-size: 13px;
+  color: var(--fg-muted);
+}
+.asca-news__date {
+  font-variant-numeric: tabular-nums;
+}
+.asca-news__title {
+  margin: 0;
+  font-family: var(--font-h-kr-serif);
+  font-size: 19px;
+  font-weight: 500;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+.asca-news__title a {
+  color: var(--fg);
+  text-decoration: none;
+}
+/* 행 전체가 링크 영역 */
+.asca-news__title a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.asca-news__item:hover .asca-news__title a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+}
+
+/* ---------- Tablet ≤ 960px ---------- */
+@media (max-width: 960px) {
+  .asca-hero__foot {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .asca-contest {
+    grid-template-columns: 1fr;
+    gap: 48px;
+    padding: 88px var(--shell-gutter);
+  }
+  .asca-intro__frame {
+    grid-template-columns: auto minmax(0, 1fr);
+    padding: 88px var(--shell-gutter) 72px;
+  }
+  .asca-intro__frame > section {
+    grid-column: 1 / -1;
+  }
+  .asca-ledger {
+    grid-template-columns: 1fr 1fr;
+  }
+  .asca-ledger__stat {
+    padding-bottom: 28px;
+  }
+}
+
+/* ---------- Phone ≤ 767px — 헤더가 56px 로 낮아지는 폭 ---------- */
+@media (max-width: 767px) {
+  .asca-hero {
+    padding-top: 56px;
+  }
+  .asca-hero__sub {
+    margin-top: 6px;
+    font-size: 13px;
+  }
+}
+
+/* ---------- Phone ≤ 640px ---------- */
+@media (max-width: 640px) {
+  /* 상담 단추가 아이콘만 남는 폭 */
+  .asca-hero__foot {
+    padding: 8px 88px 24px var(--shell-gutter);
+  }
+  .asca-contest {
+    gap: 40px;
+    padding: 64px var(--shell-gutter);
+  }
+  .asca-contest__dates {
+    margin: 32px 0;
+  }
+  .asca-contest__dates > div {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+  .asca-contest__cta .asca-btn,
+  .asca-intro__cta .asca-btn {
+    justify-content: center;
+    width: 100%;
+    min-height: 48px;
+  }
+  .asca-intro__frame {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+    padding: 64px var(--shell-gutter) 56px;
+  }
+  /* 좁은 화면에서 세로쓰기는 본문을 밀어낸다 — 표어를 가로 한 줄로 눕힌다 */
+  .asca-motto {
+    display: flex;
+    gap: 0.6em;
+    writing-mode: horizontal-tb;
+    font-size: clamp(26px, 8vw, 32px);
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+  .asca-motto span + span {
+    padding-inline-start: 0;
+  }
+  .asca-ledger__stat dd {
+    font-size: 32px;
+  }
+  .asca-archive {
+    padding: 64px 0 72px;
+  }
+  /* 휴대전화는 손가락으로 넘긴다 */
+  .asca-archive__nav {
+    display: none;
+  }
+  .asca-news__item {
+    grid-template-columns: 1fr auto;
+    gap: 6px 16px;
+    padding: 20px 0;
+  }
+  .asca-news__title {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    font-size: 17px;
+  }
+}
