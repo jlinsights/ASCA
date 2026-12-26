@@ -48,7 +48,7 @@ describe('privacy policy — processing entrustment', () => {
       /^수탁자\(자동 가입 방지\): /,
       /^이전받는 자\(자동 가입 방지\): /,
     ],
-    ['Tally', /tally/i, /^수탁자\(의견 조사\): /, /^이전받는 자\(의견 조사\): /],
+    ['Tally', /tally/i, /^수탁자\(온라인 양식\): /, /^이전받는 자\(온라인 양식\): /],
   ])('names %s only where the law requires it', (_name, vendor, processor, recipient) => {
     const { container } = render(<PrivacyPolicyPage />)
     const article9 = [...container.querySelectorAll('h2')].find(h =>
@@ -119,6 +119,22 @@ describe('privacy policy — processing entrustment', () => {
       screen.getByText('2027 하반기 교류 기행 의견 조사:', { exact: true }).parentElement
     ).toHaveTextContent('기행 종료 후 1년 또는 동의 철회 시까지')
     expect(screen.getByText(/이전되는 국가: 벨기에/)).toBeInTheDocument()
+  })
+
+  // 서예강좌 입회원서(wvDE8D)와 캘린더 증정 신청서(bZ5pkE)도 Tally 로 받는다 — 항목·기간은 각 양식의 동의문과 같게 둔다
+  it('discloses the academy enrolment and calendar gift forms collected through Tally', () => {
+    const { container } = render(<PrivacyPolicyPage />)
+    expect(screen.getByText(/^7\. 서예강좌 입회 접수/)).toBeInTheDocument()
+    expect(screen.getByText(/^8\. 2027 캘린더 증정 행사 운영/)).toBeInTheDocument()
+    expect(screen.getByText('서예강좌 온라인 입회원서:').parentElement).toHaveTextContent(
+      '수집일로부터 5년'
+    )
+    expect(screen.getByText('2027 캘린더 증정 행사 신청서:').parentElement).toHaveTextContent(
+      '2027년 3월 31일까지'
+    )
+    expect(container).toHaveTextContent(
+      '위탁업무: 2027 하반기 교류 기행 의견 조사, 서예강좌 온라인 입회원서, 2027 캘린더 증정 행사 신청서'
+    )
   })
 
   // GA4·Meta 픽셀(components/third-party/analytics-tags.tsx)은 운영사가 직접 수집한다 — 위탁(제9조)이 아니라
