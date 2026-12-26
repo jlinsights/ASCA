@@ -55,6 +55,16 @@ const brand: Record<string, string> = {
   brandLogoRule3: '比率の変更、傾け、影や輪郭線の追加はしません。',
   brandLogoRule4: '写真や模様の上に直接置きません。墨の地では白か金のロゴを使います。',
 
+  brandFaviconTitle: 'ファビコン',
+  brandFaviconLede:
+    '筆文字ロゴは小さくすると読めないため、ブラウザのタブやアプリアイコンには紺地に金色の ASCA を二段に組んだ印を使います。',
+  brandFaviconApp: 'アプリアイコン',
+  brandFaviconTab: 'ブラウザのタブ',
+  brandFaviconSmall: '最小サイズ',
+  brandFaviconRule1:
+    'ブラウザのタブ、ホーム画面のアイコン、SNS のプロフィールなど小さな正方形の場所だけに使います。それ以外では筆文字ロゴを使います。',
+  brandFaviconRule2: '紺の地と金の文字を変えたり、ほかの文字を加えたりしません。',
+
   brandColorTitle: 'カラー',
   brandColorLede:
     '墨を含んだ紺が地となり、金は控えめなアクセントです。韓紙の色が明るい面をつくり、朱印の赤は落款とエラー表示にだけ使います。',

@@ -1,1 +1,1 @@
-🎨 fix: AA-contrast dark-mode error red on apply forms; normalise path separators in seal-red guard
+✨ feat(brand): add ASCA monogram favicon and document it on the brand page

@@ -88,6 +88,22 @@ export const LOGO_VARIANTS: readonly LogoVariant[] = [
   { src: '/logo/asca-logo-gold.png', labelKey: 'brandLogoGold', ground: 'ink' },
 ]
 
+/** 파비콘 — 작은 정사각형 자리에 쓰는 ASCA 표지. px 은 화면에 실제로 그리는 크기 */
+export interface FaviconSize {
+  px: number
+  labelKey: string
+}
+
+export const FAVICON_SRC = '/favicon/favicon.svg'
+
+export const FAVICON_SIZES: readonly FaviconSize[] = [
+  { px: 96, labelKey: 'brandFaviconApp' },
+  { px: 32, labelKey: 'brandFaviconTab' },
+  { px: 16, labelKey: 'brandFaviconSmall' },
+]
+
+export const FAVICON_RULE_KEYS = ['brandFaviconRule1', 'brandFaviconRule2'] as const
+
 export const LOGO_RULE_KEYS = [
   'brandLogoRule1',
   'brandLogoRule2',

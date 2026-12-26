@@ -56,6 +56,16 @@ const brand: Record<string, string> = {
   brandLogoRule4:
     '사진이나 무늬 위에 바로 올리지 않습니다. 먹 바탕에서는 흰색이나 금색 로고를 씁니다.',
 
+  brandFaviconTitle: '파비콘',
+  brandFaviconLede:
+    '붓글씨 로고는 작게 줄이면 읽히지 않아, 브라우저 탭·앱 아이콘에는 남색 바탕에 금색 ASCA 를 두 줄로 쌓은 표지를 씁니다.',
+  brandFaviconApp: '앱 아이콘',
+  brandFaviconTab: '브라우저 탭',
+  brandFaviconSmall: '최소 크기',
+  brandFaviconRule1:
+    '브라우저 탭·홈 화면 아이콘·SNS 프로필처럼 작은 정사각형 자리에만 씁니다. 그 밖에서는 붓글씨 로고를 씁니다.',
+  brandFaviconRule2: '남색 바탕과 금색 글자를 바꾸거나 다른 글자를 더하지 않습니다.',
+
   brandColorTitle: '색',
   brandColorLede:
     '먹을 머금은 남색이 바탕이고 금색은 절제된 강조입니다. 한지색이 밝은 면을 이루고, 붉은 인장색은 낙관과 오류 표시에만 씁니다.',
