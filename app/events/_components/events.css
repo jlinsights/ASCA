@@ -47,7 +47,7 @@
   font-variant-numeric: tabular-nums;
 }
 .asca-events__feature-dot {
-  color: var(--ap-seal);
+  color: var(--ap-accent);
 }
 .dark .asca-events__feature-dot {
   color: var(--ap-accent);
@@ -75,8 +75,8 @@
 }
 .asca-events__phase[data-phase='upcoming'],
 .asca-events__phase[data-phase='ongoing'] {
-  border-color: var(--ap-seal);
-  color: var(--ap-seal);
+  border-color: var(--ap-accent);
+  color: var(--ap-accent);
 }
 .dark .asca-events__phase[data-phase='upcoming'],
 .dark .asca-events__phase[data-phase='ongoing'] {
@@ -95,7 +95,7 @@
 .asca-events__feature-title a {
   color: inherit;
   text-decoration: none;
-  background-image: linear-gradient(var(--ap-seal), var(--ap-seal));
+  background-image: linear-gradient(var(--ap-accent), var(--ap-accent));
   background-size: 0 1px;
   background-position: 0 100%;
   background-repeat: no-repeat;
@@ -342,7 +342,7 @@
 }
 .asca-events__row:hover .asca-events__row-title {
   text-decoration: underline;
-  text-decoration-color: var(--ap-seal);
+  text-decoration-color: var(--ap-accent);
   text-underline-offset: 4px;
 }
 .asca-events__row-meta {
@@ -440,7 +440,7 @@
 }
 .asca-events__related a:hover .asca-events__related-title {
   text-decoration: underline;
-  text-decoration-color: var(--ap-seal);
+  text-decoration-color: var(--ap-accent);
   text-underline-offset: 4px;
 }
 

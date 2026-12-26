@@ -1,7 +1,7 @@
 /* =====================================================================
    온라인 신청서(추천·초대작가 신청, 위원 위촉 지원) — .asca-apply 장부 문법 안의 단계식 양식.
    - 위계는 먹선과 글자 굵기로 만든다. 칸·타일은 테두리 한 줄, 고른 칸은 남색 테두리와 종이 바탕.
-   - 색은 .asca-apply 의 --ap-* 토큰만 쓴다. 오류는 낙관 빨강(--ap-seal) 글자와 테두리.
+   - 색은 .asca-apply 의 --ap-* 토큰만 쓴다. 오류는 오류 전용 빨강(--ap-error) 글자와 테두리. 낙관 빨강은 실제 낙관에만 쓴다.
    - 움직임은 진행선 하나(scaleX)뿐이고, 줄임 모션 설정이면 멈춘다.
    ===================================================================== */
 
@@ -194,7 +194,7 @@ button.af-steps__button:hover .af-steps__label {
 .af-mark {
   font-size: 0.75rem;
   font-weight: 600;
-  color: var(--ap-seal);
+  color: var(--ap-error);
 }
 .af-mark--optional {
   color: var(--ap-muted);
@@ -217,7 +217,7 @@ button.af-steps__button:hover .af-steps__label {
   font-size: 0.8125rem;
   font-weight: 600;
   line-height: 1.5;
-  color: var(--ap-seal);
+  color: var(--ap-error);
 }
 
 .af-input {
@@ -249,7 +249,7 @@ button.af-steps__button:hover .af-steps__label {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--ap-ring) 45%, transparent);
 }
 .af-input[aria-invalid='true'] {
-  border-color: var(--ap-seal);
+  border-color: var(--ap-error);
 }
 .af-input--area {
   min-height: 132px;
@@ -333,7 +333,7 @@ button.af-steps__button:hover .af-steps__label {
 }
 .af-choices[data-invalid] .af-tile,
 .af-field[data-invalid] .af-agree {
-  border-color: var(--ap-seal);
+  border-color: var(--ap-error);
 }
 .af-tile__box {
   display: grid;
@@ -411,7 +411,7 @@ button.af-steps__button:hover .af-steps__label {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--ap-ring) 45%, transparent);
 }
 .af-field[data-invalid] .af-drop {
-  border-color: var(--ap-seal);
+  border-color: var(--ap-error);
 }
 .af-drop[data-busy] {
   cursor: progress;
@@ -611,9 +611,9 @@ button.af-steps__button:hover .af-steps__label {
   gap: 8px;
   margin-top: 24px;
   padding: 16px 18px;
-  border: 1px solid var(--ap-seal);
+  border: 1px solid var(--ap-error);
   border-radius: var(--af-radius);
-  background: color-mix(in srgb, var(--ap-seal) 6%, var(--ap-bg));
+  background: color-mix(in srgb, var(--ap-error) 6%, var(--ap-bg));
   font-size: 0.9375rem;
   line-height: 1.6;
 }
@@ -622,7 +622,7 @@ button.af-steps__button:hover .af-steps__label {
 }
 .af-failed__title {
   font-weight: 700;
-  color: var(--ap-seal);
+  color: var(--ap-error);
 }
 .af-failed__contact {
   list-style: none;
@@ -798,7 +798,7 @@ button.af-steps__button:hover .af-steps__label {
   height: 16px;
 }
 .af-work__remove:hover {
-  color: var(--ap-seal);
+  color: var(--ap-error);
 }
 .af-works__add {
   display: flex;

@@ -1,1 +1,1 @@
-🏷️ Show artwork source/text fields when present; zh 東方 → 東洋
+🎨 fix: AA-contrast dark-mode error red on apply forms; normalise path separators in seal-red guard

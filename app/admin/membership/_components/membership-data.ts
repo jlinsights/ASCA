@@ -88,7 +88,7 @@ export const membershipTiers: MembershipTierInfo[] = [
     nameKo: '명예 서예가',
     nameEn: 'Honorary Master',
     level: 4,
-    color: 'var(--seal-red-soft)',
+    color: 'var(--gold-800)',
     icon: '👑',
     annualFee: 0,
     currency: 'KRW',
