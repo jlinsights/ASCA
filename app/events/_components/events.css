@@ -139,6 +139,29 @@
   gap: 12px;
 }
 
+/* 신청 마감 안내 — 버튼이 있던 자리 */
+.asca-events__closed {
+  display: grid;
+  word-break: keep-all;
+  gap: 4px;
+  margin: 24px 0 0;
+  padding: 16px 0;
+  border-top: 1px solid var(--ap-rule-strong);
+  border-bottom: 1px solid var(--ap-rule-strong);
+  font-size: 0.875rem;
+  line-height: 1.65;
+  color: var(--ap-muted);
+}
+.asca-events__closed strong {
+  font-size: 1rem;
+  color: var(--ap-fg);
+}
+.asca-events__closed a {
+  color: var(--ap-fg);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
 /* 이어 보기 — 글자 버튼. 주(主) 행동만 먹색 바탕 */
 .asca-events__more {
   display: inline-flex;

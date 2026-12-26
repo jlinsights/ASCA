@@ -62,7 +62,7 @@ export const DIRECTIONS: readonly PlanItem[] = [
 export const SCHEDULE: readonly PlanDate[] = [
   {
     when: `${koDate(CALENDAR_2027.opens)} – ${koDate(CALENDAR_2027.closes, false)}`,
-    what: '2027 동양서예 캘린더 증정 행사 신청 (연회비·후원·조기 출품·기행 참여자)',
+    what: '2027 동양서예 캘린더 증정 행사 신청 (연회비·후원·조기 출품 참여자)',
   },
   {
     when: koDate(CONTEST_23.deadline),

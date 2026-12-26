@@ -11,7 +11,16 @@ import {
 } from '@/components/apply/apply-parts'
 import { CalendarFlipbook } from '@/components/events/calendar-flipbook'
 import { koDate } from '@/lib/utils/ko-date'
-import { CALENDAR_2027, FAQ, GIFT_TIERS, STEPS, WAYS } from './_components/calendar-2027-data'
+import {
+  CALENDAR_2027,
+  CALENDAR_CLOSED_TEXT,
+  FAQ,
+  GIFT_TIERS,
+  STEPS,
+  WAYS,
+  calendarDescription,
+  isCalendarEventOpen,
+} from './_components/calendar-2027-data'
 import '@/components/apply/apply.css'
 import '../_components/events.css'
 
@@ -21,7 +30,7 @@ import '../_components/events.css'
  */
 
 const TITLE = '2027 동양서예 캘린더 증정 행사'
-const DESCRIPTION = `${CALENDAR_2027.artist}의 2027 캘린더를 드립니다. 연회비·후원·대전 조기 출품·대만 기행 가운데 하나 이상 참여하면 신청할 수 있습니다. 신청 마감 ${koDate(CALENDAR_2027.closes)} ${CALENDAR_2027.closesTime}.`
+const DESCRIPTION = calendarDescription(isCalendarEventOpen())
 
 export const metadata: Metadata = {
   title: `${TITLE} | 동양서예협회`,
@@ -61,7 +70,20 @@ function ApplyActions() {
   )
 }
 
+/** 마감 뒤 버튼 자리에 두는 안내 */
+function ClosedNotice() {
+  return (
+    <p className='asca-events__closed'>
+      <strong>{CALENDAR_CLOSED_TEXT}</strong>
+      <span>
+        이미 신청한 분은 <a href='#contact'>사무국 문의</a>로 확인해 주세요.
+      </span>
+    </p>
+  )
+}
+
 export default function Calendar2027Page() {
+  const open = isCalendarEventOpen()
   const { account } = CALENDAR_2027
   return (
     <div className='asca-apply min-h-screen'>
@@ -88,7 +110,7 @@ export default function Calendar2027Page() {
 
         <div>
           <CalendarFlipbook />
-          <ApplyActions />
+          {open ? <ApplyActions /> : <ClosedNotice />}
         </div>
 
         <section id='ways' aria-labelledby='ways-title' className='asca-apply__anchor'>
@@ -96,7 +118,7 @@ export default function Calendar2027Page() {
             id='ways-title'
             eyebrow='참여 방법'
             title='하나만 참여해도 받습니다'
-            lede='아래 네 가지 가운데 하나 이상 참여하면 신청할 수 있습니다. 여러 가지를 함께하면 증정 등급이 올라갑니다.'
+            lede='아래 세 가지 가운데 하나 이상 참여한 분께 드립니다. 여러 가지를 함께하면 증정 등급이 올라갑니다.'
           />
           <ol className='asca-apply__numbered'>
             {WAYS.map(way => (
@@ -104,13 +126,7 @@ export default function Calendar2027Page() {
                 <div>
                   <strong>{way.title}</strong>
                   <span>
-                    {way.body}
-                    {way.href && (
-                      <>
-                        {' '}
-                        · <Link href={way.href}>{way.linkLabel} →</Link>
-                      </>
-                    )}
+                    {way.body} · <Link href={way.href}>{way.linkLabel} →</Link>
                   </span>
                 </div>
               </li>
@@ -144,7 +160,11 @@ export default function Calendar2027Page() {
             id='apply-title'
             eyebrow='신청 절차'
             title='납부하고, 신청서를 내면 끝'
-            lede={`신청 마감은 ${koDate(CALENDAR_2027.closes)} ${CALENDAR_2027.closesTime}입니다.`}
+            lede={
+              open
+                ? `신청 마감은 ${koDate(CALENDAR_2027.closes)} ${CALENDAR_2027.closesTime}입니다.`
+                : CALENDAR_CLOSED_TEXT
+            }
           />
           <ol className='asca-apply__numbered'>
             {STEPS.map(step => (
@@ -156,14 +176,18 @@ export default function Calendar2027Page() {
               </li>
             ))}
           </ol>
-          <p className='asca-apply__note'>
-            계좌 이체{' '}
-            <strong>
-              {account.bank} {account.number}
-            </strong>{' '}
-            · 예금주 {account.holder}
-          </p>
-          <ApplyActions />
+          {open && (
+            <>
+              <p className='asca-apply__note'>
+                계좌 이체{' '}
+                <strong>
+                  {account.bank} {account.number}
+                </strong>{' '}
+                · 예금주 {account.holder}
+              </p>
+              <ApplyActions />
+            </>
+          )}
         </section>
 
         <section id='faq' aria-labelledby='faq-title' className='asca-apply__anchor'>

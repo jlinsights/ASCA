@@ -29,12 +29,22 @@ export function isCalendarEventOpen(now: Date = new Date()): boolean {
   return now.getTime() < new Date(CALENDAR_2027.closesAt).getTime()
 }
 
+/** 마감을 알리는 한 문장 — 버튼 자리와 신청 절차 머리에 같이 쓴다 */
+export const CALENDAR_CLOSED_TEXT = `${koDate(CALENDAR_2027.closes)} ${CALENDAR_2027.closesTime}에 신청을 마감했습니다.`
+
+/** 검색 결과·공유 카드 설명 — 마감 뒤에는 신청을 권하지 않는다 */
+export function calendarDescription(open: boolean): string {
+  const intro = `${CALENDAR_2027.artist}의 2027 캘린더를`
+  return open
+    ? `${intro} 드립니다. 연회비·후원·대전 조기 출품 가운데 하나 이상 참여하면 신청할 수 있습니다. 신청 마감 ${koDate(CALENDAR_2027.closes)} ${CALENDAR_2027.closesTime}.`
+    : `${intro} 드리는 행사입니다. ${CALENDAR_CLOSED_TEXT}`
+}
+
 export interface ParticipationWay {
   title: string
   body: string
-  /** 안내 페이지가 없으면 글만 싣는다 */
-  href?: string
-  linkLabel?: string
+  href: string
+  linkLabel: string
 }
 
 /** 참여 방법 — 하나 이상이면 증정 대상 */
@@ -57,10 +67,6 @@ export const WAYS: readonly ParticipationWay[] = [
     href: '/contests',
     linkLabel: '공모요강',
   },
-  {
-    title: '2027 대만 서예·문화 기행',
-    body: '2027년 4월 7일(수) – 11일(일), 4박 5일 · 선착순 20명 · 1차 분납금 납부로 참여',
-  },
 ]
 
 export interface GiftTier {
@@ -75,19 +81,19 @@ export const GIFT_TIERS: readonly GiftTier[] = [
   { tier: '상향 1', condition: '참여 방법 2가지', gift: '탁상형 캘린더 2부' },
   {
     tier: '상향 2',
-    condition: '대만 기행 참가, 일시 후원 30만 원 이상, 또는 참여 방법 3가지',
+    condition: '일시 후원 30만 원 이상, 또는 참여 방법 3가지',
     gift: '족자형 캘린더 1부',
   },
   {
     tier: '최상',
-    condition: '참여 방법 4가지 모두, 또는 일시 후원 100만 원 이상',
+    condition: '일시 후원 100만 원 이상',
     gift: '족자형 + 탁상형 세트 · 「2027 동양서예 후원회원」 인증서',
     lead: true,
   },
 ]
 
 export const STEPS: readonly { title: string; body: string }[] = [
-  { title: '납부·신청', body: '참여 방법에 맞게 회비·후원금·출품료·분납금을 납부합니다.' },
+  { title: '납부·신청', body: '참여 방법에 맞게 회비·후원금·출품료를 납부합니다.' },
   { title: '온라인 신청서', body: '받는 분과 배송지를 적는 신청서를 작성합니다(약 3분).' },
   { title: '입금 확인', body: '사무국이 납부를 확인하고 문자로 알려 드립니다.' },
   { title: '발송', body: '우편으로 보내 드립니다. 조기 참여자부터 먼저 발송합니다.' },
@@ -105,10 +111,6 @@ export const FAQ: readonly { q: string; a: string }[] = [
     a: '받은 날부터 7일 안에 사무국에 알려 주세요.',
   },
   {
-    q: '대만 기행이 취소되면 어떻게 되나요?',
-    a: '기행이 취소되면 1차 분납금은 전액 돌려드립니다.',
-  },
-  {
     q: '원하는 형태의 캘린더가 없으면요?',
     a: '재고에 따라 다른 구성으로 바뀔 수 있습니다.',
   },
@@ -119,7 +121,7 @@ export const CALENDAR_EVENT_ROW: EventRow = {
   id: 'calendar-2027',
   href: CALENDAR_2027.path,
   title: '2027 동양서예 캘린더 증정 행사',
-  summary: `${CALENDAR_2027.artist}의 2027 캘린더를 드립니다. 연회비·후원·대전 조기 출품·대만 기행 가운데 하나 이상 참여하면 신청할 수 있습니다.`,
+  summary: `${CALENDAR_2027.artist}의 2027 캘린더를 드립니다. 연회비·후원·대전 조기 출품 가운데 하나 이상 참여하면 신청할 수 있습니다.`,
   type: 'other',
   typeLabel: '증정 행사 · 신청 마감일',
   typeLabelKey: 'evCalendarKicker',
