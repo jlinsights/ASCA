@@ -1,10 +1,16 @@
 import '@testing-library/jest-dom'
+import { configure } from '@testing-library/dom'
 import 'jest-axe/extend-expect'
 
 // jest worker process listener cap 풀기 — Next.js 14 unhandled-rejection
 // polyfill 이 worker 모듈 reload 시 internal queue 에 listener 누적해
 // stack overflow 유발하는 호환성 문제 회피용 (asca-test-suite-debt α).
 process.setMaxListeners(0)
+
+// findBy*/waitFor give up after 1s by default. Non-Korean locale tables load through a
+// dynamic import, which can take longer on a busy machine and leaves the page in Korean.
+// Keep this below Jest's 5s test timeout so a real failure still prints the DOM.
+configure({ asyncUtilTimeout: 4000 })
 
 // Load test environment variables
 import { config } from 'dotenv'

@@ -1,1 +1,1 @@
-✨ feat(brand): add ASCA monogram favicon and document it on the brand page
+✅ Wait up to 4s for async UI in Jest so slow locale loads do not fail tests
